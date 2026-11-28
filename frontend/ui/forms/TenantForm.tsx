@@ -1,5 +1,7 @@
-import { TenantDocument, UpdateTenantDocument } from '@/graphql/Tenant';
+import { TenantDocument, type TenantFeature, UpdateTenantDocument } from '@/graphql/Tenant';
 import { useAuth } from '@/lib/auth';
+import { CheckboxElement } from '@/ui/fields/checkbox';
+import { checkboxInputCls } from '@/ui/style';
 import { RichTextEditor } from '@/ui/fields/richtext';
 import { ComboboxElement } from '@/ui/fields/Combobox';
 import { TextFieldElement } from '@/ui/fields/text';
@@ -11,7 +13,16 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
+const featureLabels = {
+  PUBLIC_SITE: 'Veřejný web klubu',
+  STARLET_IMPORT: 'Import ze Starletu',
+} satisfies Record<TenantFeature, string>;
+
 const Form = z.object({
+  features: z.array(z.enum(Object.keys(featureLabels) as TenantFeature[])),
+  enableRegistration: z.boolean(),
+  lockEventsByDefault: z.boolean(),
+  useTrainerInitials: z.boolean(),
   name: z.string().min(1, 'Název je povinný'),
   bankAccount: z.string(),
   description: z.string(),
@@ -44,11 +55,12 @@ export function TenantForm({ tenantId }: { tenantId: string }) {
   const [result, update] = useMutation(UpdateTenantDocument);
 
   const tenant = query.data?.tenant;
-  const { control, handleSubmit } = useForm({
+  const { control, handleSubmit, register } = useForm({
     resolver: zodResolver(Form),
     values: tenant
       ? {
           ...tenant,
+          features: tenant.features.filter((feature) => feature !== null),
           cstsId: tenant.cstsId?.toString() ?? null,
           origins: tenant.origins.join(', '),
         }
@@ -62,13 +74,14 @@ export function TenantForm({ tenantId }: { tenantId: string }) {
 
   const onSubmit = async (values: z.infer<typeof Form>) => {
     if (!tenant || query.error) return;
-    const { origins, ...details } = values;
+    const { origins, features, ...details } = values;
     const result = await update({
       input: {
         id: tenantId,
         patch: {
           ...details,
           ...(auth.isSystemAdmin && {
+            features,
             origins: origins
               .split(',')
               .map((host) => host.trim().toLowerCase().replace(/\.$/, '')),
@@ -140,6 +153,23 @@ export function TenantForm({ tenantId }: { tenantId: string }) {
           <TextFieldElement control={control} name="address.region" label="Kraj" />
         </div>
       </fieldset>
+      <fieldset>
+        <legend className="font-semibold">Nastavení klubu</legend>
+        <CheckboxElement control={control} name="enableRegistration" label="Povolit přihlášky do klubu" />
+        <CheckboxElement control={control} name="lockEventsByDefault" label="Výchozí hodnota pro 'Zakázat přihlašování na akce'" />
+        <CheckboxElement control={control} name="useTrainerInitials" label="Používat iniciály trenérů v kalendáři" />
+      </fieldset>
+      {auth.isSystemAdmin && (
+        <fieldset>
+          <legend className="font-semibold">Funkce klubu</legend>
+          {Object.entries(featureLabels).map(([feature, label]) => (
+            <label key={feature} className="my-1 flex items-center gap-2 text-sm">
+              <input type="checkbox" className={checkboxInputCls()} value={feature} {...register('features')} />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <SubmitButton control={control} disabled={!tenant || !!query.error} />
     </form>
   );
