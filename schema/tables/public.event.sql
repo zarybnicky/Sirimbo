@@ -34,7 +34,10 @@ CREATE TABLE public.event (
     CONSTRAINT event_until_gt_since CHECK ((until > since))
 );
 
-COMMENT ON TABLE public.event IS '@behavior +list -connection -insert';
+COMMENT ON TABLE public.event IS '@behavior +list -connection -insert
+@ref trainers via:public.event_trainer behavior:"filterable -list -connection -single"';
+COMMENT ON COLUMN public.event.type IS '@behavior filterType:eq filterType:eqIn';
+COMMENT ON COLUMN public.event.location_id IS '@behavior filterType:eq filterType:eqIn';
 COMMENT ON COLUMN public.event.manager_person_ids IS '@behavior -attribute:insert -attribute:update';
 COMMENT ON COLUMN public.event.stats IS '@behavior -attribute:insert -attribute:update -attribute:filterBy -attribute:orderBy';
 COMMENT ON COLUMN public.event.is_locked IS '@behavior -*';
@@ -88,7 +91,7 @@ CREATE TRIGGER _600_refresh_series_info_ins AFTER INSERT ON public.event REFEREN
 CREATE TRIGGER _600_refresh_series_info_upd AFTER UPDATE ON public.event REFERENCING OLD TABLE AS deleted_rows NEW TABLE AS changed_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event__refresh_series_info();
 CREATE TRIGGER _900_refresh_event_people_del AFTER DELETE ON public.event REFERENCING OLD TABLE AS deleted_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event_people__refresh();
 CREATE TRIGGER _900_refresh_event_people_ins AFTER INSERT ON public.event REFERENCING NEW TABLE AS changed_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event_people__refresh();
-CREATE TRIGGER _900_refresh_event_people_upd AFTER UPDATE ON public.event REFERENCING OLD TABLE AS deleted_rows NEW TABLE AS changed_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event_people__refresh('id, parent_id');
+CREATE TRIGGER _900_refresh_event_people_upd AFTER UPDATE ON public.event REFERENCING OLD TABLE AS deleted_rows NEW TABLE AS changed_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event_people__refresh('tenant_id, id, parent_id');
 
 CREATE INDEX event_cover_image_idx ON public.event USING btree (tenant_id, cover_image_id) WHERE (cover_image_id IS NOT NULL);
 CREATE INDEX event_parent_id_idx ON public.event USING btree (parent_id);

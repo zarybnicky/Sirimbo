@@ -23,9 +23,11 @@ COMMENT ON TABLE federated.person IS '@name federation_person
 @behavior -insert -update -delete -list
 @ref people via:public.person_federation_link;public.person behavior:"+list -connection"
 @ref competitionResults via:federated.competitor_component;federated.competitor;federated.competition_result behavior:"+list -connection"';
+COMMENT ON COLUMN federated.person.gender IS '@behavior filterType:eq filterType:eqIn';
+COMMENT ON COLUMN federated.person.nationality IS '@behavior filterType:eq filterType:eqIn';
 COMMENT ON COLUMN federated.person.age_group IS '@behavior -*';
 COMMENT ON COLUMN federated.person.age_group_code IS '@name ageGroup
-@behavior -insert -update';
+@behavior -insert -update filterType:eq filterType:eqIn';
 COMMENT ON COLUMN federated.person.national_reference IS '@behavior -*';
 
 GRANT SELECT ON TABLE federated.person TO anonymous;

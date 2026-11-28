@@ -1,20 +1,22 @@
-CREATE FUNCTION public.suggested_competition_matches(since date, until date DEFAULT NULL::date, person_ids bigint[] DEFAULT NULL::bigint[], couple_id bigint DEFAULT NULL::bigint, cohort_id bigint DEFAULT NULL::bigint, event_ids bigint[] DEFAULT NULL::bigint[], registered_only boolean DEFAULT false) RETURNS TABLE(competition_id bigint, competitor_id text, local_person_id bigint, local_couple_id bigint, status text)
+CREATE FUNCTION public.suggested_competition_matches(since date, until date DEFAULT NULL::date, person_ids bigint[] DEFAULT NULL::bigint[], couple_id bigint DEFAULT NULL::bigint, cohort_id bigint DEFAULT NULL::bigint, event_ids bigint[] DEFAULT NULL::bigint[], registered_only boolean DEFAULT false, cohort_ids bigint[] DEFAULT NULL::bigint[]) RETURNS TABLE(competition_id bigint, competitor_id text, local_person_id bigint, local_couple_id bigint, status text)
     LANGUAGE sql STABLE
     AS $$
   with scoped_people as materialized (
     select p.id
     from person p
     where (person_ids is not null or couple_id is not null or p.id in (
-        select person_id from current_tenant_membership
-        union all
-        select person_id from current_tenant_trainer
-        union all
-        select person_id from current_tenant_administrator
+        select person_id from app_private.current_tenant_relation
       ))
       and (person_ids is null or p.id = any(person_ids))
       and (cohort_id is null or exists (
-        select 1 from current_cohort_membership cm
-        where cm.person_id = p.id and cm.cohort_id = suggested_competition_matches.cohort_id
+        select 1 from app_private.tenant_relation r
+        where r.tenant_id = (select current_tenant_id()) and r.person_id = p.id
+          and suggested_competition_matches.cohort_id = any(r.current_cohort_ids)
+      ))
+      and (cohort_ids is null or exists (
+        select 1 from app_private.tenant_relation r
+        where r.tenant_id = (select current_tenant_id()) and r.person_id = p.id
+          and r.current_cohort_ids && suggested_competition_matches.cohort_ids
       ))
       and (couple_id is null or exists (
         select 1 from couple c
@@ -162,6 +164,6 @@ CREATE FUNCTION public.suggested_competition_matches(since date, until date DEFA
   where not registered_only or not participation.cancelled;
 $$;
 
-COMMENT ON FUNCTION public.suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean) IS '@behavior -*';
+COMMENT ON FUNCTION public.suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean, cohort_ids bigint[]) IS '@behavior -*';
 
-GRANT ALL ON FUNCTION public.suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean) TO anonymous;
+GRANT ALL ON FUNCTION public.suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean, cohort_ids bigint[]) TO anonymous;

@@ -31,7 +31,7 @@ begin
 
   if v_payload is not null then
     perform graphile_worker.add_job('forgotten_password_generate', json_build_object(
-      'origin', v_tenant.origins[1],
+      'origin', 'https://' || v_tenant.origins[1],
       'intent', '/zapomenute-heslo',
       'users', v_payload
     ));

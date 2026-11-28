@@ -33,5 +33,4 @@ $_$;
 
 COMMENT ON FUNCTION public.person_facets(membership_states text[], in_cohorts bigint[], is_trainer boolean, is_admin boolean) IS '@behavior +list -connection';
 
-REVOKE ALL ON FUNCTION public.person_facets(membership_states text[], in_cohorts bigint[], is_trainer boolean, is_admin boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.person_facets(membership_states text[], in_cohorts bigint[], is_trainer boolean, is_admin boolean) TO anonymous;

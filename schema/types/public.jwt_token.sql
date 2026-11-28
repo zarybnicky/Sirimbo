@@ -8,7 +8,6 @@ CREATE TYPE public.jwt_token AS (
 	my_cohort_ids bigint[],
 	my_couple_ids bigint[],
 	is_system_admin boolean,
-	guest_tenant_ids bigint[],
 	member_tenant_ids bigint[],
 	trainer_tenant_ids bigint[],
 	admin_tenant_ids bigint[]

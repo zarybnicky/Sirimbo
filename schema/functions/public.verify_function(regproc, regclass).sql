@@ -27,7 +27,12 @@ begin
     funcoid => f,
     relid => relid,
     fatal_errors => false,
-    all_warnings => true
+    other_warnings => true,
+    performance_warnings => true,
+    extra_warnings => true,
+    security_warnings => true,
+    compatibility_warnings => true,
+    extra_security_warnings_level => 0
   ) issue;
 
   if issues is not null then

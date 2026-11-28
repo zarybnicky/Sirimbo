@@ -10,6 +10,7 @@ CREATE TABLE public.posting (
 );
 
 COMMENT ON TABLE public.posting IS '@behavior +list +connection -insert -update -delete -query:resource:list -query:resource:connection -query:resource:single';
+COMMENT ON COLUMN public.posting.account_id IS '@behavior filterType:eq filterType:eqIn';
 
 GRANT ALL ON TABLE public.posting TO anonymous;
 ALTER TABLE public.posting ENABLE ROW LEVEL SECURITY;

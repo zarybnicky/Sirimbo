@@ -36,14 +36,11 @@ CREATE FUNCTION public.trainer_group_attendance_completion(since timestamp with 
     filled_events,
     partially_filled_events,
     unfilled_events,
-    case
-      when total_events > 0 then (filled_events + partially_filled_events)::double precision / total_events
-      else null
-    end as filled_ratio,
+    (filled_events + partially_filled_events)::double precision / total_events as filled_ratio,
     total_attendances,
     pending_attendances
   from per_trainer
-  order by filled_ratio asc nulls last, person_id;
+  order by filled_ratio asc, person_id;
 $_$;
 
 COMMENT ON FUNCTION public.trainer_group_attendance_completion(since timestamp with time zone, until timestamp with time zone) IS '@behavior +list -connection';

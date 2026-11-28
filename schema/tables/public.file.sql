@@ -32,7 +32,8 @@ COMMENT ON CONSTRAINT file_tenant_id_id_key ON public.file IS '@behavior -query:
 
 CREATE POLICY admin_all ON public.file TO administrator USING ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)));
 CREATE POLICY uploader_manage ON public.file USING (((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND (uploaded_by = ( SELECT public.current_user_id() AS current_user_id))));
-CREATE POLICY visible ON public.file FOR SELECT USING ((((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND (id IN ( SELECT app_private.visible_file_ids() AS visible_file_ids))) OR (id IN ( SELECT person.image_id
+CREATE POLICY visible ON public.file FOR SELECT USING (((id IN ( SELECT visible_file_ids.visible_file_ids
+   FROM app_private.visible_file_ids() visible_file_ids(visible_file_ids))) OR (id IN ( SELECT person.image_id
    FROM public.person
   WHERE (person.image_id IS NOT NULL)
 UNION ALL

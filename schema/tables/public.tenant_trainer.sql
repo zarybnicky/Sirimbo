@@ -39,16 +39,14 @@ ALTER TABLE ONLY public.tenant_trainer
 ALTER TABLE ONLY public.tenant_trainer
     ADD CONSTRAINT tenant_trainer_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenant(id) ON UPDATE CASCADE ON DELETE CASCADE;
 
-CREATE POLICY admin_delete ON public.tenant_trainer FOR DELETE TO administrator USING ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)));
-CREATE POLICY admin_insert ON public.tenant_trainer FOR INSERT TO administrator WITH CHECK (((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[])) AND app_private.can_edit_person(person_id)));
-CREATE POLICY admin_update ON public.tenant_trainer FOR UPDATE TO administrator USING ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id))) WITH CHECK (((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND app_private.can_edit_person(person_id)));
+CREATE POLICY admin_all ON public.tenant_trainer TO anonymous USING ((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[]))) WITH CHECK (((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[])) AND app_private.can_edit_person(person_id)));
 CREATE POLICY public_view ON public.tenant_trainer FOR SELECT USING (true);
 CREATE POLICY system_admin_all ON public.tenant_trainer TO system_admin USING (true);
 
 CREATE TRIGGER _050_relationship_status BEFORE INSERT OR UPDATE OF since, until ON public.tenant_trainer FOR EACH ROW EXECUTE FUNCTION app_private.tg_relationship__status();
 CREATE TRIGGER _100_timestamps BEFORE INSERT OR UPDATE ON public.tenant_trainer FOR EACH ROW EXECUTE FUNCTION app_private.tg__timestamps();
-CREATE TRIGGER _500_on_status AFTER UPDATE ON public.tenant_trainer FOR EACH ROW WHEN ((old.status IS DISTINCT FROM new.status)) EXECUTE FUNCTION app_private.tg_tenant_membership__on_status();
-CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE OF status ON public.tenant_trainer FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__range('trainer_granted', 'trainer_revoked');
+CREATE TRIGGER _600_tenant_relation AFTER INSERT OR DELETE OR UPDATE ON public.tenant_trainer FOR EACH ROW EXECUTE FUNCTION app_private.tg_tenant_relation__refresh();
+CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE ON public.tenant_trainer FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__range('trainer_granted', 'trainer_revoked');
 
 CREATE INDEX tenant_trainer_active_by_person ON public.tenant_trainer USING btree (person_id) INCLUDE (tenant_id) WHERE (status = 'active'::public.relationship_status);
 CREATE INDEX tenant_trainer_active_by_tenant ON public.tenant_trainer USING btree (tenant_id) INCLUDE (person_id) WHERE (status = 'active'::public.relationship_status);

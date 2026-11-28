@@ -1,3 +1,4 @@
+--! AllowInvalidHash
 --! Previous: sha1:be3ff845e7aa833447272d37e6eb53c4d08173b6
 --! Hash: sha1:872ef97cb54f51e3c3e1f71e74c7248935e951cb
 
@@ -406,14 +407,12 @@ end;
 grant all on function tenant_couples to anonymous;
 comment on function tenant_couples is '@simpleCollections only';
 
-CREATE or replace FUNCTION public.person_active_couples(p public.person) RETURNS SETOF public.couple STABLE
-begin atomic
+CREATE or replace FUNCTION public.person_active_couples(p public.person) RETURNS SETOF public.couple LANGUAGE sql STABLE AS $$
   select * from couple where (man_id = p.id or woman_id = p.id) and active order by active_range;
-end;
-CREATE or replace FUNCTION public.person_all_couples(p public.person) RETURNS SETOF public.couple STABLE
-begin atomic
+$$;
+CREATE or replace FUNCTION public.person_all_couples(p public.person) RETURNS SETOF public.couple LANGUAGE sql STABLE AS $$
   select * from couple where (man_id = p.id or woman_id = p.id) order by active_range;
-end;
+$$;
 
 --! split: 70-password-reset.sql
 alter table otp_token drop column if exists intent;

@@ -2,7 +2,7 @@ CREATE TABLE public.announcement_audience (
     id bigint NOT NULL,
     announcement_id bigint NOT NULL,
     cohort_id bigint,
-    audience_role public.announcement_audience_role,
+    audience_role public.tenant_role,
     tenant_id bigint DEFAULT public.current_tenant_id() NOT NULL,
     CONSTRAINT announcement_audience_audience_check CHECK (((cohort_id IS NULL) <> (audience_role IS NULL)))
 );

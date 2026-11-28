@@ -22,6 +22,7 @@ COMMENT ON TABLE federated.competitor IS '@name federation_competitor
 @ref couples via:public.couple_federation_link;public.couple
 @ref competitions via:federated.competition_participation;federated.competition
 @ref competitionResults via:federated.competition_result behavior:"+list -connection"';
+COMMENT ON COLUMN federated.competitor.competitor_type IS '@behavior filterType:eq filterType:eqIn';
 COMMENT ON COLUMN federated.competitor.age_group IS '@behavior -*';
 COMMENT ON COLUMN federated.competitor.age_group_code IS '@name ageGroup
 @behavior -insert -update';

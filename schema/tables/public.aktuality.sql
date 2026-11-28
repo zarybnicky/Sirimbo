@@ -16,7 +16,7 @@ CREATE TABLE public.aktuality (
 );
 
 COMMENT ON TABLE public.aktuality IS '@behavior -insert -update -query:resource:list';
-COMMENT ON COLUMN public.aktuality.at_kat IS '@deprecated';
+COMMENT ON COLUMN public.aktuality.at_kat IS '@behavior -*';
 
 GRANT ALL ON TABLE public.aktuality TO anonymous;
 ALTER TABLE public.aktuality ENABLE ROW LEVEL SECURITY;

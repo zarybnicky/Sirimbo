@@ -1,4 +1,4 @@
-CREATE VIEW crawler.frontier_failure_group WITH (security_invoker='true') AS
+CREATE VIEW crawler.frontier_failure_group AS
  SELECT federation,
     kind,
     failure,
@@ -11,5 +11,11 @@ CREATE VIEW crawler.frontier_failure_group WITH (security_invoker='true') AS
 
 COMMENT ON VIEW crawler.frontier_failure_group IS '@name crawler_target_failure_group
 @behavior +list -connection -insert -update -delete';
+COMMENT ON COLUMN crawler.frontier_failure_group.federation IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_failure_group.kind IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_failure_group.failure IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_failure_group.error_fingerprint IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_failure_group.count IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_failure_group.failed_at IS '@notNull';
 
 GRANT SELECT ON TABLE crawler.frontier_failure_group TO system_admin;

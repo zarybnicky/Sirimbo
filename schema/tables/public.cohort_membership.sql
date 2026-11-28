@@ -37,7 +37,7 @@ CREATE POLICY view_all ON public.cohort_membership FOR SELECT USING (true);
 
 CREATE TRIGGER _050_relationship_status BEFORE INSERT OR UPDATE OF since, until ON public.cohort_membership FOR EACH ROW EXECUTE FUNCTION app_private.tg_relationship__status();
 CREATE TRIGGER _100_timestamps BEFORE INSERT OR UPDATE ON public.cohort_membership FOR EACH ROW EXECUTE FUNCTION app_private.tg__timestamps();
-CREATE TRIGGER _500_on_status AFTER INSERT OR DELETE OR UPDATE OF status, cohort_id, person_id, since, until ON public.cohort_membership FOR EACH ROW EXECUTE FUNCTION app_private.tg_cohort_membership__on_status();
+CREATE TRIGGER _500_refresh_relations AFTER INSERT OR DELETE OR UPDATE ON public.cohort_membership FOR EACH ROW EXECUTE FUNCTION app_private.tg_cohort_membership__refresh();
 
 CREATE INDEX cohort_membership_active_by_person ON public.cohort_membership USING btree (person_id) INCLUDE (cohort_id) WHERE (status = 'active'::public.relationship_status);
 CREATE INDEX cohort_membership_person_id_id_idx ON public.cohort_membership USING btree (person_id, id) INCLUDE (cohort_id);

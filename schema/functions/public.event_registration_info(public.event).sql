@@ -34,4 +34,6 @@ CREATE FUNCTION public.event_registration_info(e public.event) RETURNS public.ev
   from capacity;
 $$;
 
+COMMENT ON FUNCTION public.event_registration_info(e public.event) IS '@notNull';
+
 GRANT ALL ON FUNCTION public.event_registration_info(e public.event) TO anonymous;

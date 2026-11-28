@@ -38,15 +38,9 @@ CREATE VIEW public.person_last_activity WITH (security_barrier='false') AS
              LEFT JOIN federated.competitor c ON ((c.id = cc.competitor_id)))
           WHERE (l.external_id <> 0)
          HAVING (count(*) > 0)) competition ON (true))
-  WHERE ((( SELECT pg_has_role(CURRENT_USER, 'trainer'::name, 'member'::text) AS pg_has_role) OR (p.id = ANY (( SELECT public.current_person_ids() AS current_person_ids)::bigint[]))) AND ((EXISTS ( SELECT
-           FROM public.current_tenant_membership m
-          WHERE (m.person_id = p.id))) OR (EXISTS ( SELECT
-           FROM public.current_tenant_trainer t
-          WHERE (t.person_id = p.id))) OR (EXISTS ( SELECT
-           FROM public.current_tenant_administrator a
-          WHERE (a.person_id = p.id))) OR (EXISTS ( SELECT
-           FROM public.current_cohort_membership cm
-          WHERE (cm.person_id = p.id)))));
+  WHERE ((( SELECT pg_has_role(CURRENT_USER, 'trainer'::name, 'member'::text) AS pg_has_role) OR (p.id = ANY (( SELECT public.current_person_ids() AS current_person_ids)::bigint[]))) AND (EXISTS ( SELECT
+           FROM app_private.tenant_relation r
+          WHERE ((r.tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND (r.person_id = p.id) AND (r.is_current OR (r.current_cohort_ids <> '{}'::bigint[]))))));
 
 COMMENT ON VIEW public.person_last_activity IS '@primaryKey person_id
 @unique tenant_id,person_id

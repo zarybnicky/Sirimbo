@@ -20,7 +20,8 @@ CASE
 END) STORED
 );
 
-COMMENT ON TABLE public.payment IS '@behavior +list +connection -insert -query:resource:list +query:resource:connection';
+COMMENT ON TABLE public.payment IS '@behavior +list +connection -insert -query:resource:list +query:resource:connection
+@ref debtors via:public.payment_debtor behavior:"filterable -list -connection -single"';
 
 GRANT ALL ON TABLE public.payment TO anonymous;
 ALTER TABLE public.payment ENABLE ROW LEVEL SECURITY;

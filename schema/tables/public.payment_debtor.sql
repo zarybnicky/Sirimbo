@@ -6,6 +6,7 @@ CREATE TABLE public.payment_debtor (
 );
 
 COMMENT ON TABLE public.payment_debtor IS '@behavior +list -connection -insert -update -delete';
+COMMENT ON COLUMN public.payment_debtor.person_id IS '@behavior filterType:eq filterType:eqIn';
 
 GRANT ALL ON TABLE public.payment_debtor TO anonymous;
 ALTER TABLE public.payment_debtor ENABLE ROW LEVEL SECURITY;

@@ -1,4 +1,4 @@
-CREATE VIEW crawler.frontier_summary WITH (security_invoker='true') AS
+CREATE VIEW crawler.frontier_summary AS
  SELECT federation,
     kind,
     (count(*))::integer AS total,
@@ -16,5 +16,16 @@ CREATE VIEW crawler.frontier_summary WITH (security_invoker='true') AS
 
 COMMENT ON VIEW crawler.frontier_summary IS '@name crawler_target_summary
 @behavior +list -connection -insert -update -delete';
+COMMENT ON COLUMN crawler.frontier_summary.federation IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_summary.kind IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_summary.total IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_summary.fetch_pending IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_summary.fetch_transient IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_summary.fetch_error IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_summary.done IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_summary.process_error IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_summary.process_ready IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_summary.fetch_due IS '@notNull';
+COMMENT ON COLUMN crawler.frontier_summary.refetch_due IS '@notNull';
 
 GRANT SELECT ON TABLE crawler.frontier_summary TO system_admin;

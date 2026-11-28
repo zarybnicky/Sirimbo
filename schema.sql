@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict PBYk1MUokAQ6trl9lkDZrF0qOMVd6ac7P5khD3TVcpysjohTgCROVWSHls0tdfu
+\restrict 4NupUMYcDgBO8JPD3VZXUf7VJBpkI7gZwlpf8FvPJeFm9yHBEbODAJefvNJeJiP
 
--- Dumped from database version 18.6
--- Dumped by pg_dump version 18.6
+-- Dumped from database version 19.0
+-- Dumped by pg_dump version 19.0
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -522,10 +522,10 @@ CREATE DOMAIN public.address_domain AS public.address_type
 
 
 --
--- Name: announcement_audience_role; Type: TYPE; Schema: public; Owner: -
+-- Name: tenant_role; Type: TYPE; Schema: public; Owner: -
 --
 
-CREATE TYPE public.announcement_audience_role AS ENUM (
+CREATE TYPE public.tenant_role AS ENUM (
     'member',
     'trainer',
     'administrator'
@@ -539,7 +539,7 @@ CREATE TYPE public.announcement_audience_role AS ENUM (
 CREATE TYPE public.announcement_audience_type_input AS (
 	id bigint,
 	cohort_id bigint,
-	audience_role public.announcement_audience_role
+	audience_role public.tenant_role
 );
 
 
@@ -782,7 +782,6 @@ CREATE TYPE public.event_details_input AS (
 	is_visible boolean,
 	is_public boolean,
 	has_public_details boolean,
-	is_locked boolean,
 	enable_notes boolean,
 	registration_period tstzrange
 );
@@ -825,6 +824,41 @@ CREATE TYPE public.event_registration_info AS (
 	can_register boolean,
 	registration_open boolean
 );
+
+
+--
+-- Name: COLUMN event_registration_info.registrations; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.event_registration_info.registrations IS '@notNull';
+
+
+--
+-- Name: COLUMN event_registration_info.people; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.event_registration_info.people IS '@notNull';
+
+
+--
+-- Name: COLUMN event_registration_info.my; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.event_registration_info.my IS '@notNull';
+
+
+--
+-- Name: COLUMN event_registration_info.can_register; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.event_registration_info.can_register IS '@notNull';
+
+
+--
+-- Name: COLUMN event_registration_info.registration_open; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.event_registration_info.registration_open IS '@notNull';
 
 
 --
@@ -979,6 +1013,41 @@ CREATE TYPE public.series_info AS (
 	since timestamp with time zone,
 	until timestamp with time zone
 );
+
+
+--
+-- Name: COLUMN series_info.id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.series_info.id IS '@notNull';
+
+
+--
+-- Name: COLUMN series_info."position"; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.series_info."position" IS '@notNull';
+
+
+--
+-- Name: COLUMN series_info.length; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.series_info.length IS '@notNull';
+
+
+--
+-- Name: COLUMN series_info.since; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.series_info.since IS '@notNull';
+
+
+--
+-- Name: COLUMN series_info.until; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.series_info.until IS '@notNull';
 
 
 --
@@ -1164,7 +1233,22 @@ CREATE TABLE public.event (
 -- Name: TABLE event; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.event IS '@behavior +list -connection -insert';
+COMMENT ON TABLE public.event IS '@behavior +list -connection -insert
+@ref trainers via:public.event_trainer behavior:"filterable -list -connection -single"';
+
+
+--
+-- Name: COLUMN event.type; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.event.type IS '@behavior filterType:eq filterType:eqIn';
+
+
+--
+-- Name: COLUMN event.location_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.event.location_id IS '@behavior filterType:eq filterType:eqIn';
 
 
 --
@@ -1298,6 +1382,13 @@ COMMENT ON TABLE public.person IS '@behavior -insert
 
 
 --
+-- Name: COLUMN person.id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.person.id IS '@behavior filterType:eq filterType:eqIn';
+
+
+--
 -- Name: COLUMN person.legacy_user_id; Type: COMMENT; Schema: public; Owner: -
 --
 
@@ -1361,7 +1452,6 @@ CREATE TYPE public.jwt_token AS (
 	my_cohort_ids bigint[],
 	my_couple_ids bigint[],
 	is_system_admin boolean,
-	guest_tenant_ids bigint[],
 	member_tenant_ids bigint[],
 	trainer_tenant_ids bigint[],
 	admin_tenant_ids bigint[]
@@ -1556,6 +1646,55 @@ COMMENT ON TYPE public.scoreboard_record IS '@foreignKey (person_id) references 
 
 
 --
+-- Name: COLUMN scoreboard_record.person_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.scoreboard_record.person_id IS '@notNull';
+
+
+--
+-- Name: COLUMN scoreboard_record.lesson_total_score; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.scoreboard_record.lesson_total_score IS '@notNull';
+
+
+--
+-- Name: COLUMN scoreboard_record.group_total_score; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.scoreboard_record.group_total_score IS '@notNull';
+
+
+--
+-- Name: COLUMN scoreboard_record.event_total_score; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.scoreboard_record.event_total_score IS '@notNull';
+
+
+--
+-- Name: COLUMN scoreboard_record.manual_total_score; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.scoreboard_record.manual_total_score IS '@notNull';
+
+
+--
+-- Name: COLUMN scoreboard_record.total_score; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.scoreboard_record.total_score IS '@notNull';
+
+
+--
+-- Name: COLUMN scoreboard_record.ranking; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.scoreboard_record.ranking IS '@notNull';
+
+
+--
 -- Name: security_event_kind; Type: TYPE; Schema: public; Owner: -
 --
 
@@ -1593,6 +1732,16 @@ CREATE TYPE public.security_event_method AS ENUM (
 
 
 --
+-- Name: tenant_feature; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.tenant_feature AS ENUM (
+    'public_site',
+    'starlet_import'
+);
+
+
+--
 -- Name: trainer_group_attendance_completion; Type: TYPE; Schema: public; Owner: -
 --
 
@@ -1613,6 +1762,62 @@ CREATE TYPE public.trainer_group_attendance_completion AS (
 --
 
 COMMENT ON TYPE public.trainer_group_attendance_completion IS '@foreignKey (person_id) references person (id)';
+
+
+--
+-- Name: COLUMN trainer_group_attendance_completion.person_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.trainer_group_attendance_completion.person_id IS '@notNull';
+
+
+--
+-- Name: COLUMN trainer_group_attendance_completion.total_events; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.trainer_group_attendance_completion.total_events IS '@notNull';
+
+
+--
+-- Name: COLUMN trainer_group_attendance_completion.filled_events; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.trainer_group_attendance_completion.filled_events IS '@notNull';
+
+
+--
+-- Name: COLUMN trainer_group_attendance_completion.partially_filled_events; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.trainer_group_attendance_completion.partially_filled_events IS '@notNull';
+
+
+--
+-- Name: COLUMN trainer_group_attendance_completion.unfilled_events; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.trainer_group_attendance_completion.unfilled_events IS '@notNull';
+
+
+--
+-- Name: COLUMN trainer_group_attendance_completion.filled_ratio; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.trainer_group_attendance_completion.filled_ratio IS '@notNull';
+
+
+--
+-- Name: COLUMN trainer_group_attendance_completion.total_attendances; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.trainer_group_attendance_completion.total_attendances IS '@notNull';
+
+
+--
+-- Name: COLUMN trainer_group_attendance_completion.pending_attendances; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.trainer_group_attendance_completion.pending_attendances IS '@notNull';
 
 
 --
@@ -1692,16 +1897,8 @@ CREATE FUNCTION app_private.can_edit_person(p_person_id bigint) RETURNS boolean
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
   select exists (
-    select 1 from tenant_membership
-    where person_id = p_person_id
-      and tenant_id = any ((select current_admin_tenant_ids())::bigint[])
-    union all
-    select 1 from tenant_trainer
-    where person_id = p_person_id
-      and tenant_id = any ((select current_admin_tenant_ids())::bigint[])
-    union all
-    select 1 from tenant_administrator
-    where person_id = p_person_id
+    select 1 from app_private.tenant_relation
+    where person_id = p_person_id and has_roles
       and tenant_id = any ((select current_admin_tenant_ids())::bigint[])
   );
 $$;
@@ -1781,26 +1978,24 @@ with
   person_ids as (
     select distinct up.person_id from user_proxy up where up.user_id = u.id and up.status = 'active'
   ),
-  tenant_memberships as (
-    select distinct tm.tenant_id from tenant_membership tm join person_ids p on p.person_id = tm.person_id where tm.status = 'active'
-  ),
-  tenant_trainers as (
-    select distinct tt.tenant_id from tenant_trainer tt join person_ids p on p.person_id = tt.person_id where tt.status = 'active'
-  ),
-  tenant_admins as (
-    select distinct ta.tenant_id from tenant_administrator ta join person_ids p on p.person_id = ta.person_id where ta.status = 'active'
-    union
-    select id from tenant where app_private.is_system_admin(u.id)
-  ),
-  tenant_ids as (
-    select tenant_id from tenant_memberships
-    union
-    select tenant_id from tenant_trainers
-    union
-    select tenant_id from tenant_admins
+  tenant_claims as (
+    select
+      coalesce(array_agg(distinct tenant_id), '{}'::bigint[]) as tenant_ids,
+      coalesce(array_agg(distinct tenant_id) filter (where 'member' = any(roles)), '{}'::bigint[]) as member_ids,
+      coalesce(array_agg(distinct tenant_id) filter (where 'trainer' = any(roles)), '{}'::bigint[]) as trainer_ids,
+      coalesce(array_agg(distinct tenant_id) filter (where 'administrator' = any(roles)), '{}'::bigint[]) as admin_ids
+    from (
+      select r.tenant_id, r.current_roles as roles
+      from person_ids p join app_private.tenant_relation r on r.person_id = p.person_id
+      where r.is_current
+      union all
+      select id, array['administrator']::public.tenant_role[]
+      from tenant where app_private.is_system_admin(u.id)
+    ) roles
   ),
   cohort_ids as (
-    select distinct cm.cohort_id from cohort_membership cm join person_ids p on p.person_id = cm.person_id where cm.status = 'active'
+    select distinct unnest(r.current_cohort_ids) as cohort_id
+    from app_private.tenant_relation r join person_ids p on p.person_id = r.person_id
   ),
   couple_ids as (
     select distinct c.id from couple c join person_ids p on p.person_id = c.man_id where c.status = 'active'
@@ -1814,16 +2009,16 @@ with
     u.u_email as email,
 
     coalesce((select array_agg(p.person_id) from person_ids p), '{}'::bigint[]) as my_person_ids,
-    coalesce((select array_agg(p.tenant_id) from tenant_ids p), '{}'::bigint[]) as my_tenant_ids,
+    tc.tenant_ids as my_tenant_ids,
     coalesce((select array_agg(p.cohort_id) from cohort_ids p), '{}'::bigint[]) as my_cohort_ids,
-    coalesce((select array_agg(p.id) from couple_ids p), '{}'::bigint[]) as my_couple_ids,
+    coalesce((select array_agg(p.id)        from couple_ids p), '{}'::bigint[]) as my_couple_ids,
 
     app_private.is_system_admin(u.id) as is_system_admin,
 
-    '{}'::bigint[] as guest_tenant_ids,
-    coalesce((select array_agg(p.tenant_id) from tenant_memberships p), '{}'::bigint[]) as member_tenant_ids,
-    coalesce((select array_agg(p.tenant_id) from tenant_trainers p), '{}'::bigint[]) as trainer_tenant_ids,
-    coalesce((select array_agg(p.tenant_id) from tenant_admins p), '{}'::bigint[]) as admin_tenant_ids;
+    tc.member_ids as member_tenant_ids,
+    tc.trainer_ids as trainer_tenant_ids,
+    tc.admin_ids as admin_tenant_ids
+  from tenant_claims tc;
 $$;
 
 
@@ -1865,7 +2060,8 @@ END) STORED
 -- Name: TABLE payment; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.payment IS '@behavior +list +connection -insert -query:resource:list +query:resource:connection';
+COMMENT ON TABLE public.payment IS '@behavior +list +connection -insert -query:resource:list +query:resource:connection
+@ref debtors via:public.payment_debtor behavior:"filterable -list -connection -single"';
 
 
 --
@@ -1918,8 +2114,12 @@ $$;
 --
 
 CREATE FUNCTION app_private.cron_update_memberships() RETURNS void
-    LANGUAGE sql
+    LANGUAGE plpgsql
     AS $$
+declare
+  announcement_tenant_id bigint;
+  original_tenant_id bigint := current_tenant_id();
+begin
   UPDATE user_proxy SET status = app_private.relationship_status_next(now(), active_range, status)
   WHERE status IS DISTINCT FROM app_private.relationship_status_next(now(), active_range, status);
 
@@ -1941,10 +2141,20 @@ CREATE FUNCTION app_private.cron_update_memberships() RETURNS void
   UPDATE access_credential SET status = app_private.relationship_status_next(now(), valid_range, status)
   WHERE status IS DISTINCT FROM app_private.relationship_status_next(now(), valid_range, status);
 
-  UPDATE announcement
-  SET status = app_private.announcement_status_next(now(), scheduled_since, scheduled_until, status)
-  WHERE status IN ('scheduled', 'published')
-    AND status IS DISTINCT FROM app_private.announcement_status_next(now(), scheduled_since, scheduled_until, status);
+  for announcement_tenant_id in
+    select distinct tenant_id from announcement
+    where status in ('scheduled', 'published')
+      and status is distinct from app_private.announcement_status_next(now(), scheduled_since, scheduled_until, status)
+    order by tenant_id
+  loop
+    perform set_config('jwt.claims.tenant_id', announcement_tenant_id::text, true);
+    update announcement
+    set status = app_private.announcement_status_next(now(), scheduled_since, scheduled_until, status)
+    where tenant_id = announcement_tenant_id and status in ('scheduled', 'published')
+      and status is distinct from app_private.announcement_status_next(now(), scheduled_since, scheduled_until, status);
+  end loop;
+  perform set_config('jwt.claims.tenant_id', original_tenant_id::text, true);
+end;
 $$;
 
 
@@ -2159,41 +2369,13 @@ $$;
 CREATE FUNCTION app_private.person_membership_candidates(membership_state text) RETURNS TABLE(person_id bigint, in_state boolean, cohort_ids bigint[], is_trainer boolean, is_admin boolean)
     LANGUAGE sql STABLE
     AS $$
-  with current_people as (
-    select person_id from current_tenant_membership
-    union select person_id from current_tenant_trainer
-    union select person_id from current_tenant_administrator
-  ), former_people as (
-    select person_id from tenant_membership where tenant_id = current_tenant_id() and status = 'expired'
-    union select person_id from tenant_trainer where tenant_id = current_tenant_id() and status = 'expired'
-    union select person_id from tenant_administrator where tenant_id = current_tenant_id() and status = 'expired'
-  ), trainers as (
-    select person_id from current_tenant_trainer where membership_state = 'current'
-    union all
-    select person_id from tenant_trainer
-    where membership_state = 'former' and tenant_id = current_tenant_id() and status = 'expired'
-  ), admins as (
-    select person_id from current_tenant_administrator where membership_state = 'current'
-    union all
-    select person_id from tenant_administrator
-    where membership_state = 'former' and tenant_id = current_tenant_id() and status = 'expired'
-  ), cohorts as (
-    select person_id, cohort_id from current_cohort_membership where membership_state = 'current'
-    union all
-    select person_id, cohort_id from cohort_membership
-    where membership_state = 'former' and tenant_id = current_tenant_id() and status = 'expired'
-  )
   select p.id,
-    case membership_state
-      when 'current' then p.id in (select person_id from current_people)
-      when 'former' then p.id in (select person_id from former_people)
-        and p.id not in (select person_id from current_people)
-      else false
-    end,
-    array(select distinct cohort_id from cohorts where person_id = p.id),
-    p.id in (select person_id from trainers),
-    p.id in (select person_id from admins)
-  from person p;
+    coalesce(case membership_state when 'current' then r.is_current when 'former' then r.is_former end, false),
+    coalesce(case membership_state when 'current' then r.current_cohort_ids when 'former' then r.expired_cohort_ids end, '{}'),
+    coalesce('trainer' = any(case membership_state when 'current' then r.current_roles when 'former' then r.expired_roles end), false),
+    coalesce('administrator' = any(case membership_state when 'current' then r.current_roles when 'former' then r.expired_roles end), false)
+  from person p
+  left join app_private.tenant_relation r on r.person_id = p.id and r.tenant_id = current_tenant_id();
 $$;
 
 
@@ -2215,50 +2397,21 @@ begin
     return;
   end if;
 
-  with role_flags as (
-    select
-      coalesce(bool_or(audience_role = 'member'), false) as has_member,
-      coalesce(bool_or(audience_role = 'trainer'), false) as has_trainer,
-      coalesce(bool_or(audience_role = 'administrator'), false) as has_administrator
+  with audience as (
+    select array_agg(audience_role) filter (where audience_role is not null) as roles,
+      array_agg(cohort_id) filter (where cohort_id is not null) as cohort_ids
     from announcement_audience
     where announcement_id = in_announcement_id
-      and audience_role is not null
-  ),
-  role_people as (
-    select distinct x.person_id
-    from role_flags rf
-    join lateral (
-      select tm.person_id from current_tenant_membership tm where rf.has_member
-      union all
-      select tt.person_id from current_tenant_trainer tt where rf.has_trainer
-      union all
-      select ta.person_id from current_tenant_administrator ta where rf.has_administrator
-    ) x on true
-  ),
-  role_users as (
-    select distinct u.id as user_id
-    from role_people rp
-    join user_proxy up on up.person_id = rp.person_id and up.status = 'active'
-    join users u on u.id = up.user_id
-  ),
-  cohort_users as (
-    select distinct u.id as user_id
-    from announcement_audience aa
-    join current_cohort_membership cm on cm.cohort_id = aa.cohort_id
-    join user_proxy up on up.person_id = cm.person_id and up.status = 'active'
-    join users u on u.id = up.user_id
-    where aa.announcement_id = in_announcement_id
-      and aa.cohort_id is not null
   )
-  select array_agg(distinct user_id order by user_id)
+  select array_agg(distinct up.user_id order by up.user_id)
   into v_user_ids
-  from (
-    select user_id from role_users
-    union
-    select user_id from cohort_users
-  ) recipients;
+  from app_private.tenant_relation r
+  join user_proxy up on up.person_id = r.person_id and up.status = 'active'
+  cross join audience a
+  where r.tenant_id = (select current_tenant_id())
+    and (r.current_roles && a.roles or r.current_cohort_ids && a.cohort_ids);
 
-  if v_user_ids is null or array_length(v_user_ids, 1) = 0 then
+  if v_user_ids is null then
     return;
   end if;
 
@@ -2278,6 +2431,59 @@ $$;
 --
 
 COMMENT ON FUNCTION app_private.queue_announcement_notifications(in_announcement_id bigint) IS '@omit';
+
+
+--
+-- Name: rebuild_tenant_relation(bigint, bigint); Type: FUNCTION; Schema: app_private; Owner: -
+--
+
+CREATE FUNCTION app_private.rebuild_tenant_relation(target_tenant_id bigint, target_person_id bigint) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+    AS $$
+begin
+  -- Parent cascades can reach the source tables after deleting the parent.
+  if not exists (select from person where id = target_person_id)
+    or not exists (select from tenant where id = target_tenant_id) then
+    return;
+  end if;
+
+  -- Create or lock the persistent pair before reading its source relationships.
+  insert into app_private.tenant_relation (tenant_id, person_id)
+  values (target_tenant_id, target_person_id)
+  on conflict (tenant_id, person_id) do select for update
+  returning person_id into target_person_id;
+
+  update app_private.tenant_relation set (current_roles, expired_roles, pending_roles) = (
+  select
+    coalesce(array_agg(distinct role order by role) filter (where status = 'active'), '{}'),
+    coalesce(array_agg(distinct role order by role) filter (where status = 'expired'), '{}'),
+    coalesce(array_agg(distinct role order by role) filter (where status = 'pending'), '{}')
+  from (
+    select 'member'::tenant_role as role, status from tenant_membership
+      where tenant_id = target_tenant_id and person_id = target_person_id
+    union all
+    select 'trainer'::tenant_role, status from tenant_trainer
+      where tenant_id = target_tenant_id and person_id = target_person_id
+    union all
+    select 'administrator'::tenant_role, status from tenant_administrator
+      where tenant_id = target_tenant_id and person_id = target_person_id
+  ) relationships
+  ), (current_cohort_ids, expired_cohort_ids) = (
+    select
+      coalesce(array_agg(distinct cohort_id order by cohort_id) filter (where status = 'active'), '{}'),
+      coalesce(array_agg(distinct cohort_id order by cohort_id) filter (where status = 'expired'), '{}')
+    from cohort_membership
+    where tenant_id = target_tenant_id and person_id = target_person_id
+  ), has_event_participation = exists (
+    select from event_registration
+    where tenant_id = target_tenant_id and person_id = target_person_id and registration_status = 'active'
+    union all
+    select from event_trainer
+    where tenant_id = target_tenant_id and person_id = target_person_id
+  ) where tenant_id = target_tenant_id and person_id = target_person_id;
+end;
+$$;
 
 
 --
@@ -2967,6 +3173,24 @@ $_$;
 
 
 --
+-- Name: set_login_claims(public.jwt_token); Type: FUNCTION; Schema: app_private; Owner: -
+--
+
+CREATE FUNCTION app_private.set_login_claims(jwt public.jwt_token) RETURNS void
+    LANGUAGE plpgsql
+    SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+    AS $$
+begin
+  perform set_config('jwt.claims.user_id', jwt.user_id::text, true);
+  perform set_config('jwt.claims.my_person_ids', jwt.my_person_ids::text, true);
+  perform set_config('jwt.claims.my_tenant_ids', jwt.my_tenant_ids::text, true);
+  perform set_config('jwt.claims.my_cohort_ids', jwt.my_cohort_ids::text, true);
+  perform set_config('jwt.claims.my_couple_ids', jwt.my_couple_ids::text, true);
+end;
+$$;
+
+
+--
 -- Name: tg__timestamps(); Type: FUNCTION; Schema: app_private; Owner: -
 --
 
@@ -3206,10 +3430,10 @@ $$;
 
 
 --
--- Name: tg_cohort_membership__on_status(); Type: FUNCTION; Schema: app_private; Owner: -
+-- Name: tg_cohort_membership__refresh(); Type: FUNCTION; Schema: app_private; Owner: -
 --
 
-CREATE FUNCTION app_private.tg_cohort_membership__on_status() RETURNS trigger
+CREATE FUNCTION app_private.tg_cohort_membership__refresh() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public', 'app_private', 'pg_temp'
     AS $$
@@ -3217,6 +3441,11 @@ declare
   event_ids bigint[];
   person_ids bigint[];
 begin
+  if tg_op = 'UPDATE' and (old.tenant_id, old.person_id, old.cohort_id, old.status) is not distinct from
+                         (new.tenant_id, new.person_id, new.cohort_id, new.status) then
+    return null;
+  end if;
+
   select array_agg(distinct target.event_id)
   into event_ids
   from event_target_cohort target
@@ -3236,7 +3465,20 @@ begin
     perform app_private.reconcile_event_cohort_registrations(event_ids, person_ids);
   end if;
 
-  return case when tg_op = 'DELETE' then old else new end;
+  if tg_op = 'UPDATE' and (old.tenant_id, old.person_id) is distinct from (new.tenant_id, new.person_id) then
+    if (old.tenant_id, old.person_id) < (new.tenant_id, new.person_id) then
+      perform app_private.rebuild_tenant_relation(old.tenant_id, old.person_id);
+      perform app_private.rebuild_tenant_relation(new.tenant_id, new.person_id);
+    else
+      perform app_private.rebuild_tenant_relation(new.tenant_id, new.person_id);
+      perform app_private.rebuild_tenant_relation(old.tenant_id, old.person_id);
+    end if;
+  elsif tg_op = 'DELETE' then
+    perform app_private.rebuild_tenant_relation(old.tenant_id, old.person_id);
+  else
+    perform app_private.rebuild_tenant_relation(new.tenant_id, new.person_id);
+  end if;
+  return null;
 end;
 $$;
 
@@ -3453,6 +3695,8 @@ CREATE FUNCTION app_private.tg_event_people__refresh() RETURNS trigger
 -- @plpgsql_check_options: oldtable = deleted_rows, newtable = changed_rows
 declare
   has_changes boolean;
+  target_tenant_id bigint;
+  target_person_id bigint;
 begin
   if tg_op = 'INSERT' then
     has_changes := exists (select 1 from changed_rows);
@@ -3471,6 +3715,29 @@ begin
   end if;
 
   if has_changes then
+    -- Refresh tenant visibility immediately; the viewer/person matview stays queued.
+    if tg_table_name in ('event_registration', 'event_trainer') then
+      for target_tenant_id, target_person_id in execute case tg_op
+        when 'INSERT' then 'select distinct tenant_id, person_id from changed_rows where person_id is not null order by tenant_id, person_id'
+        when 'DELETE' then 'select distinct tenant_id, person_id from deleted_rows where person_id is not null order by tenant_id, person_id'
+        else format(
+          'select distinct affected.tenant_id, affected.person_id
+           from deleted_rows old_row full join changed_rows new_row using (id)
+           cross join lateral (values (old_row.tenant_id, old_row.person_id),
+                                      (new_row.tenant_id, new_row.person_id)) affected(tenant_id, person_id)
+           where affected.person_id is not null and (
+             (old_row.tenant_id, old_row.person_id) is distinct from (new_row.tenant_id, new_row.person_id)
+             or %s)
+           order by affected.tenant_id, affected.person_id',
+          case when tg_table_name = 'event_registration'
+            then 'old_row.registration_status is distinct from new_row.registration_status'
+            else 'false' end
+        )
+      end loop
+        perform app_private.rebuild_tenant_relation(target_tenant_id, target_person_id);
+      end loop;
+    end if;
+
     perform graphile_worker.add_job(
       'refresh_event_people',
       queue_name := 'refresh_event_people',
@@ -3806,13 +4073,13 @@ begin
     values (new.person_id, 'access_credential_issued', 'manual', new.since);
   elsif tg_op = 'UPDATE'
      and new.status is distinct from old.status
-     and new.status in ('active', 'expired') then
+     and (new.status in ('active', 'expired') or old.status = 'active') then
     insert into security_event (person_id, kind, method, effective_at)
     values (
       new.person_id,
       (case when new.status = 'active' then 'access_credential_issued' else 'access_credential_ended' end)::security_event_kind,
       (case when current_user_id() is null then 'scheduled' else 'manual' end)::security_event_method,
-      case when new.status = 'active' then new.since else new.until end
+      case new.status when 'active' then new.since when 'expired' then new.until else now() end
     );
   end if;
   return new;
@@ -3858,13 +4125,13 @@ begin
     values (new.person_id, tg_argv[0]::security_event_kind, 'manual', new.since);
   elsif tg_op = 'UPDATE'
      and new.status is distinct from old.status
-     and new.status in ('active', 'expired') then
+     and (new.status in ('active', 'expired') or old.status = 'active') then
     insert into security_event (person_id, kind, method, effective_at)
     values (
       new.person_id,
       (case when new.status = 'active' then tg_argv[0] else tg_argv[1] end)::security_event_kind,
       (case when current_user_id() is null then 'scheduled' else 'manual' end)::security_event_method,
-      case when new.status = 'active' then new.since else new.until end
+      case new.status when 'active' then new.since when 'expired' then new.until else now() end
     );
   end if;
   return new;
@@ -3894,14 +4161,14 @@ begin
     values (new.user_id, new.person_id, 'person_linked', 'manual', new.since);
   elsif tg_op = 'UPDATE'
      and new.status is distinct from old.status
-     and new.status in ('active', 'expired') then
+     and (new.status in ('active', 'expired') or old.status = 'active') then
     insert into security_event (user_id, person_id, kind, method, effective_at)
     values (
       new.user_id,
       new.person_id,
       (case when new.status = 'active' then 'person_linked' else 'person_unlinked' end)::security_event_kind,
       (case when current_user_id() is null then 'scheduled' else 'manual' end)::security_event_method,
-      case when new.status = 'active' then new.since else new.until end
+      case new.status when 'active' then new.since when 'expired' then new.until else now() end
     );
   end if;
   return new;
@@ -3910,28 +4177,52 @@ $$;
 
 
 --
--- Name: tg_tenant_membership__on_status(); Type: FUNCTION; Schema: app_private; Owner: -
+-- Name: tg_tenant_relation__refresh(); Type: FUNCTION; Schema: app_private; Owner: -
 --
 
-CREATE FUNCTION app_private.tg_tenant_membership__on_status() RETURNS trigger
-    LANGUAGE plpgsql
+CREATE FUNCTION app_private.tg_tenant_relation__refresh() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
 begin
-  if new.status = 'expired' and not exists (
-    select from tenant_membership where tenant_id = new.tenant_id and person_id = new.person_id and active_range @> new.until
-    union all
-    select from tenant_trainer where tenant_id = new.tenant_id and person_id = new.person_id and active_range @> new.until
-    union all
-    select from tenant_administrator where tenant_id = new.tenant_id and person_id = new.person_id and active_range @> new.until
-  ) then
-    update cohort_membership
-    set status = 'expired', until = new.until
-    where tenant_id = new.tenant_id
-      and person_id = new.person_id
-      and since < new.until
-      and (until is null or until > new.until);
+  if tg_op = 'UPDATE' then
+    if (old.tenant_id, old.person_id, old.status) is not distinct from
+       (new.tenant_id, new.person_id, new.status) then
+      return null;
+    end if;
+
+    -- Expiry uses coverage at the end date, not the current-role summary.
+    if new.status = 'expired' and old.status is distinct from new.status and not exists (
+      select from tenant_membership where tenant_id = new.tenant_id and person_id = new.person_id and active_range @> new.until
+      union all
+      select from tenant_trainer where tenant_id = new.tenant_id and person_id = new.person_id and active_range @> new.until
+      union all
+      select from tenant_administrator where tenant_id = new.tenant_id and person_id = new.person_id and active_range @> new.until
+    ) then
+      update cohort_membership
+      set status = 'expired', until = new.until
+      where tenant_id = new.tenant_id and person_id = new.person_id
+        and since < new.until and (until is null or until > new.until);
+    end if;
+
+    if (old.tenant_id, old.person_id) is distinct from (new.tenant_id, new.person_id) then
+      -- Rebuild both ends in key order when a relationship moves.
+      if (old.tenant_id, old.person_id) < (new.tenant_id, new.person_id) then
+        perform app_private.rebuild_tenant_relation(old.tenant_id, old.person_id);
+        perform app_private.rebuild_tenant_relation(new.tenant_id, new.person_id);
+      else
+        perform app_private.rebuild_tenant_relation(new.tenant_id, new.person_id);
+        perform app_private.rebuild_tenant_relation(old.tenant_id, old.person_id);
+      end if;
+      return null;
+    end if;
   end if;
-  return new;
+  if tg_op = 'DELETE' then
+    perform app_private.rebuild_tenant_relation(old.tenant_id, old.person_id);
+  else
+    perform app_private.rebuild_tenant_relation(new.tenant_id, new.person_id);
+  end if;
+  return null;
 end;
 $$;
 
@@ -4066,16 +4357,13 @@ CREATE FUNCTION app_private.visible_announcement_ids() RETURNS SETOF bigint
   from announcement_audience join eligible on eligible.id = announcement_id
   where (
     cohort_id in (
-      select cohort_id from current_cohort_membership where person_id = any ((select current_person_ids())::bigint[])
+      select unnest(current_cohort_ids) from app_private.tenant_relation
+      where tenant_id = (select current_tenant_id())
+        and person_id = any ((select current_person_ids())::bigint[])
     )
-    or audience_role = 'member' and exists (
-      select from current_tenant_membership where person_id = any ((select current_person_ids())::bigint[])
-    )
-    or audience_role = 'trainer' and exists (
-      select from current_tenant_trainer where person_id = any ((select current_person_ids())::bigint[])
-    )
-    or audience_role = 'administrator' and exists (
-      select from current_tenant_administrator where person_id = any ((select current_person_ids())::bigint[])
+    or audience_role in (
+      select unnest(current_roles) from app_private.current_tenant_relation
+      where person_id = any ((select current_person_ids())::bigint[])
     )
   );
 $$;
@@ -4098,7 +4386,8 @@ CREATE FUNCTION app_private.visible_file_ids() RETURNS SETOF bigint
   select id
   from file
   where tenant_id = (select current_tenant_id())
-    and is_public
+    and (is_public or uploaded_by = (select current_user_id())
+      or (select pg_has_role(current_setting('role'), 'administrator', 'member')))
 
   union all
 
@@ -4166,40 +4455,25 @@ CREATE FUNCTION app_private.visible_person_ids(include_partners boolean DEFAULT 
     LANGUAGE sql STABLE SECURITY DEFINER LEAKPROOF PARALLEL SAFE
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-  with related(person_id) as materialized (
-    select unnest(current_person_ids())
-    union all
-    select person_id from tenant_trainer
-    where tenant_id = any ((select current_admin_tenant_ids())::bigint[])
-      or (tenant_id = (select current_tenant_id()) and status = 'active')
-    union all
-    select person_id from tenant_administrator
-    where tenant_id = any ((select current_admin_tenant_ids())::bigint[])
-      or (tenant_id = (select current_tenant_id()) and status = 'active')
-    union all
-    select person_id from tenant_membership
-    where tenant_id = any ((select current_admin_tenant_ids())::bigint[])
-      or (tenant_id = (select current_tenant_id()) and status = 'active'
-        and (select current_tenant_id() = any(my_tenants_array())))
-    union all
-    select visible_person_id from app_private.event_people
-    where tenant_id = (select current_tenant_id())
-      and viewer_person_id = any((select current_person_ids())::bigint[])
-  ), visible(person_id) as materialized (
-    select person_id from related
-    union all
+  with visible(person_id) as materialized (
     select p.id from person p
-    where (select cardinality(current_admin_tenant_ids()) > 0)
-      and p.id not in (select person_id from related)
-      and (exists (
-        select from event_registration r
-        where r.person_id = p.id and r.registration_status = 'active'
-          and r.tenant_id = any ((select current_admin_tenant_ids())::bigint[])
-      ) or exists (
-        select from event_trainer t
-        where t.person_id = p.id
-          and t.tenant_id = any ((select current_admin_tenant_ids())::bigint[])
-      ))
+    where p.id = any ((select current_person_ids())::bigint[])
+      or exists (
+        select from app_private.tenant_relation r
+        where r.person_id = p.id and (
+          (r.tenant_id = any ((select current_admin_tenant_ids())::bigint[])
+            and (r.has_roles or r.has_event_participation))
+          or (r.tenant_id = (select current_tenant_id()) and r.is_current and (
+            (select current_tenant_id() = any(my_tenants_array()))
+            or r.current_roles && array['trainer', 'administrator']::public.tenant_role[]
+          ))
+        )
+      )
+      or p.id in (
+        select visible_person_id from app_private.event_people
+        where tenant_id = (select current_tenant_id())
+          and viewer_person_id = any ((select current_person_ids())::bigint[])
+      )
   )
   select person_id from visible
   union all
@@ -4570,7 +4844,8 @@ $$;
 -- Name: FUNCTION federation_event_facets(federation federated.federation, include_cancelled boolean); Type: COMMENT; Schema: federated; Owner: -
 --
 
-COMMENT ON FUNCTION federated.federation_event_facets(federation federated.federation, include_cancelled boolean) IS '@name federation_event_facets';
+COMMENT ON FUNCTION federated.federation_event_facets(federation federated.federation, include_cancelled boolean) IS '@name federation_event_facets
+@notNull';
 
 
 --
@@ -4582,9 +4857,9 @@ CREATE FUNCTION federated.federation_people_facets(federation federated.federati
     AS $$
   with candidates as (
     select
-      coalesce(p.age_group_code, nullif(p.age_group, ''), 'unknown') as age_group,
-      coalesce(p.gender::text, 'unknown') as gender,
-      coalesce(nullif(p.nationality, ''), 'unknown') as nationality
+      p.age_group_code as age_group,
+      p.gender::text as gender,
+      p.nationality as nationality
     from federated.person p
     where p.federation = federation.code
       and (nullif(trim(search), '') is null or p.external_id::text = trim(search) or p.id = trim(search)
@@ -4604,7 +4879,7 @@ CREATE FUNCTION federated.federation_people_facets(federation federated.federati
     ('gender', m.gender, m.age_matches and m.nationality_matches),
     ('nationality', m.nationality, m.age_matches and m.gender_matches)
   ) option(facet, value, matches)
-  where option.matches
+  where option.matches and option.value is not null
   group by option.facet, option.value
   order by option.facet, option.value;
 $$;
@@ -4798,10 +5073,10 @@ COMMENT ON TABLE federated.competition IS '@name competition
 
 
 --
--- Name: competition_suggestions(bigint[], date, date, bigint[], bigint, bigint, boolean); Type: FUNCTION; Schema: public; Owner: -
+-- Name: competition_suggestions(bigint[], date, date, bigint[], bigint, bigint, boolean, bigint[]); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.competition_suggestions(event_ids bigint[], since date DEFAULT CURRENT_DATE, until date DEFAULT NULL::date, person_ids bigint[] DEFAULT NULL::bigint[], couple_id bigint DEFAULT NULL::bigint, cohort_id bigint DEFAULT NULL::bigint, registered_only boolean DEFAULT false) RETURNS TABLE(competition federated.competition, person public.person, couple public.couple, status text)
+CREATE FUNCTION public.competition_suggestions(event_ids bigint[], since date DEFAULT CURRENT_DATE, until date DEFAULT NULL::date, person_ids bigint[] DEFAULT NULL::bigint[], couple_id bigint DEFAULT NULL::bigint, cohort_id bigint DEFAULT NULL::bigint, registered_only boolean DEFAULT false, cohort_ids bigint[] DEFAULT NULL::bigint[]) RETURNS TABLE(competition federated.competition, person public.person, couple public.couple, status text)
     LANGUAGE plpgsql STABLE
     AS $$
 begin
@@ -4816,7 +5091,7 @@ begin
       when bool_or(matches.status = 'cancelled') then 'cancelled'
       else 'suggested'
     end as status
-    from suggested_competition_matches(since, until, person_ids, couple_id, cohort_id, event_ids, registered_only)
+    from suggested_competition_matches(since, until, person_ids, couple_id, cohort_id, event_ids, registered_only, cohort_ids)
       matches
     group by competition_id, local_person_id, local_couple_id
   ) m
@@ -4828,10 +5103,10 @@ $$;
 
 
 --
--- Name: FUNCTION competition_suggestions(event_ids bigint[], since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, registered_only boolean); Type: COMMENT; Schema: public; Owner: -
+-- Name: FUNCTION competition_suggestions(event_ids bigint[], since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, registered_only boolean, cohort_ids bigint[]); Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON FUNCTION public.competition_suggestions(event_ids bigint[], since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, registered_only boolean) IS '@behavior +list -connection';
+COMMENT ON FUNCTION public.competition_suggestions(event_ids bigint[], since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, registered_only boolean, cohort_ids bigint[]) IS '@behavior +list -connection';
 
 
 --
@@ -4953,7 +5228,15 @@ CREATE TABLE public.transaction (
 -- Name: TABLE transaction; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON TABLE public.transaction IS '@behavior -insert -update';
+COMMENT ON TABLE public.transaction IS '@behavior -insert -update
+@ref postings via:public.posting behavior:"filterable -list -connection -single"';
+
+
+--
+-- Name: COLUMN transaction.source; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.transaction.source IS '@behavior filterType:eq filterType:eqIn';
 
 
 --
@@ -5478,8 +5761,9 @@ CREATE FUNCTION public.event_conflicts(start_range timestamp with time zone, end
           and ((condition).couple_id is null or p.couple_id = (condition).couple_id)
           and ((condition).participant_ids is null or p.person_id = any((condition).participant_ids))
           and ((condition).cohort_id is null or exists (
-            select 1 from current_cohort_membership c
-            where c.cohort_id = (condition).cohort_id and c.person_id = p.person_id
+            select 1 from app_private.tenant_relation r
+            where r.tenant_id = (select current_tenant_id()) and r.person_id = p.person_id
+              and (condition).cohort_id = any(r.current_cohort_ids)
           ))
       ))
   ), pairs as materialized (
@@ -5528,7 +5812,8 @@ CREATE FUNCTION public.event_facets(start_range timestamp with time zone, end_ra
     select event_id from event_trainer
     where person_id = any((select current_person_ids())::bigint[])
   ), cohort_people as (
-    select cohort_id, person_id from current_cohort_membership
+    select person_id, current_cohort_ids from app_private.tenant_relation
+    where tenant_id = (select current_tenant_id()) and current_cohort_ids <> '{}'
   ), candidates as materialized (
     select i.id, i.type, i.location_id
     from event i
@@ -5545,12 +5830,12 @@ CREATE FUNCTION public.event_facets(start_range timestamp with time zone, end_ra
       and (not coalesce((condition).relevant_only, false) or i.parent_id is null
         or i.id in (select event_id from mine)
         or i.parent_id in (select event_id from mine))
-  ), trainers as (
+  ), trainers as materialized (
     select event_id, array_agg(person_id) as ids
     from event_trainer
     where event_id = any(array(select id from candidates))
     group by event_id
-  ), participants as (
+  ), participants as materialized (
     select r.event_id, array_agg(r.person_id) as ids
     from event_registration r
     left join event_registration parent on parent.id = r.parent_registration_id
@@ -5573,10 +5858,10 @@ CREATE FUNCTION public.event_facets(start_range timestamp with time zone, end_ra
         then selected_people && (condition).participant_ids
         else selected_people && array(
           select person_id from cohort_people c
-          where c.cohort_id = (condition).cohort_id and person_id = any((condition).participant_ids)
+          where (condition).cohort_id = any(c.current_cohort_ids) and person_id = any((condition).participant_ids)
         ) end as participant_matches,
       (condition).cohort_id is null or selected_people && array(
-        select person_id from cohort_people c where c.cohort_id = (condition).cohort_id
+        select person_id from cohort_people c where (condition).cohort_id = any(c.current_cohort_ids)
       ) as cohort_matches,
       (condition).location_ids is null or location_id = any((condition).location_ids) as location_matches
     from event_people
@@ -5594,7 +5879,7 @@ CREATE FUNCTION public.event_facets(start_range timestamp with time zone, end_ra
     cross join lateral unnest(m.selected_people) person(person_id)
     where m.type_matches and m.trainer_matches and m.location_matches and m.cohort_matches
       and ((condition).cohort_id is null or person_id in (
-        select person_id from cohort_people c where c.cohort_id = (condition).cohort_id
+        select person_id from cohort_people c where (condition).cohort_id = any(c.current_cohort_ids)
       ))
     union all
     select m.id, 'location', m.location_id::text
@@ -5602,7 +5887,7 @@ CREATE FUNCTION public.event_facets(start_range timestamp with time zone, end_ra
     where m.type_matches and m.trainer_matches and m.participant_matches and m.cohort_matches
       and m.location_id is not null
     union all
-    select m.id, 'cohort', c.cohort_id::text
+    select m.id, 'cohort', unnest(c.current_cohort_ids)::text
     from matches m
     cross join lateral unnest(m.selected_people) person(person_id)
     join cohort_people c using (person_id)
@@ -5664,6 +5949,13 @@ $$;
 
 
 --
+-- Name: FUNCTION event_registration_info(e public.event); Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON FUNCTION public.event_registration_info(e public.event) IS '@notNull';
+
+
+--
 -- Name: event_registration_last_attended(public.event_registration); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5717,6 +6009,13 @@ CREATE TABLE public.event_trainer (
 --
 
 COMMENT ON TABLE public.event_trainer IS '@behavior +list -connection -insert -update -delete -query:resource:list -query:resource:connection -query:resource:single';
+
+
+--
+-- Name: COLUMN event_trainer.person_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.event_trainer.person_id IS '@behavior filterType:eq filterType:eqIn';
 
 
 --
@@ -5847,7 +6146,15 @@ CREATE TABLE public.tenant (
     description text DEFAULT ''::text NOT NULL,
     bank_account text DEFAULT ''::text NOT NULL,
     csts_id integer,
-    created_at timestamp with time zone DEFAULT now()
+    created_at timestamp with time zone DEFAULT now(),
+    accent_light text[],
+    accent_dark text[],
+    features public.tenant_feature[] DEFAULT '{}'::public.tenant_feature[] NOT NULL,
+    enable_registration boolean DEFAULT true NOT NULL,
+    lock_events_by_default boolean DEFAULT false NOT NULL,
+    use_trainer_initials boolean DEFAULT false NOT NULL,
+    CONSTRAINT tenant_accent_dark_check CHECK (((cardinality(accent_dark) = 12) AND (array_to_string(accent_dark, ''::text) !~ '[;{}<>\\]|/\*'::text))),
+    CONSTRAINT tenant_accent_light_check CHECK (((cardinality(accent_light) = 12) AND (array_to_string(accent_light, ''::text) !~ '[;{}<>\\]|/\*'::text)))
 );
 
 
@@ -5885,20 +6192,12 @@ CREATE FUNCTION public.get_current_user(version_id text DEFAULT NULL::text) RETU
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public', 'pg_temp'
     AS $$
-  with updated_user as (
-    update users
-    set
-      last_active_at = now(),
-      last_version = version_id
-    where id = current_user_id()
-    returning *
-  )
-  select * from updated_user
-  union all
-  select *
-  from users
+  update users
+  set
+    last_active_at = now(),
+    last_version = version_id
   where id = current_user_id()
-    and not exists (select 1 from updated_user);
+  returning *;
 $$;
 
 
@@ -5937,8 +6236,9 @@ CREATE FUNCTION public.global_search(search text, "limit" integer DEFAULT 20, sc
     ) relationships
     group by person_id
   ), peers as materialized (
-    select person_id from current_cohort_membership
-    where cohort_id = any((select current_cohort_ids())::bigint[])
+    select person_id from app_private.tenant_relation
+    where tenant_id = (select current_tenant_id())
+      and current_cohort_ids && (select public.current_cohort_ids())::bigint[]
   ), event_matches as materialized (
     select e.*
     from event e
@@ -6085,11 +6385,7 @@ begin
   end if;
 
   jwt := app_private.create_jwt_token(usr);
-  perform set_config('jwt.claims.user_id', jwt.user_id::text, true);
-  perform set_config('jwt.claims.my_person_ids', jwt.my_person_ids::text, true);
-  perform set_config('jwt.claims.my_tenant_ids', jwt.my_tenant_ids::text, true);
-  perform set_config('jwt.claims.my_cohort_ids', jwt.my_cohort_ids::text, true);
-  perform set_config('jwt.claims.my_couple_ids', jwt.my_couple_ids::text, true);
+  perform app_private.set_login_claims(jwt);
   update users set last_login = now() where id = usr.id;
   insert into security_event (user_id, kind, method)
   values (usr.id, 'login_succeeded', 'password');
@@ -6192,11 +6488,7 @@ begin
   select * into usr from users where id = v_token.user_id;
 
   jwt := app_private.create_jwt_token(usr);
-  perform set_config('jwt.claims.user_id', jwt.user_id::text, true);
-  perform set_config('jwt.claims.my_person_ids', jwt.my_person_ids::text, true);
-  perform set_config('jwt.claims.my_tenant_ids', jwt.my_tenant_ids::text, true);
-  perform set_config('jwt.claims.my_cohort_ids', jwt.my_cohort_ids::text, true);
-  perform set_config('jwt.claims.my_couple_ids', jwt.my_couple_ids::text, true);
+  perform app_private.set_login_claims(jwt);
 
   update users set last_login = now() where id = usr.id;
   insert into security_event (user_id, kind, method)
@@ -6223,6 +6515,13 @@ CREATE TABLE public.payment_debtor (
 --
 
 COMMENT ON TABLE public.payment_debtor IS '@behavior +list -connection -insert -update -delete';
+
+
+--
+-- Name: COLUMN payment_debtor.person_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.payment_debtor.person_id IS '@behavior filterType:eq filterType:eqIn';
 
 
 --
@@ -6536,11 +6835,7 @@ begin
   insert into user_proxy (user_id, person_id) values (usr.id, invitation.person_id) on conflict do nothing;
   update person_invitation set used_at=now() where access_token=token;
   jwt := app_private.create_jwt_token(usr);
-  perform set_config('jwt.claims.user_id', jwt.user_id::text, true);
-  perform set_config('jwt.claims.my_person_ids', jwt.my_person_ids::text, true);
-  perform set_config('jwt.claims.my_tenant_ids', jwt.my_tenant_ids::text, true);
-  perform set_config('jwt.claims.my_cohort_ids', jwt.my_cohort_ids::text, true);
-  perform set_config('jwt.claims.my_couple_ids', jwt.my_couple_ids::text, true);
+  perform app_private.set_login_claims(jwt);
   if v_registered then
     insert into security_event (user_id, kind, method)
     values (usr.id, 'registration', 'manual');
@@ -6568,11 +6863,7 @@ begin
   v_salt := encode(digest('######TK.-.OLYMP######', 'md5'), 'hex');
   insert into users (u_email, u_pass) values (email, encode(digest(v_salt || passwd || v_salt, 'sha1'), 'hex')) returning * into usr;
   jwt := app_private.create_jwt_token(usr);
-  perform set_config('jwt.claims.user_id', jwt.user_id::text, true);
-  perform set_config('jwt.claims.my_person_ids', jwt.my_person_ids::text, true);
-  perform set_config('jwt.claims.my_tenant_ids', jwt.my_tenant_ids::text, true);
-  perform set_config('jwt.claims.my_cohort_ids', jwt.my_cohort_ids::text, true);
-  perform set_config('jwt.claims.my_couple_ids', jwt.my_couple_ids::text, true);
+  perform app_private.set_login_claims(jwt);
   insert into security_event (user_id, kind, method)
   values (usr.id, 'registration', 'manual');
   return (usr, jwt);
@@ -6692,7 +6983,7 @@ begin
 
   if v_payload is not null then
     perform graphile_worker.add_job('forgotten_password_generate', json_build_object(
-      'origin', v_tenant.origins[1],
+      'origin', 'https://' || v_tenant.origins[1],
       'intent', '/zapomenute-heslo',
       'users', v_payload
     ));
@@ -6782,11 +7073,6 @@ declare
   v_is_visible boolean := coalesce((details).is_visible, true);
   v_is_public boolean := coalesce((details).is_public, false);
   v_has_public_details boolean := v_is_public and coalesce((details).has_public_details, false);
-  v_registration_period tstzrange := case
-    when (details).is_locked is null then (details).registration_period
-    when (details).is_locked then null
-    else '(,)'::tstzrange
-  end;
   v_enable_notes boolean := coalesce((details).enable_notes, false);
   v_expected_existing_count bigint;
   v_locked_existing_count bigint;
@@ -6931,7 +7217,7 @@ begin
         v_is_visible,
         v_is_public,
         v_has_public_details,
-        v_registration_period,
+        (details).registration_period,
         v_enable_notes,
         '',
         '',
@@ -6952,7 +7238,7 @@ begin
           is_visible = v_is_visible,
           is_public = v_is_public,
           has_public_details = v_has_public_details,
-          registration_period = v_registration_period,
+          registration_period = (details).registration_period,
           enable_notes = v_enable_notes,
           series_id = case
             when v_assign_series then v_series_id
@@ -7172,9 +7458,10 @@ CREATE FUNCTION public.scoreboard_entries(since date, until date, cohort_id bigi
     LANGUAGE sql STABLE
     AS $$
   with membership as (
-    select cm.person_id, cm.cohort_id
-    from current_cohort_membership cm
-    where (cm.cohort_id = scoreboard_entries.cohort_id or scoreboard_entries.cohort_id is null)
+    select person_id, current_cohort_ids
+    from app_private.tenant_relation
+    where tenant_id = (select current_tenant_id()) and current_cohort_ids <> '{}'
+      and (scoreboard_entries.cohort_id is null or scoreboard_entries.cohort_id = any(current_cohort_ids))
   ),
   instances as (
     select
@@ -7187,10 +7474,6 @@ CREATE FUNCTION public.scoreboard_entries(since date, until date, cohort_id bigi
       and i.since >= scoreboard_entries.since::timestamptz
       and i.until  < scoreboard_entries.until::timestamptz
       and i.type <> 'reservation'
-  ),
-  member_people as (
-    select distinct person_id
-    from membership
   ),
   attendance as materialized (
     select
@@ -7210,7 +7493,7 @@ CREATE FUNCTION public.scoreboard_entries(since date, until date, cohort_id bigi
       -- Keep date-filtered events first, avoiding RLS checks on registration history.
       offset 0
     ) ea
-    where ea.person_id = any (select person_id from member_people)
+    where ea.person_id = any (select person_id from membership)
   ),
   per_day as (
     select
@@ -7249,7 +7532,7 @@ CREATE FUNCTION public.scoreboard_entries(since date, until date, cohort_id bigi
         where mem.person_id = sma.person_id
           and (
             (scoreboard_entries.cohort_id is null and sma.cohort_id is null)
-            or mem.cohort_id is not distinct from coalesce(sma.cohort_id, scoreboard_entries.cohort_id)
+            or coalesce(sma.cohort_id, scoreboard_entries.cohort_id) = any(mem.current_cohort_ids)
           )
       )
     group by sma.person_id
@@ -7652,26 +7935,28 @@ $$;
 
 
 --
--- Name: suggested_competition_matches(date, date, bigint[], bigint, bigint, bigint[], boolean); Type: FUNCTION; Schema: public; Owner: -
+-- Name: suggested_competition_matches(date, date, bigint[], bigint, bigint, bigint[], boolean, bigint[]); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.suggested_competition_matches(since date, until date DEFAULT NULL::date, person_ids bigint[] DEFAULT NULL::bigint[], couple_id bigint DEFAULT NULL::bigint, cohort_id bigint DEFAULT NULL::bigint, event_ids bigint[] DEFAULT NULL::bigint[], registered_only boolean DEFAULT false) RETURNS TABLE(competition_id bigint, competitor_id text, local_person_id bigint, local_couple_id bigint, status text)
+CREATE FUNCTION public.suggested_competition_matches(since date, until date DEFAULT NULL::date, person_ids bigint[] DEFAULT NULL::bigint[], couple_id bigint DEFAULT NULL::bigint, cohort_id bigint DEFAULT NULL::bigint, event_ids bigint[] DEFAULT NULL::bigint[], registered_only boolean DEFAULT false, cohort_ids bigint[] DEFAULT NULL::bigint[]) RETURNS TABLE(competition_id bigint, competitor_id text, local_person_id bigint, local_couple_id bigint, status text)
     LANGUAGE sql STABLE
     AS $$
   with scoped_people as materialized (
     select p.id
     from person p
     where (person_ids is not null or couple_id is not null or p.id in (
-        select person_id from current_tenant_membership
-        union all
-        select person_id from current_tenant_trainer
-        union all
-        select person_id from current_tenant_administrator
+        select person_id from app_private.current_tenant_relation
       ))
       and (person_ids is null or p.id = any(person_ids))
       and (cohort_id is null or exists (
-        select 1 from current_cohort_membership cm
-        where cm.person_id = p.id and cm.cohort_id = suggested_competition_matches.cohort_id
+        select 1 from app_private.tenant_relation r
+        where r.tenant_id = (select current_tenant_id()) and r.person_id = p.id
+          and suggested_competition_matches.cohort_id = any(r.current_cohort_ids)
+      ))
+      and (cohort_ids is null or exists (
+        select 1 from app_private.tenant_relation r
+        where r.tenant_id = (select current_tenant_id()) and r.person_id = p.id
+          and r.current_cohort_ids && suggested_competition_matches.cohort_ids
       ))
       and (couple_id is null or exists (
         select 1 from couple c
@@ -7821,10 +8106,10 @@ $$;
 
 
 --
--- Name: FUNCTION suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean); Type: COMMENT; Schema: public; Owner: -
+-- Name: FUNCTION suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean, cohort_ids bigint[]); Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON FUNCTION public.suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean) IS '@behavior -*';
+COMMENT ON FUNCTION public.suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean, cohort_ids bigint[]) IS '@behavior -*';
 
 
 --
@@ -7958,14 +8243,11 @@ CREATE FUNCTION public.trainer_group_attendance_completion(since timestamp with 
     filled_events,
     partially_filled_events,
     unfilled_events,
-    case
-      when total_events > 0 then (filled_events + partially_filled_events)::double precision / total_events
-      else null
-    end as filled_ratio,
+    (filled_events + partially_filled_events)::double precision / total_events as filled_ratio,
     total_attendances,
     pending_attendances
   from per_trainer
-  order by filled_ratio asc nulls last, person_id;
+  order by filled_ratio asc, person_id;
 $_$;
 
 
@@ -8209,7 +8491,7 @@ COMMENT ON TABLE public.aktuality IS '@behavior -insert -update -query:resource:
 -- Name: COLUMN aktuality.at_kat; Type: COMMENT; Schema: public; Owner: -
 --
 
-COMMENT ON COLUMN public.aktuality.at_kat IS '@deprecated';
+COMMENT ON COLUMN public.aktuality.at_kat IS '@behavior -*';
 
 
 --
@@ -8417,7 +8699,12 @@ begin
     funcoid => f,
     relid => relid,
     fatal_errors => false,
-    all_warnings => true
+    other_warnings => true,
+    performance_warnings => true,
+    extra_warnings => true,
+    security_warnings => true,
+    compatibility_warnings => true,
+    extra_security_warnings_level => 0
   ) issue;
 
   if issues is not null then
@@ -8473,6 +8760,45 @@ CREATE VIEW app_private.app_table_overview AS
      JOIN pg_namespace n ON ((n.oid = c.relnamespace)))
   WHERE ((c.relkind = 'r'::"char") AND (n.nspname = 'public'::name))
   ORDER BY c.relname;
+
+
+--
+-- Name: tenant_relation; Type: TABLE; Schema: app_private; Owner: -
+--
+
+CREATE TABLE app_private.tenant_relation (
+    tenant_id bigint NOT NULL,
+    person_id bigint NOT NULL,
+    current_roles public.tenant_role[] DEFAULT '{}'::public.tenant_role[] NOT NULL,
+    expired_roles public.tenant_role[] DEFAULT '{}'::public.tenant_role[] NOT NULL,
+    pending_roles public.tenant_role[] DEFAULT '{}'::public.tenant_role[] NOT NULL,
+    current_cohort_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    expired_cohort_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    has_event_participation boolean DEFAULT false NOT NULL,
+    has_roles boolean GENERATED ALWAYS AS (((current_roles <> '{}'::public.tenant_role[]) OR (expired_roles <> '{}'::public.tenant_role[]) OR (pending_roles <> '{}'::public.tenant_role[]))) STORED,
+    is_current boolean GENERATED ALWAYS AS ((current_roles <> '{}'::public.tenant_role[])) STORED,
+    is_former boolean GENERATED ALWAYS AS (((current_roles = '{}'::public.tenant_role[]) AND (expired_roles <> '{}'::public.tenant_role[]))) STORED
+);
+
+
+--
+-- Name: current_tenant_relation; Type: VIEW; Schema: app_private; Owner: -
+--
+
+CREATE VIEW app_private.current_tenant_relation AS
+ SELECT tenant_id,
+    person_id,
+    current_roles,
+    expired_roles,
+    pending_roles,
+    current_cohort_ids,
+    expired_cohort_ids,
+    has_event_participation,
+    has_roles,
+    is_current,
+    is_former
+   FROM app_private.tenant_relation
+  WHERE ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND is_current);
 
 
 --
@@ -8936,7 +9262,7 @@ COMMENT ON VIEW crawler.frontier_failure IS '@name crawler_target_failure
 -- Name: frontier_failure_group; Type: VIEW; Schema: crawler; Owner: -
 --
 
-CREATE VIEW crawler.frontier_failure_group WITH (security_invoker='true') AS
+CREATE VIEW crawler.frontier_failure_group AS
  SELECT federation,
     kind,
     failure,
@@ -8954,6 +9280,48 @@ CREATE VIEW crawler.frontier_failure_group WITH (security_invoker='true') AS
 
 COMMENT ON VIEW crawler.frontier_failure_group IS '@name crawler_target_failure_group
 @behavior +list -connection -insert -update -delete';
+
+
+--
+-- Name: COLUMN frontier_failure_group.federation; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_failure_group.federation IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_failure_group.kind; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_failure_group.kind IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_failure_group.failure; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_failure_group.failure IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_failure_group.error_fingerprint; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_failure_group.error_fingerprint IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_failure_group.count; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_failure_group.count IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_failure_group.failed_at; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_failure_group.failed_at IS '@notNull';
 
 
 --
@@ -9036,7 +9404,7 @@ ALTER SEQUENCE crawler.frontier_id_seq OWNED BY crawler.frontier.id;
 -- Name: frontier_summary; Type: VIEW; Schema: crawler; Owner: -
 --
 
-CREATE VIEW crawler.frontier_summary WITH (security_invoker='true') AS
+CREATE VIEW crawler.frontier_summary AS
  SELECT federation,
     kind,
     (count(*))::integer AS total,
@@ -9059,6 +9427,83 @@ CREATE VIEW crawler.frontier_summary WITH (security_invoker='true') AS
 
 COMMENT ON VIEW crawler.frontier_summary IS '@name crawler_target_summary
 @behavior +list -connection -insert -update -delete';
+
+
+--
+-- Name: COLUMN frontier_summary.federation; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.federation IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_summary.kind; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.kind IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_summary.total; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.total IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_summary.fetch_pending; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.fetch_pending IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_summary.fetch_transient; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.fetch_transient IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_summary.fetch_error; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.fetch_error IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_summary.done; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.done IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_summary.process_error; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.process_error IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_summary.process_ready; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.process_ready IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_summary.fetch_due; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.fetch_due IS '@notNull';
+
+
+--
+-- Name: COLUMN frontier_summary.refetch_due; Type: COMMENT; Schema: crawler; Owner: -
+--
+
+COMMENT ON COLUMN crawler.frontier_summary.refetch_due IS '@notNull';
 
 
 --
@@ -9541,6 +9986,13 @@ COMMENT ON TABLE federated.competitor IS '@name federation_competitor
 
 
 --
+-- Name: COLUMN competitor.competitor_type; Type: COMMENT; Schema: federated; Owner: -
+--
+
+COMMENT ON COLUMN federated.competitor.competitor_type IS '@behavior filterType:eq filterType:eqIn';
+
+
+--
 -- Name: COLUMN competitor.age_group; Type: COMMENT; Schema: federated; Owner: -
 --
 
@@ -9997,6 +10449,20 @@ COMMENT ON TABLE federated.person IS '@name federation_person
 
 
 --
+-- Name: COLUMN person.gender; Type: COMMENT; Schema: federated; Owner: -
+--
+
+COMMENT ON COLUMN federated.person.gender IS '@behavior filterType:eq filterType:eqIn';
+
+
+--
+-- Name: COLUMN person.nationality; Type: COMMENT; Schema: federated; Owner: -
+--
+
+COMMENT ON COLUMN federated.person.nationality IS '@behavior filterType:eq filterType:eqIn';
+
+
+--
 -- Name: COLUMN person.age_group; Type: COMMENT; Schema: federated; Owner: -
 --
 
@@ -10008,7 +10474,7 @@ COMMENT ON COLUMN federated.person.age_group IS '@behavior -*';
 --
 
 COMMENT ON COLUMN federated.person.age_group_code IS '@name ageGroup
-@behavior -insert -update';
+@behavior -insert -update filterType:eq filterType:eqIn';
 
 
 --
@@ -10343,7 +10809,7 @@ CREATE TABLE public.announcement_audience (
     id bigint NOT NULL,
     announcement_id bigint NOT NULL,
     cohort_id bigint,
-    audience_role public.announcement_audience_role,
+    audience_role public.tenant_role,
     tenant_id bigint DEFAULT public.current_tenant_id() NOT NULL,
     CONSTRAINT announcement_audience_audience_check CHECK (((cohort_id IS NULL) <> (audience_role IS NULL)))
 );
@@ -10586,227 +11052,6 @@ ALTER TABLE public.couple ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
     NO MAXVALUE
     CACHE 1
 );
-
-
---
--- Name: current_cohort_membership; Type: VIEW; Schema: public; Owner: -
---
-
-CREATE VIEW public.current_cohort_membership AS
- SELECT cohort_id,
-    person_id,
-    since,
-    until,
-    created_at,
-    updated_at,
-    id,
-    tenant_id,
-    active_range,
-    status
-   FROM public.cohort_membership
-  WHERE ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND (status = 'active'::public.relationship_status));
-
-
---
--- Name: VIEW current_cohort_membership; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON VIEW public.current_cohort_membership IS '@behavior -*';
-
-
---
--- Name: tenant_administrator; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.tenant_administrator (
-    tenant_id bigint DEFAULT public.current_tenant_id() NOT NULL,
-    person_id bigint NOT NULL,
-    since timestamp with time zone DEFAULT now() NOT NULL,
-    until timestamp with time zone,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    id bigint NOT NULL,
-    is_visible boolean DEFAULT true NOT NULL,
-    description text DEFAULT ''::text NOT NULL,
-    active_range tstzrange GENERATED ALWAYS AS (tstzrange(since, until, '[)'::text)) STORED NOT NULL,
-    status public.relationship_status DEFAULT 'active'::public.relationship_status NOT NULL,
-    CONSTRAINT tenant_administrator_until_gt_since CHECK ((until > since))
-);
-
-
---
--- Name: TABLE tenant_administrator; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON TABLE public.tenant_administrator IS '@behavior +list +connection -query:resource:list -query:resource:connection';
-
-
---
--- Name: COLUMN tenant_administrator.active_range; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.tenant_administrator.active_range IS '@behavior -*';
-
-
---
--- Name: current_tenant_administrator; Type: VIEW; Schema: public; Owner: -
---
-
-CREATE VIEW public.current_tenant_administrator AS
- SELECT tenant_id,
-    person_id,
-    since,
-    until,
-    created_at,
-    updated_at,
-    id,
-    is_visible,
-    description,
-    active_range,
-    status
-   FROM public.tenant_administrator
-  WHERE ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND (status = 'active'::public.relationship_status));
-
-
---
--- Name: VIEW current_tenant_administrator; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON VIEW public.current_tenant_administrator IS '@behavior -*';
-
-
---
--- Name: tenant_membership; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.tenant_membership (
-    tenant_id bigint DEFAULT public.current_tenant_id() NOT NULL,
-    person_id bigint NOT NULL,
-    since timestamp with time zone DEFAULT now() NOT NULL,
-    until timestamp with time zone,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    id bigint NOT NULL,
-    active_range tstzrange GENERATED ALWAYS AS (tstzrange(since, until, '[)'::text)) STORED NOT NULL,
-    status public.relationship_status DEFAULT 'active'::public.relationship_status NOT NULL,
-    CONSTRAINT tenant_membership_until_gt_since CHECK ((until > since))
-);
-
-
---
--- Name: TABLE tenant_membership; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON TABLE public.tenant_membership IS '@behavior +list +connection -query:resource:list -query:resource:connection';
-
-
---
--- Name: COLUMN tenant_membership.active_range; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.tenant_membership.active_range IS '@behavior -*';
-
-
---
--- Name: current_tenant_membership; Type: VIEW; Schema: public; Owner: -
---
-
-CREATE VIEW public.current_tenant_membership AS
- SELECT tenant_id,
-    person_id,
-    since,
-    until,
-    created_at,
-    updated_at,
-    id,
-    active_range,
-    status
-   FROM public.tenant_membership
-  WHERE ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND (status = 'active'::public.relationship_status));
-
-
---
--- Name: VIEW current_tenant_membership; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON VIEW public.current_tenant_membership IS '@behavior -*';
-
-
---
--- Name: tenant_trainer; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.tenant_trainer (
-    tenant_id bigint DEFAULT public.current_tenant_id() NOT NULL,
-    person_id bigint NOT NULL,
-    since timestamp with time zone DEFAULT now() NOT NULL,
-    until timestamp with time zone,
-    created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    id bigint NOT NULL,
-    is_visible boolean DEFAULT true NOT NULL,
-    description text DEFAULT ''::text NOT NULL,
-    active_range tstzrange GENERATED ALWAYS AS (tstzrange(since, until, '[)'::text)) STORED NOT NULL,
-    member_price_45min public.price DEFAULT NULL::public.price_type,
-    member_payout_45min public.price DEFAULT NULL::public.price_type,
-    guest_price_45min public.price DEFAULT NULL::public.price_type,
-    guest_payout_45min public.price DEFAULT NULL::public.price_type,
-    create_payout_payments boolean DEFAULT true NOT NULL,
-    status public.relationship_status DEFAULT 'active'::public.relationship_status NOT NULL,
-    member_price_45min_amount numeric(19,4) GENERATED ALWAYS AS ((member_price_45min).amount) STORED,
-    member_payout_45min_amount numeric(19,4) GENERATED ALWAYS AS ((member_payout_45min).amount) STORED,
-    guest_price_45min_amount numeric(19,4) GENERATED ALWAYS AS ((guest_price_45min).amount) STORED,
-    guest_payout_45min_amount numeric(19,4) GENERATED ALWAYS AS ((guest_payout_45min).amount) STORED,
-    currency text GENERATED ALWAYS AS ((member_price_45min).currency) STORED,
-    is_external boolean DEFAULT false NOT NULL,
-    CONSTRAINT tenant_trainer_until_gt_since CHECK ((until > since))
-);
-
-
---
--- Name: TABLE tenant_trainer; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON TABLE public.tenant_trainer IS '@behavior +list +connection -query:resource:list -query:resource:connection';
-
-
---
--- Name: COLUMN tenant_trainer.active_range; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON COLUMN public.tenant_trainer.active_range IS '@behavior -*';
-
-
---
--- Name: current_tenant_trainer; Type: VIEW; Schema: public; Owner: -
---
-
-CREATE VIEW public.current_tenant_trainer AS
- SELECT tenant_id,
-    person_id,
-    since,
-    until,
-    created_at,
-    updated_at,
-    id,
-    is_visible,
-    description,
-    active_range,
-    member_price_45min,
-    member_payout_45min,
-    guest_price_45min,
-    guest_payout_45min,
-    create_payout_payments,
-    status
-   FROM public.tenant_trainer
-  WHERE ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND (status = 'active'::public.relationship_status));
-
-
---
--- Name: VIEW current_tenant_trainer; Type: COMMENT; Schema: public; Owner: -
---
-
-COMMENT ON VIEW public.current_tenant_trainer IS '@behavior -*';
 
 
 --
@@ -11389,15 +11634,9 @@ CREATE VIEW public.person_last_activity WITH (security_barrier='false') AS
              LEFT JOIN federated.competitor c ON ((c.id = cc.competitor_id)))
           WHERE (l.external_id <> 0)
          HAVING (count(*) > 0)) competition ON (true))
-  WHERE ((( SELECT pg_has_role(CURRENT_USER, 'trainer'::name, 'member'::text) AS pg_has_role) OR (p.id = ANY (( SELECT public.current_person_ids() AS current_person_ids)::bigint[]))) AND ((EXISTS ( SELECT
-           FROM public.current_tenant_membership m
-          WHERE (m.person_id = p.id))) OR (EXISTS ( SELECT
-           FROM public.current_tenant_trainer t
-          WHERE (t.person_id = p.id))) OR (EXISTS ( SELECT
-           FROM public.current_tenant_administrator a
-          WHERE (a.person_id = p.id))) OR (EXISTS ( SELECT
-           FROM public.current_cohort_membership cm
-          WHERE (cm.person_id = p.id)))));
+  WHERE ((( SELECT pg_has_role(CURRENT_USER, 'trainer'::name, 'member'::text) AS pg_has_role) OR (p.id = ANY (( SELECT public.current_person_ids() AS current_person_ids)::bigint[]))) AND (EXISTS ( SELECT
+           FROM app_private.tenant_relation r
+          WHERE ((r.tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND (r.person_id = p.id) AND (r.is_current OR (r.current_cohort_ids <> '{}'::bigint[]))))));
 
 
 --
@@ -11445,6 +11684,13 @@ CREATE TABLE public.posting (
 --
 
 COMMENT ON TABLE public.posting IS '@behavior +list +connection -insert -update -delete -query:resource:list -query:resource:connection -query:resource:single';
+
+
+--
+-- Name: COLUMN posting.account_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.posting.account_id IS '@behavior filterType:eq filterType:eqIn';
 
 
 --
@@ -11543,6 +11789,40 @@ ALTER TABLE public.security_event ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTI
 
 
 --
+-- Name: tenant_administrator; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tenant_administrator (
+    tenant_id bigint DEFAULT public.current_tenant_id() NOT NULL,
+    person_id bigint NOT NULL,
+    since timestamp with time zone DEFAULT now() NOT NULL,
+    until timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    id bigint NOT NULL,
+    is_visible boolean DEFAULT true NOT NULL,
+    description text DEFAULT ''::text NOT NULL,
+    active_range tstzrange GENERATED ALWAYS AS (tstzrange(since, until, '[)'::text)) STORED NOT NULL,
+    status public.relationship_status DEFAULT 'active'::public.relationship_status NOT NULL,
+    CONSTRAINT tenant_administrator_until_gt_since CHECK ((until > since))
+);
+
+
+--
+-- Name: TABLE tenant_administrator; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.tenant_administrator IS '@behavior +list +connection -query:resource:list -query:resource:connection';
+
+
+--
+-- Name: COLUMN tenant_administrator.active_range; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.tenant_administrator.active_range IS '@behavior -*';
+
+
+--
 -- Name: tenant_administrator_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -11585,6 +11865,38 @@ ALTER TABLE public.location ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
 
 
 --
+-- Name: tenant_membership; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tenant_membership (
+    tenant_id bigint DEFAULT public.current_tenant_id() NOT NULL,
+    person_id bigint NOT NULL,
+    since timestamp with time zone DEFAULT now() NOT NULL,
+    until timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    id bigint NOT NULL,
+    active_range tstzrange GENERATED ALWAYS AS (tstzrange(since, until, '[)'::text)) STORED NOT NULL,
+    status public.relationship_status DEFAULT 'active'::public.relationship_status NOT NULL,
+    CONSTRAINT tenant_membership_until_gt_since CHECK ((until > since))
+);
+
+
+--
+-- Name: TABLE tenant_membership; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.tenant_membership IS '@behavior +list +connection -query:resource:list -query:resource:connection';
+
+
+--
+-- Name: COLUMN tenant_membership.active_range; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.tenant_membership.active_range IS '@behavior -*';
+
+
+--
 -- Name: tenant_membership_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -11596,6 +11908,51 @@ ALTER TABLE public.tenant_membership ALTER COLUMN id ADD GENERATED ALWAYS AS IDE
     NO MAXVALUE
     CACHE 1
 );
+
+
+--
+-- Name: tenant_trainer; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tenant_trainer (
+    tenant_id bigint DEFAULT public.current_tenant_id() NOT NULL,
+    person_id bigint NOT NULL,
+    since timestamp with time zone DEFAULT now() NOT NULL,
+    until timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    id bigint NOT NULL,
+    is_visible boolean DEFAULT true NOT NULL,
+    description text DEFAULT ''::text NOT NULL,
+    active_range tstzrange GENERATED ALWAYS AS (tstzrange(since, until, '[)'::text)) STORED NOT NULL,
+    member_price_45min public.price DEFAULT NULL::public.price_type,
+    member_payout_45min public.price DEFAULT NULL::public.price_type,
+    guest_price_45min public.price DEFAULT NULL::public.price_type,
+    guest_payout_45min public.price DEFAULT NULL::public.price_type,
+    create_payout_payments boolean DEFAULT true NOT NULL,
+    status public.relationship_status DEFAULT 'active'::public.relationship_status NOT NULL,
+    member_price_45min_amount numeric(19,4) GENERATED ALWAYS AS ((member_price_45min).amount) STORED,
+    member_payout_45min_amount numeric(19,4) GENERATED ALWAYS AS ((member_payout_45min).amount) STORED,
+    guest_price_45min_amount numeric(19,4) GENERATED ALWAYS AS ((guest_price_45min).amount) STORED,
+    guest_payout_45min_amount numeric(19,4) GENERATED ALWAYS AS ((guest_payout_45min).amount) STORED,
+    currency text GENERATED ALWAYS AS ((member_price_45min).currency) STORED,
+    is_external boolean DEFAULT false NOT NULL,
+    CONSTRAINT tenant_trainer_until_gt_since CHECK ((until > since))
+);
+
+
+--
+-- Name: TABLE tenant_trainer; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.tenant_trainer IS '@behavior +list +connection -query:resource:list -query:resource:connection';
+
+
+--
+-- Name: COLUMN tenant_trainer.active_range; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.tenant_trainer.active_range IS '@behavior -*';
 
 
 --
@@ -11873,6 +12230,14 @@ ALTER TABLE ONLY app_private.platby_raw
 
 ALTER TABLE ONLY app_private.system_admin_user
     ADD CONSTRAINT system_admin_user_pkey PRIMARY KEY (user_id);
+
+
+--
+-- Name: tenant_relation tenant_relation_pkey; Type: CONSTRAINT; Schema: app_private; Owner: -
+--
+
+ALTER TABLE ONLY app_private.tenant_relation
+    ADD CONSTRAINT tenant_relation_pkey PRIMARY KEY (tenant_id, person_id);
 
 
 --
@@ -13172,6 +13537,20 @@ CREATE INDEX platby_item_tenant_id_idx ON app_private.platby_item USING btree (t
 --
 
 CREATE INDEX platby_raw_tenant_id_idx ON app_private.platby_raw USING btree (tenant_id);
+
+
+--
+-- Name: tenant_relation_current_idx; Type: INDEX; Schema: app_private; Owner: -
+--
+
+CREATE INDEX tenant_relation_current_idx ON app_private.tenant_relation USING btree (tenant_id, person_id) INCLUDE (current_roles) WHERE is_current;
+
+
+--
+-- Name: tenant_relation_person_idx; Type: INDEX; Schema: app_private; Owner: -
+--
+
+CREATE INDEX tenant_relation_person_idx ON app_private.tenant_relation USING btree (person_id, tenant_id);
 
 
 --
@@ -14932,34 +15311,6 @@ CREATE TRIGGER _500_delete_on_cancellation AFTER UPDATE OF is_cancelled ON publi
 
 
 --
--- Name: cohort_membership _500_on_status; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER _500_on_status AFTER INSERT OR DELETE OR UPDATE OF status, cohort_id, person_id, since, until ON public.cohort_membership FOR EACH ROW EXECUTE FUNCTION app_private.tg_cohort_membership__on_status();
-
-
---
--- Name: tenant_administrator _500_on_status; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER _500_on_status AFTER UPDATE ON public.tenant_administrator FOR EACH ROW WHEN ((old.status IS DISTINCT FROM new.status)) EXECUTE FUNCTION app_private.tg_tenant_membership__on_status();
-
-
---
--- Name: tenant_membership _500_on_status; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER _500_on_status AFTER UPDATE ON public.tenant_membership FOR EACH ROW WHEN ((old.status IS DISTINCT FROM new.status)) EXECUTE FUNCTION app_private.tg_tenant_membership__on_status();
-
-
---
--- Name: tenant_trainer _500_on_status; Type: TRIGGER; Schema: public; Owner: -
---
-
-CREATE TRIGGER _500_on_status AFTER UPDATE ON public.tenant_trainer FOR EACH ROW WHEN ((old.status IS DISTINCT FROM new.status)) EXECUTE FUNCTION app_private.tg_tenant_membership__on_status();
-
-
---
 -- Name: event_trainer _500_refresh_manager_person_ids; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -14971,6 +15322,13 @@ CREATE TRIGGER _500_refresh_manager_person_ids AFTER INSERT OR DELETE OR UPDATE 
 --
 
 CREATE TRIGGER _500_refresh_manager_person_ids_from_parent AFTER INSERT OR UPDATE OF parent_id ON public.event FOR EACH ROW EXECUTE FUNCTION app_private.tg_event__refresh_manager_person_ids();
+
+
+--
+-- Name: cohort_membership _500_refresh_relations; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER _500_refresh_relations AFTER INSERT OR DELETE OR UPDATE ON public.cohort_membership FOR EACH ROW EXECUTE FUNCTION app_private.tg_cohort_membership__refresh();
 
 
 --
@@ -15093,6 +15451,27 @@ CREATE TRIGGER _600_refresh_series_info_upd AFTER UPDATE ON public.event REFEREN
 
 
 --
+-- Name: tenant_administrator _600_tenant_relation; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER _600_tenant_relation AFTER INSERT OR DELETE OR UPDATE ON public.tenant_administrator FOR EACH ROW EXECUTE FUNCTION app_private.tg_tenant_relation__refresh();
+
+
+--
+-- Name: tenant_membership _600_tenant_relation; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER _600_tenant_relation AFTER INSERT OR DELETE OR UPDATE ON public.tenant_membership FOR EACH ROW EXECUTE FUNCTION app_private.tg_tenant_relation__refresh();
+
+
+--
+-- Name: tenant_trainer _600_tenant_relation; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER _600_tenant_relation AFTER INSERT OR DELETE OR UPDATE ON public.tenant_trainer FOR EACH ROW EXECUTE FUNCTION app_private.tg_tenant_relation__refresh();
+
+
+--
 -- Name: event_registration _800_sync_lesson_payment; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -15166,56 +15545,56 @@ CREATE TRIGGER _900_refresh_event_people_ins AFTER INSERT ON public.event_traine
 -- Name: event _900_refresh_event_people_upd; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER _900_refresh_event_people_upd AFTER UPDATE ON public.event REFERENCING OLD TABLE AS deleted_rows NEW TABLE AS changed_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event_people__refresh('id, parent_id');
+CREATE TRIGGER _900_refresh_event_people_upd AFTER UPDATE ON public.event REFERENCING OLD TABLE AS deleted_rows NEW TABLE AS changed_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event_people__refresh('tenant_id, id, parent_id');
 
 
 --
 -- Name: event_registration _900_refresh_event_people_upd; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER _900_refresh_event_people_upd AFTER UPDATE ON public.event_registration REFERENCING OLD TABLE AS deleted_rows NEW TABLE AS changed_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event_people__refresh('event_id, person_id, registration_status');
+CREATE TRIGGER _900_refresh_event_people_upd AFTER UPDATE ON public.event_registration REFERENCING OLD TABLE AS deleted_rows NEW TABLE AS changed_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event_people__refresh('tenant_id, event_id, person_id, registration_status');
 
 
 --
 -- Name: event_trainer _900_refresh_event_people_upd; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER _900_refresh_event_people_upd AFTER UPDATE ON public.event_trainer REFERENCING OLD TABLE AS deleted_rows NEW TABLE AS changed_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event_people__refresh('event_id, person_id');
+CREATE TRIGGER _900_refresh_event_people_upd AFTER UPDATE ON public.event_trainer REFERENCING OLD TABLE AS deleted_rows NEW TABLE AS changed_rows FOR EACH STATEMENT EXECUTE FUNCTION app_private.tg_event_people__refresh('tenant_id, event_id, person_id');
 
 
 --
 -- Name: access_credential _900_security_event; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE OF status ON public.access_credential FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__credential();
+CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE ON public.access_credential FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__credential();
 
 
 --
 -- Name: tenant_administrator _900_security_event; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE OF status ON public.tenant_administrator FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__range('administrator_granted', 'administrator_revoked');
+CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE ON public.tenant_administrator FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__range('administrator_granted', 'administrator_revoked');
 
 
 --
 -- Name: tenant_membership _900_security_event; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE OF status ON public.tenant_membership FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__range('membership_granted', 'membership_revoked');
+CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE ON public.tenant_membership FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__range('membership_granted', 'membership_revoked');
 
 
 --
 -- Name: tenant_trainer _900_security_event; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE OF status ON public.tenant_trainer FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__range('trainer_granted', 'trainer_revoked');
+CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE ON public.tenant_trainer FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__range('trainer_granted', 'trainer_revoked');
 
 
 --
 -- Name: user_proxy _900_security_event; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE OF status ON public.user_proxy FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__user_proxy();
+CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE ON public.user_proxy FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__user_proxy();
 
 
 --
@@ -15335,6 +15714,22 @@ ALTER TABLE ONLY app_private.platby_raw
 
 ALTER TABLE ONLY app_private.system_admin_user
     ADD CONSTRAINT system_admin_user_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE;
+
+
+--
+-- Name: tenant_relation tenant_relation_person_id_fkey; Type: FK CONSTRAINT; Schema: app_private; Owner: -
+--
+
+ALTER TABLE ONLY app_private.tenant_relation
+    ADD CONSTRAINT tenant_relation_person_id_fkey FOREIGN KEY (person_id) REFERENCES public.person(id) ON DELETE CASCADE;
+
+
+--
+-- Name: tenant_relation tenant_relation_tenant_id_fkey; Type: FK CONSTRAINT; Schema: app_private; Owner: -
+--
+
+ALTER TABLE ONLY app_private.tenant_relation
+    ADD CONSTRAINT tenant_relation_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenant(id) ON DELETE CASCADE;
 
 
 --
@@ -17736,10 +18131,24 @@ CREATE POLICY admin_all ON public.scoreboard_manual_adjustment TO administrator 
 
 
 --
--- Name: tenant admin_all; Type: POLICY; Schema: public; Owner: -
+-- Name: tenant_administrator admin_all; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY admin_all ON public.tenant TO administrator USING ((id = ( SELECT public.current_tenant_id() AS current_tenant_id)));
+CREATE POLICY admin_all ON public.tenant_administrator TO anonymous USING ((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[]))) WITH CHECK (((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[])) AND app_private.can_edit_person(person_id)));
+
+
+--
+-- Name: tenant_membership admin_all; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY admin_all ON public.tenant_membership TO anonymous USING ((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[]))) WITH CHECK (((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[])) AND app_private.can_edit_person(person_id)));
+
+
+--
+-- Name: tenant_trainer admin_all; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY admin_all ON public.tenant_trainer TO anonymous USING ((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[]))) WITH CHECK (((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[])) AND app_private.can_edit_person(person_id)));
 
 
 --
@@ -17757,6 +18166,13 @@ CREATE POLICY admin_all ON public.users TO administrator USING (true);
 
 
 --
+-- Name: tenant admin_current; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY admin_current ON public.tenant TO administrator USING ((id = ( SELECT public.current_tenant_id() AS current_tenant_id)));
+
+
+--
 -- Name: couple admin_delete; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -17771,37 +18187,12 @@ CREATE POLICY admin_delete ON public.person FOR DELETE TO administrator USING (a
 
 
 --
--- Name: tenant_administrator admin_delete; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY admin_delete ON public.tenant_administrator FOR DELETE TO administrator USING ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)));
-
-
---
--- Name: tenant_membership admin_delete; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY admin_delete ON public.tenant_membership FOR DELETE TO administrator USING ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)));
-
-
---
--- Name: tenant_trainer admin_delete; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY admin_delete ON public.tenant_trainer FOR DELETE TO administrator USING ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)));
-
-
---
 -- Name: access_credential admin_insert; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY admin_insert ON public.access_credential FOR INSERT TO administrator WITH CHECK (((EXISTS ( SELECT 1
-   FROM public.tenant_membership r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id)))) OR (EXISTS ( SELECT 1
-   FROM public.tenant_trainer r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id)))) OR (EXISTS ( SELECT 1
-   FROM public.tenant_administrator r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id))))));
+CREATE POLICY admin_insert ON public.access_credential FOR INSERT TO administrator WITH CHECK ((EXISTS ( SELECT 1
+   FROM app_private.tenant_relation r
+  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id) AND r.has_roles))));
 
 
 --
@@ -17809,27 +18200,6 @@ CREATE POLICY admin_insert ON public.access_credential FOR INSERT TO administrat
 --
 
 CREATE POLICY admin_insert ON public.couple FOR INSERT TO administrator WITH CHECK ((app_private.can_edit_person(man_id) OR app_private.can_edit_person(woman_id)));
-
-
---
--- Name: tenant_administrator admin_insert; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY admin_insert ON public.tenant_administrator FOR INSERT TO administrator WITH CHECK (((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[])) AND app_private.can_edit_person(person_id)));
-
-
---
--- Name: tenant_membership admin_insert; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY admin_insert ON public.tenant_membership FOR INSERT TO administrator WITH CHECK (((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[])) AND app_private.can_edit_person(person_id)));
-
-
---
--- Name: tenant_trainer admin_insert; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY admin_insert ON public.tenant_trainer FOR INSERT TO administrator WITH CHECK (((tenant_id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[])) AND app_private.can_edit_person(person_id)));
 
 
 --
@@ -17913,13 +18283,9 @@ CREATE POLICY admin_same_tenant ON public.event TO administrator USING (true);
 -- Name: access_credential admin_update; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY admin_update ON public.access_credential FOR UPDATE TO administrator USING (true) WITH CHECK (((EXISTS ( SELECT 1
-   FROM public.tenant_membership r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id)))) OR (EXISTS ( SELECT 1
-   FROM public.tenant_trainer r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id)))) OR (EXISTS ( SELECT 1
-   FROM public.tenant_administrator r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id))))));
+CREATE POLICY admin_update ON public.access_credential FOR UPDATE TO administrator USING (true) WITH CHECK ((EXISTS ( SELECT 1
+   FROM app_private.tenant_relation r
+  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id) AND r.has_roles))));
 
 
 --
@@ -17934,27 +18300,6 @@ CREATE POLICY admin_update ON public.couple FOR UPDATE TO administrator USING ((
 --
 
 CREATE POLICY admin_update ON public.person FOR UPDATE TO administrator USING (app_private.can_edit_person(id));
-
-
---
--- Name: tenant_administrator admin_update; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY admin_update ON public.tenant_administrator FOR UPDATE TO administrator USING ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id))) WITH CHECK (((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND app_private.can_edit_person(person_id)));
-
-
---
--- Name: tenant_membership admin_update; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY admin_update ON public.tenant_membership FOR UPDATE TO administrator USING ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id))) WITH CHECK (((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND app_private.can_edit_person(person_id)));
-
-
---
--- Name: tenant_trainer admin_update; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY admin_update ON public.tenant_trainer FOR UPDATE TO administrator USING ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id))) WITH CHECK (((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND app_private.can_edit_person(person_id)));
 
 
 --
@@ -17976,13 +18321,6 @@ CREATE POLICY admin_view ON public.access_event FOR SELECT TO administrator USIN
 --
 
 CREATE POLICY admin_view ON public.security_event FOR SELECT TO administrator USING (true);
-
-
---
--- Name: tenant admin_view; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY admin_view ON public.tenant FOR SELECT TO administrator USING ((id = ANY (( SELECT public.current_admin_tenant_ids() AS current_admin_tenant_ids)::bigint[])));
 
 
 --
@@ -18690,7 +19028,7 @@ CREATE POLICY public_view ON public.location_image FOR SELECT USING (true);
 -- Name: tenant public_view; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY public_view ON public.tenant FOR SELECT TO anonymous USING ((id = ( SELECT public.current_tenant_id() AS current_tenant_id)));
+CREATE POLICY public_view ON public.tenant FOR SELECT USING (true);
 
 
 --
@@ -18998,7 +19336,8 @@ CREATE POLICY view_visible_person ON public.tenant_membership FOR SELECT USING (
 -- Name: file visible; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY visible ON public.file FOR SELECT USING ((((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)) AND (id IN ( SELECT app_private.visible_file_ids() AS visible_file_ids))) OR (id IN ( SELECT person.image_id
+CREATE POLICY visible ON public.file FOR SELECT USING (((id IN ( SELECT visible_file_ids.visible_file_ids
+   FROM app_private.visible_file_ids() visible_file_ids(visible_file_ids))) OR (id IN ( SELECT person.image_id
    FROM public.person
   WHERE (person.image_id IS NOT NULL)
 UNION ALL
@@ -19244,7 +19583,6 @@ GRANT ALL ON FUNCTION app_private.payment_search_ids(search text) TO anonymous;
 -- Name: FUNCTION person_membership_candidates(membership_state text); Type: ACL; Schema: app_private; Owner: -
 --
 
-REVOKE ALL ON FUNCTION app_private.person_membership_candidates(membership_state text) FROM PUBLIC;
 GRANT ALL ON FUNCTION app_private.person_membership_candidates(membership_state text) TO anonymous;
 
 
@@ -19300,10 +19638,10 @@ GRANT ALL ON TABLE public.event_registration TO anonymous;
 
 
 --
--- Name: FUNCTION tg_cohort_membership__on_status(); Type: ACL; Schema: app_private; Owner: -
+-- Name: FUNCTION tg_cohort_membership__refresh(); Type: ACL; Schema: app_private; Owner: -
 --
 
-GRANT ALL ON FUNCTION app_private.tg_cohort_membership__on_status() TO trainer;
+GRANT ALL ON FUNCTION app_private.tg_cohort_membership__refresh() TO trainer;
 
 
 --
@@ -19423,7 +19761,6 @@ GRANT ALL ON FUNCTION federated.federation_competitor_facets(federation federate
 -- Name: FUNCTION federation_event_facets(federation federated.federation, include_cancelled boolean); Type: ACL; Schema: federated; Owner: -
 --
 
-REVOKE ALL ON FUNCTION federated.federation_event_facets(federation federated.federation, include_cancelled boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION federated.federation_event_facets(federation federated.federation, include_cancelled boolean) TO anonymous;
 
 
@@ -19493,10 +19830,10 @@ GRANT SELECT ON TABLE federated.competition TO anonymous;
 
 
 --
--- Name: FUNCTION competition_suggestions(event_ids bigint[], since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, registered_only boolean); Type: ACL; Schema: public; Owner: -
+-- Name: FUNCTION competition_suggestions(event_ids bigint[], since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, registered_only boolean, cohort_ids bigint[]); Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON FUNCTION public.competition_suggestions(event_ids bigint[], since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, registered_only boolean) TO anonymous;
+GRANT ALL ON FUNCTION public.competition_suggestions(event_ids bigint[], since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, registered_only boolean, cohort_ids bigint[]) TO anonymous;
 
 
 --
@@ -19739,6 +20076,41 @@ GRANT UPDATE(csts_id) ON TABLE public.tenant TO administrator;
 
 
 --
+-- Name: COLUMN tenant.accent_light; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(accent_light) ON TABLE public.tenant TO administrator;
+
+
+--
+-- Name: COLUMN tenant.accent_dark; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(accent_dark) ON TABLE public.tenant TO administrator;
+
+
+--
+-- Name: COLUMN tenant.enable_registration; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(enable_registration) ON TABLE public.tenant TO administrator;
+
+
+--
+-- Name: COLUMN tenant.lock_events_by_default; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(lock_events_by_default) ON TABLE public.tenant TO administrator;
+
+
+--
+-- Name: COLUMN tenant.use_trainer_initials; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(use_trainer_initials) ON TABLE public.tenant TO administrator;
+
+
+--
 -- Name: FUNCTION get_current_tenant(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -19862,7 +20234,6 @@ GRANT ALL ON FUNCTION public.person_birthday(p public.person, since date) TO ano
 -- Name: FUNCTION person_facets(membership_states text[], in_cohorts bigint[], is_trainer boolean, is_admin boolean); Type: ACL; Schema: public; Owner: -
 --
 
-REVOKE ALL ON FUNCTION public.person_facets(membership_states text[], in_cohorts bigint[], is_trainer boolean, is_admin boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.person_facets(membership_states text[], in_cohorts bigint[], is_trainer boolean, is_admin boolean) TO anonymous;
 
 
@@ -20078,10 +20449,10 @@ GRANT ALL ON FUNCTION public.submit_form(type text, data jsonb, url text) TO ano
 
 
 --
--- Name: FUNCTION suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean); Type: ACL; Schema: public; Owner: -
+-- Name: FUNCTION suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean, cohort_ids bigint[]); Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON FUNCTION public.suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean) TO anonymous;
+GRANT ALL ON FUNCTION public.suggested_competition_matches(since date, until date, person_ids bigint[], couple_id bigint, cohort_id bigint, event_ids bigint[], registered_only boolean, cohort_ids bigint[]) TO anonymous;
 
 
 --
@@ -20173,6 +20544,20 @@ GRANT ALL ON FUNCTION public.users_claims(u public.users) TO anonymous;
 --
 
 REVOKE ALL ON FUNCTION public.verify_function(f regproc, relid regclass) FROM PUBLIC;
+
+
+--
+-- Name: TABLE tenant_relation; Type: ACL; Schema: app_private; Owner: -
+--
+
+GRANT SELECT ON TABLE app_private.tenant_relation TO anonymous;
+
+
+--
+-- Name: TABLE current_tenant_relation; Type: ACL; Schema: app_private; Owner: -
+--
+
+GRANT SELECT ON TABLE app_private.current_tenant_relation TO anonymous;
 
 
 --
@@ -20673,55 +21058,6 @@ GRANT SELECT,USAGE ON SEQUENCE public.couple_id_seq TO anonymous;
 
 
 --
--- Name: TABLE current_cohort_membership; Type: ACL; Schema: public; Owner: -
---
-
-GRANT SELECT ON TABLE public.current_cohort_membership TO anonymous;
-
-
---
--- Name: TABLE tenant_administrator; Type: ACL; Schema: public; Owner: -
---
-
-GRANT ALL ON TABLE public.tenant_administrator TO anonymous;
-
-
---
--- Name: TABLE current_tenant_administrator; Type: ACL; Schema: public; Owner: -
---
-
-GRANT SELECT ON TABLE public.current_tenant_administrator TO anonymous;
-
-
---
--- Name: TABLE tenant_membership; Type: ACL; Schema: public; Owner: -
---
-
-GRANT ALL ON TABLE public.tenant_membership TO anonymous;
-
-
---
--- Name: TABLE current_tenant_membership; Type: ACL; Schema: public; Owner: -
---
-
-GRANT SELECT ON TABLE public.current_tenant_membership TO anonymous;
-
-
---
--- Name: TABLE tenant_trainer; Type: ACL; Schema: public; Owner: -
---
-
-GRANT ALL ON TABLE public.tenant_trainer TO anonymous;
-
-
---
--- Name: TABLE current_tenant_trainer; Type: ACL; Schema: public; Owner: -
---
-
-GRANT SELECT ON TABLE public.current_tenant_trainer TO anonymous;
-
-
---
 -- Name: TABLE dokumenty; Type: ACL; Schema: public; Owner: -
 --
 
@@ -20989,6 +21325,13 @@ GRANT SELECT,USAGE ON SEQUENCE public.security_event_id_seq TO anonymous;
 
 
 --
+-- Name: TABLE tenant_administrator; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.tenant_administrator TO anonymous;
+
+
+--
 -- Name: SEQUENCE tenant_administrator_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
@@ -21010,10 +21353,24 @@ GRANT SELECT,USAGE ON SEQUENCE public.tenant_location_id_seq TO anonymous;
 
 
 --
+-- Name: TABLE tenant_membership; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.tenant_membership TO anonymous;
+
+
+--
 -- Name: SEQUENCE tenant_membership_id_seq; Type: ACL; Schema: public; Owner: -
 --
 
 GRANT SELECT,USAGE ON SEQUENCE public.tenant_membership_id_seq TO anonymous;
+
+
+--
+-- Name: TABLE tenant_trainer; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.tenant_trainer TO anonymous;
 
 
 --
@@ -21083,5 +21440,5 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE ALL ON FUNCTIONS FROM PUBLIC;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict PBYk1MUokAQ6trl9lkDZrF0qOMVd6ac7P5khD3TVcpysjohTgCROVWSHls0tdfu
+\unrestrict 4NupUMYcDgBO8JPD3VZXUf7VJBpkI7gZwlpf8FvPJeFm9yHBEbODAJefvNJeJiP
 

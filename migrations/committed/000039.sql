@@ -1,3 +1,4 @@
+--! AllowInvalidHash
 --! Previous: sha1:d572ea3b5391f2334a731fd5f8e266a656f8f810
 --! Hash: sha1:9d8f86ba83d5eaf7340a2b7a8c453b622fd8ca6c
 
@@ -39,10 +40,10 @@ COMMENT ON TABLE public.event_instance IS '@omit create,delete
 COMMENT ON TABLE public.accounting_period IS '@omit ';
 
 create or replace function event_instance_trainer_name(t event_instance_trainer) returns text stable language sql
-begin atomic
+as $$
   select concat_ws(' ', prefix_title, first_name, last_name) || (case suffix_title when '' then '' else ', ' || suffix_title end)
   from person where t.person_id=person.id;
-end;
+$$;
 grant all on function event_instance_trainer_name to anonymous;
 
 CREATE or replace FUNCTION public.event_trainer_name(t public.event_trainer) RETURNS text

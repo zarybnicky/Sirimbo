@@ -34,25 +34,17 @@ ALTER TABLE ONLY public.access_credential
 ALTER TABLE ONLY public.access_credential
     ADD CONSTRAINT access_credential_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenant(id);
 
-CREATE POLICY admin_insert ON public.access_credential FOR INSERT TO administrator WITH CHECK (((EXISTS ( SELECT 1
-   FROM public.tenant_membership r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id)))) OR (EXISTS ( SELECT 1
-   FROM public.tenant_trainer r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id)))) OR (EXISTS ( SELECT 1
-   FROM public.tenant_administrator r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id))))));
-CREATE POLICY admin_update ON public.access_credential FOR UPDATE TO administrator USING (true) WITH CHECK (((EXISTS ( SELECT 1
-   FROM public.tenant_membership r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id)))) OR (EXISTS ( SELECT 1
-   FROM public.tenant_trainer r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id)))) OR (EXISTS ( SELECT 1
-   FROM public.tenant_administrator r
-  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id))))));
+CREATE POLICY admin_insert ON public.access_credential FOR INSERT TO administrator WITH CHECK ((EXISTS ( SELECT 1
+   FROM app_private.tenant_relation r
+  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id) AND r.has_roles))));
+CREATE POLICY admin_update ON public.access_credential FOR UPDATE TO administrator USING (true) WITH CHECK ((EXISTS ( SELECT 1
+   FROM app_private.tenant_relation r
+  WHERE ((r.tenant_id = access_credential.tenant_id) AND (r.person_id = access_credential.person_id) AND r.has_roles))));
 CREATE POLICY admin_view ON public.access_credential FOR SELECT TO administrator USING (true);
 CREATE POLICY current_tenant ON public.access_credential AS RESTRICTIVE USING ((tenant_id = ( SELECT public.current_tenant_id() AS current_tenant_id)));
 
 CREATE TRIGGER _050_relationship_status BEFORE INSERT OR UPDATE OF since, until ON public.access_credential FOR EACH ROW EXECUTE FUNCTION app_private.tg_relationship__status();
 CREATE TRIGGER _100_timestamps BEFORE INSERT OR UPDATE ON public.access_credential FOR EACH ROW EXECUTE FUNCTION app_private.tg__timestamps();
-CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE OF status ON public.access_credential FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__credential();
+CREATE TRIGGER _900_security_event AFTER INSERT OR DELETE OR UPDATE ON public.access_credential FOR EACH ROW EXECUTE FUNCTION app_private.tg_security_event__credential();
 
 CREATE INDEX access_credential_person_idx ON public.access_credential USING btree (tenant_id, person_id);
