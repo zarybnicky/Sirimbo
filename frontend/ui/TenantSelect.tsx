@@ -3,9 +3,9 @@ import { authAtom, storeRef, tenantAtom, tenantIdAtom, useAuth } from '@/lib/aut
 import { getDevelopmentUsers, pickDevelopmentUser } from '@/lib/development-identity';
 import { logInAsAction } from '@/lib/server/auth-actions.ts';
 import { DevelopmentUsersDocument } from '@/graphql/CurrentUser';
+import { TenantsDocument } from '@/graphql/Tenant';
 import React from 'react';
 import * as Collapsible from '@radix-ui/react-collapsible';
-import { tenantCatalog } from '@/tenant/catalog';
 import { SelectField } from '@/ui/fields/select';
 import { useAsyncCallback } from 'react-async-hook';
 import { useQuery } from 'urql';
@@ -31,16 +31,17 @@ const roles = [
 export function TenantSelect() {
   const auth = useAuth();
   const [tenantId, setTenantId] = useAtom(tenantIdAtom);
+  const [tenants] = useQuery({ query: TenantsDocument });
   const isElevated = process.env.NODE_ENV === 'development' || auth.isSystemAdmin;
 
   const options = React.useMemo(() => {
-    return Object.values(tenantCatalog)
+    return (tenants.data?.tenantsList ?? [])
       .filter(
         (x) =>
-          isElevated || String(x.id) === tenantId || auth.allowedTenantIds.includes(x.id),
+          isElevated || x.id === tenantId || auth.allowedTenantIds.includes(Number(x.id)),
       )
-      .map(({ id, name }) => ({ value: id.toString(), label: name }));
-  }, [isElevated, auth.allowedTenantIds, tenantId]);
+      .map(({ id, name }) => ({ value: id, label: name }));
+  }, [tenants.data?.tenantsList, isElevated, auth.allowedTenantIds, tenantId]);
 
   const onChange = React.useCallback(
     (tenantId: string) => {
@@ -69,8 +70,10 @@ export function TenantSelect() {
           onChange={onChange}
           value={tenantId}
           options={options}
+          disabled={options.length === 0}
         />
       )}
+      <FormError error={tenants.error} />
       {isElevated && (
         <Collapsible.Root>
           <Collapsible.Trigger

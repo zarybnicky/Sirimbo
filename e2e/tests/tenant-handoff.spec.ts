@@ -14,9 +14,16 @@ test('handoff preserves the return path through sign-in', async ({ request }) =>
   expect(login.searchParams.get('from')).toBe('/api/auth/handoff?tenant=2&from=%2Ftanecni-klub');
 });
 
-test('handoff rejects unknown clubs and external return URLs', async ({ request }) => {
+test('handoff rejects unknown clubs and external return URLs', async ({ page, request, baseURL }) => {
   const unknown = await request.get('/api/auth/handoff?tenant=999999', { maxRedirects: 0 });
   expect(new URL(unknown.headers().location).pathname).toBe('/otp/invalid');
-  const external = await request.get('/api/auth/handoff?tenant=2&from=https://other.example', { maxRedirects: 0 });
-  expect(new URL(external.headers().location).pathname).toBe('/dashboard');
+
+  const from = '/api/auth/handoff?tenant=2&from=https://other.example';
+  const external = await request.get(from, { maxRedirects: 0 });
+  const login = new URL(external.headers().location);
+  expect(login.pathname).toBe('/login');
+  expect(login.searchParams.get('from')).toBe(from);
+
+  await page.goto(`/login/elevated?${new URLSearchParams({ role: 'administrator', from })}`);
+  await expect(page).toHaveURL(new URL('/dashboard', baseURL).href);
 });

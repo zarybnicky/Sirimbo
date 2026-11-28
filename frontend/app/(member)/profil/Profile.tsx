@@ -88,13 +88,8 @@ export function Profile() {
   };
 
   if (person) {
-    return personData?.person?.id === person.id ? (
-      <PersonView
-        key={person.id}
-        initialPerson={personData.person}
-        renderTitle={renderTitle}
-      />
-    ) : null;
+    if (personData?.person?.id !== person.id) return null;
+    return <PersonView key={person.id} initialPerson={personData.person} renderTitle={renderTitle} />;
   }
 
   return (

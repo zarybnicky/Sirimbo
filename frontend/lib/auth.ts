@@ -3,7 +3,7 @@ import { type JwtClaims, resolveAuth, type ResolvedAuth } from '@/lib/auth-claim
 import { logoutAction } from '@/lib/server/auth-actions.ts';
 import type { CoupleFragment } from '@/graphql/Memberships';
 import type { UserAuthFragment } from '@/graphql/CurrentUser';
-import { defaultTenant, getTenant, TenantCatalogEntry } from '@/tenant/catalog';
+import { getTenant, type TenantCatalogEntry } from '@/tenant/catalog';
 import { getCookie, setCookie } from 'cookies-next/client';
 
 export type RequestAuthState = {
@@ -12,7 +12,7 @@ export type RequestAuthState = {
 };
 
 export const authAtom = atom<RequestAuthState>({ claims: null, user: null });
-export const tenantAtom = atom<TenantCatalogEntry>(defaultTenant);
+export const tenantAtom = atom(null! as TenantCatalogEntry);
 
 export interface AuthState extends ResolvedAuth {
   user: Pick<UserAuthFragment, 'id' | 'uLogin' | 'uEmail' | 'pendingApplications'> | null;
@@ -28,7 +28,8 @@ export const storeRef = {
 export const tenantIdAtom = atom<string, [string], void>(
   (get) => get(tenantAtom).id.toString(),
   (_get, set, nextValue) => {
-    const tenant = getTenant(nextValue) ?? defaultTenant;
+    const tenant = getTenant(nextValue);
+    if (!tenant) return;
     const tenantId = tenant.id.toString();
     set(tenantAtom, tenant);
 

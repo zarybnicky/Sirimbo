@@ -320,7 +320,7 @@ export function Calendar({
           >
             Pouze volné
           </button>
-          {auth.isMember && (
+          {auth.isTrainer && (
             <button
               type="button"
               aria-pressed={filters.conflicts}
