@@ -11771,6 +11771,7 @@ export type Tenant = {
   czDic: Scalars['String']['output'];
   czIco: Scalars['String']['output'];
   description: Scalars['String']['output'];
+  enableRegistration: Scalars['Boolean']['output'];
   /** Reads and enables pagination through a set of `EventRegistration`. */
   eventRegistrations: EventRegistrationConnection;
   /** Reads and enables pagination through a set of `EventRegistration`. */
@@ -11785,6 +11786,7 @@ export type Tenant = {
   eventTrainersList: Array<EventTrainer>;
   /** Reads and enables pagination through a set of `Event`. */
   eventsList: Array<Event>;
+  features: Array<Maybe<TenantFeature>>;
   /** Reads and enables pagination through a set of `File`. */
   files: FileConnection;
   /** Reads and enables pagination through a set of `FormResponse`. */
@@ -11794,6 +11796,7 @@ export type Tenant = {
   lessonRequestsList: Array<EventLessonRequest>;
   /** Reads and enables pagination through a set of `Location`. */
   locationsList: Array<Location>;
+  lockEventsByDefault: Scalars['Boolean']['output'];
   /** Reads and enables pagination through a set of `MembershipApplication`. */
   membershipApplicationsList: Array<MembershipApplication>;
   name: Scalars['String']['output'];
@@ -11830,6 +11833,7 @@ export type Tenant = {
   tenantTrainersList: Array<TenantTrainer>;
   /** Reads and enables pagination through a set of `Transaction`. */
   transactions: TransactionConnection;
+  useTrainerInitials: Scalars['Boolean']['output'];
   /** Reads and enables pagination through a set of `User`. */
   users: UserConnection;
 };
@@ -12313,10 +12317,16 @@ export type TenantCondition = {
   czIco?: InputMaybe<Scalars['String']['input']>;
   /** Checks for equality with the object’s `description` field. */
   description?: InputMaybe<Scalars['String']['input']>;
+  /** Checks for equality with the object’s `enableRegistration` field. */
+  enableRegistration?: InputMaybe<Scalars['Boolean']['input']>;
   /** Checks for equality with the object’s `id` field. */
   id?: InputMaybe<Scalars['BigInt']['input']>;
+  /** Checks for equality with the object’s `lockEventsByDefault` field. */
+  lockEventsByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   /** Checks for equality with the object’s `name` field. */
   name?: InputMaybe<Scalars['String']['input']>;
+  /** Checks for equality with the object’s `useTrainerInitials` field. */
+  useTrainerInitials?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 /** A `Tenant` edge in the connection. */
@@ -12327,6 +12337,10 @@ export type TenantEdge = {
   /** The `Tenant` at the end of the edge. */
   node: Tenant;
 };
+
+export type TenantFeature =
+  | 'PUBLIC_SITE'
+  | 'STARLET_IMPORT';
 
 export type TenantMembership = {
   __typename?: 'TenantMembership';
@@ -12440,9 +12454,13 @@ export type TenantPatch = {
   czDic?: InputMaybe<Scalars['String']['input']>;
   czIco?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  enableRegistration?: InputMaybe<Scalars['Boolean']['input']>;
+  features?: InputMaybe<Array<InputMaybe<TenantFeature>>>;
   id?: InputMaybe<Scalars['BigInt']['input']>;
+  lockEventsByDefault?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   origins?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  useTrainerInitials?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type TenantRole =
@@ -12670,13 +12688,19 @@ export type TenantsOrderBy =
   | 'CZ_ICO_DESC'
   | 'DESCRIPTION_ASC'
   | 'DESCRIPTION_DESC'
+  | 'ENABLE_REGISTRATION_ASC'
+  | 'ENABLE_REGISTRATION_DESC'
   | 'ID_ASC'
   | 'ID_DESC'
+  | 'LOCK_EVENTS_BY_DEFAULT_ASC'
+  | 'LOCK_EVENTS_BY_DEFAULT_DESC'
   | 'NAME_ASC'
   | 'NAME_DESC'
   | 'NATURAL'
   | 'PRIMARY_KEY_ASC'
-  | 'PRIMARY_KEY_DESC';
+  | 'PRIMARY_KEY_DESC'
+  | 'USE_TRAINER_INITIALS_ASC'
+  | 'USE_TRAINER_INITIALS_DESC';
 
 export type TrainerGroupAttendanceCompletion = {
   __typename?: 'TrainerGroupAttendanceCompletion';
@@ -16160,6 +16184,7 @@ export type GraphCacheResolvers = {
     czDic?: GraphCacheResolver<WithTypename<Tenant>, Record<string, never>, Scalars['String']['output'] | string>,
     czIco?: GraphCacheResolver<WithTypename<Tenant>, Record<string, never>, Scalars['String']['output'] | string>,
     description?: GraphCacheResolver<WithTypename<Tenant>, Record<string, never>, Scalars['String']['output'] | string>,
+    enableRegistration?: GraphCacheResolver<WithTypename<Tenant>, Record<string, never>, Scalars['Boolean']['output'] | string>,
     eventRegistrations?: GraphCacheResolver<WithTypename<Tenant>, TenantEventRegistrationsArgs, WithTypename<EventRegistrationConnection> | string>,
     eventRegistrationsList?: GraphCacheResolver<WithTypename<Tenant>, TenantEventRegistrationsListArgs, Array<WithTypename<EventRegistration> | string>>,
     eventSavedSearchesList?: GraphCacheResolver<WithTypename<Tenant>, TenantEventSavedSearchesListArgs, Array<WithTypename<EventSavedSearch> | string>>,
@@ -16167,11 +16192,13 @@ export type GraphCacheResolvers = {
     eventTargetCohortsList?: GraphCacheResolver<WithTypename<Tenant>, TenantEventTargetCohortsListArgs, Array<WithTypename<EventTargetCohort> | string>>,
     eventTrainersList?: GraphCacheResolver<WithTypename<Tenant>, TenantEventTrainersListArgs, Array<WithTypename<EventTrainer> | string>>,
     eventsList?: GraphCacheResolver<WithTypename<Tenant>, TenantEventsListArgs, Array<WithTypename<Event> | string>>,
+    features?: GraphCacheResolver<WithTypename<Tenant>, Record<string, never>, Array<TenantFeature | string>>,
     files?: GraphCacheResolver<WithTypename<Tenant>, TenantFilesArgs, WithTypename<FileConnection> | string>,
     formResponses?: GraphCacheResolver<WithTypename<Tenant>, TenantFormResponsesArgs, WithTypename<FormResponseConnection> | string>,
     id?: GraphCacheResolver<WithTypename<Tenant>, Record<string, never>, Scalars['BigInt']['output'] | string>,
     lessonRequestsList?: GraphCacheResolver<WithTypename<Tenant>, TenantLessonRequestsListArgs, Array<WithTypename<EventLessonRequest> | string>>,
     locationsList?: GraphCacheResolver<WithTypename<Tenant>, TenantLocationsListArgs, Array<WithTypename<Location> | string>>,
+    lockEventsByDefault?: GraphCacheResolver<WithTypename<Tenant>, Record<string, never>, Scalars['Boolean']['output'] | string>,
     membershipApplicationsList?: GraphCacheResolver<WithTypename<Tenant>, TenantMembershipApplicationsListArgs, Array<WithTypename<MembershipApplication> | string>>,
     name?: GraphCacheResolver<WithTypename<Tenant>, Record<string, never>, Scalars['String']['output'] | string>,
     origins?: GraphCacheResolver<WithTypename<Tenant>, Record<string, never>, Array<Scalars['String']['output'] | string>>,
@@ -16191,6 +16218,7 @@ export type GraphCacheResolvers = {
     tenantTrainers?: GraphCacheResolver<WithTypename<Tenant>, TenantTenantTrainersArgs, WithTypename<TenantTrainerConnection> | string>,
     tenantTrainersList?: GraphCacheResolver<WithTypename<Tenant>, TenantTenantTrainersListArgs, Array<WithTypename<TenantTrainer> | string>>,
     transactions?: GraphCacheResolver<WithTypename<Tenant>, TenantTransactionsArgs, WithTypename<TransactionConnection> | string>,
+    useTrainerInitials?: GraphCacheResolver<WithTypename<Tenant>, Record<string, never>, Scalars['Boolean']['output'] | string>,
     users?: GraphCacheResolver<WithTypename<Tenant>, TenantUsersArgs, WithTypename<UserConnection> | string>
   },
   TenantAdministrator?: {
@@ -18747,6 +18775,7 @@ export type GraphCacheUpdaters = {
     czDic?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, Record<string, never>>,
     czIco?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, Record<string, never>>,
     description?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, Record<string, never>>,
+    enableRegistration?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, Record<string, never>>,
     eventRegistrations?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantEventRegistrationsArgs>,
     eventRegistrationsList?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantEventRegistrationsListArgs>,
     eventSavedSearchesList?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantEventSavedSearchesListArgs>,
@@ -18754,11 +18783,13 @@ export type GraphCacheUpdaters = {
     eventTargetCohortsList?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantEventTargetCohortsListArgs>,
     eventTrainersList?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantEventTrainersListArgs>,
     eventsList?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantEventsListArgs>,
+    features?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, Record<string, never>>,
     files?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantFilesArgs>,
     formResponses?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantFormResponsesArgs>,
     id?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, Record<string, never>>,
     lessonRequestsList?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantLessonRequestsListArgs>,
     locationsList?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantLocationsListArgs>,
+    lockEventsByDefault?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, Record<string, never>>,
     membershipApplicationsList?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantMembershipApplicationsListArgs>,
     name?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, Record<string, never>>,
     origins?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, Record<string, never>>,
@@ -18778,6 +18809,7 @@ export type GraphCacheUpdaters = {
     tenantTrainers?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantTenantTrainersArgs>,
     tenantTrainersList?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantTenantTrainersListArgs>,
     transactions?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantTransactionsArgs>,
+    useTrainerInitials?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, Record<string, never>>,
     users?: GraphCacheUpdateResolver<Maybe<WithTypename<Tenant>>, TenantUsersArgs>
   },
   TenantAdministrator?: {

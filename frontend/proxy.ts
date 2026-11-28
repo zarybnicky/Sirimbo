@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { defaultTenant, hostToTenant } from './tenant/catalog';
+import { getRequestTenant } from '@/lib/server/tenant';
 
 export const config = {
   matcher: [
@@ -11,12 +11,10 @@ export const config = {
   ],
 };
 
-export function proxy(request: NextRequest) {
-  const forwardedHost = request.headers.get('x-forwarded-host');
-  const hostHeader = forwardedHost ?? request.headers.get('host') ?? request.nextUrl.host;
-  const hostname = hostHeader?.split(',', 1)[0]?.trim().split(':', 1)[0]?.toLowerCase() ?? null;
-  const tenant = hostToTenant.get(hostname ?? '') ?? defaultTenant;
-  const tenantId = String(tenant.id);
+export async function proxy(request: NextRequest) {
+  const { id: tenantId } = await getRequestTenant(request.headers);
+  const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
+  const hostname = host?.split(',', 1)[0]?.trim().split(':', 1)[0]?.toLowerCase() ?? request.nextUrl.hostname;
 
   request.cookies.set('tenant_id', tenantId);
 
@@ -27,7 +25,7 @@ export function proxy(request: NextRequest) {
     path: '/',
     sameSite: 'lax',
     secure: request.nextUrl.protocol === 'https:',
-    domain: hostname ?? request.nextUrl.hostname ?? undefined,
+    domain: hostname,
     expires: Date.now() + 1000 * 60 * 60 * 24 * 365 * 10,
   });
 

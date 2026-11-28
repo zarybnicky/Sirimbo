@@ -1,5 +1,5 @@
 import { useAtom, useAtomValue } from 'jotai';
-import { authAtom, storeRef, tenantAtom, tenantIdAtom, useAuth } from '@/lib/auth';
+import { authAtom, storeRef, tenantIdAtom, useAuth } from '@/lib/auth';
 import { getDevelopmentUsers, pickDevelopmentUser } from '@/lib/development-identity';
 import { logInAsAction } from '@/lib/server/auth-actions.ts';
 import { DevelopmentUsersDocument } from '@/graphql/CurrentUser';
@@ -30,9 +30,12 @@ const roles = [
 
 export function TenantSelect() {
   const auth = useAuth();
-  const [tenantId, setTenantId] = useAtom(tenantIdAtom);
-  const [tenants] = useQuery({ query: TenantsDocument });
+  const [tenantId, switchTenant] = useAtom(tenantIdAtom);
   const isElevated = process.env.NODE_ENV === 'development' || auth.isSystemAdmin;
+  const [tenants] = useQuery({
+    query: TenantsDocument,
+    pause: !isElevated && !auth.allowedTenantIds.some((id) => String(id) !== tenantId),
+  });
 
   const options = React.useMemo(() => {
     return (tenants.data?.tenantsList ?? [])
@@ -55,11 +58,13 @@ export function TenantSelect() {
           new URL(`/api/auth/handoff?${params}`, window.location.origin),
         );
       } else {
-        setTenantId(tenantId);
+        const tenant = tenants.data?.tenantsList?.find((row) => row.id === tenantId);
+        if (!tenant) return;
+        switchTenant(tenant);
         storeRef.resetUrqlClient();
       }
     },
-    [setTenantId],
+    [switchTenant, tenants.data?.tenantsList],
   );
 
   return (
@@ -96,8 +101,7 @@ export function TenantSelect() {
 
 function DevelopmentIdentity() {
   const auth = useAuth();
-  const tenant = useAtomValue(tenantAtom);
-  const tenantId = String(tenant.id);
+  const tenantId = useAtomValue(tenantIdAtom);
   const router = useRouter();
   const [now] = React.useState(Date.now);
 
@@ -113,8 +117,8 @@ function DevelopmentIdentity() {
 
   const candidateUsers = candidates.data?.users?.nodes;
   const eligibleUsers = React.useMemo(
-    () => getDevelopmentUsers(candidateUsers ?? [], tenant, now),
-    [candidateUsers, tenant, now],
+    () => getDevelopmentUsers(candidateUsers ?? [], tenantId, now),
+    [candidateUsers, tenantId, now],
   );
 
   const login = useAsyncCallback(async (id: string) => {

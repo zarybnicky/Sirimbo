@@ -50,8 +50,6 @@ export type TenantPublicSiteConfig = {
 };
 
 export type TenantConfig = {
-  origin: string;
-  copyrightLine: string;
   seo: TenantSeoConfig;
   publicSite?: TenantPublicSiteConfig;
   enableRegistration: boolean;

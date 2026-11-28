@@ -35,9 +35,9 @@ const publicRoutes: PublicSitemapRoute[] = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { tenant } = await getRequestContext();
-  const origin = tenant.config.origin;
+  const origin = tenant.origin;
 
-  if (!tenant.config.publicSite) {
+  if (!origin || !tenant.features.includes('PUBLIC_SITE')) {
     return [];
   }
 

@@ -1,6 +1,14 @@
-fragment Tenant on Tenant {
+fragment TenantConfig on Tenant {
   id
   name
+  features
+  enableRegistration
+  lockEventsByDefault
+  useTrainerInitials
+}
+
+fragment Tenant on Tenant {
+  ...TenantConfig
   createdAt
   cstsId
   bankAccount

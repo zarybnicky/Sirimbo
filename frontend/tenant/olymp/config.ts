@@ -2,8 +2,6 @@ import { TenantConfig } from '../types';
 import SocialCard from './social-card.jpg';
 
 export const config: TenantConfig = {
-  origin: 'https://tkolymp.cz',
-  copyrightLine: '© 2026 TK Olymp Olomouc, z. s.',
   seo: {
     titleTemplate: '%s · TK Olymp Olomouc',
     defaultTitle: 'TK Olymp Olomouc',

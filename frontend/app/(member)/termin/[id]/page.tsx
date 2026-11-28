@@ -20,28 +20,23 @@ const loadEvent = cache(async (id: string, share: string) => {
 });
 
 async function resolvePage(props: PageProps) {
-  const [{ id }, search, { tenant }] = await Promise.all([
-    props.params,
-    props.searchParams,
-    getRequestContext(),
-  ]);
+  const [{ id }, search] = await Promise.all([props.params, props.searchParams]);
   const token = Array.isArray(search.share) ? search.share[0] : search.share;
   const shareToken = /^[A-Za-z0-9_-]{32}$/.test(token ?? '') ? token : undefined;
   return {
     id,
     hasShareToken: !!shareToken,
-    tenant,
     event: await loadEvent(id, shareToken ?? id),
   };
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
-  const { id, hasShareToken, event, tenant } = await resolvePage(props);
+  const { id, hasShareToken, event } = await resolvePage(props);
 
   return {
     title: event?.name?.trim() || `Termín ${id}`,
     description: stripHtml(event?.summary) || undefined,
-    alternates: { canonical: new URL(`/termin/${id}`, tenant.config.origin).toString() },
+    alternates: { canonical: `/termin/${id}` },
     robots: hasShareToken || !event ? { index: false, follow: false } : undefined,
   };
 }

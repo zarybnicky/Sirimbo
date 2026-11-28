@@ -1,36 +1,22 @@
 import 'server-only';
 
-import { type ITenantsResult, tenants } from '@/lib/auth.queries';
-import { runQuery } from './postgresql';
 import {
-  type AuthTenant,
-  type JwtClaims,
   normalizeClaims,
   resolveAuth,
-  type ResolvedAuth,
+  roleInTenant,
+  type JwtClaims,
 } from '@/lib/auth-claims';
-import {
-  defaultTenant,
-  getTenant,
-  hostToTenant,
-  tenantCatalog,
-  type TenantCatalogEntry,
-} from '@/tenant/catalog';
+import { tenants, type ITenantsResult } from '@/lib/auth.queries';
+import { defaultTenantId, tenantCatalog } from '@/tenant/catalog';
 import jwt from 'jsonwebtoken';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
-
-export type RequestContext = {
-  claims: JwtClaims | null;
-  tenant: TenantCatalogEntry;
-  auth: ResolvedAuth;
-  pgSettings: Record<string, string>;
-};
+import { runQuery } from './postgresql';
 
 export const SESSION_COOKIE = 'rozpisovnik';
 
 export const getRequestContext = cache(
-  async (eventShare?: string, apiRequest?: Request): Promise<RequestContext> => {
+  async (eventShare?: string, apiRequest?: Request) => {
     const cookieStore = await cookies();
     const authorization = apiRequest?.headers.get('authorization');
     const token = authorization?.toLowerCase().startsWith('bearer ')
@@ -50,38 +36,48 @@ export const getRequestContext = cache(
       }
     }
 
-    const cookieTenant = getTenant(cookieStore.get('tenant_id')?.value);
-    const tenant =
-      getTenant(apiRequest?.headers.get('x-tenant-id')) ??
-      getRequestTenant(await headers(), cookieTenant);
+    const tenant = await getRequestTenant(
+      await headers(),
+      cookieStore.get('tenant_id')?.value,
+      apiRequest?.headers.get('x-tenant-id'),
+    );
     eventShare ??= apiRequest?.headers.get('x-event-share') ?? undefined;
-    return { claims, tenant, ...resolveClaims(claims, tenant, eventShare) };
+    return {
+      claims,
+      tenant,
+      auth: resolveAuth(claims, tenant.id),
+      pgSettings: buildPgSettings(claims, tenant.id, eventShare),
+    };
   },
 );
 
-export function getRequestTenant(headerStore: Headers, cookieTenant?: TenantCatalogEntry) {
-  const host = headerStore.get('x-forwarded-host') ?? headerStore.get('host');
-  const hostname =
-    host?.split(',', 1)[0]?.trim()?.split(':', 1)[0]?.toLowerCase() || null;
-  const hostTenants = Object.values(tenantCatalog).filter((tenant) =>
-    tenant.hosts.some((host) => host.toLowerCase() === hostname),
-  );
+export async function getRequestTenant(
+  headers: Headers,
+  preferredId?: string,
+  apiTenantId?: string | null,
+) {
+  const tenants = await getTenants();
+  const apiTenant = apiTenantId && tenants.find((tenant) => tenant.id === apiTenantId);
+  if (apiTenant) return apiTenant;
 
-  if (process.env.NODE_ENV === 'production' && hostTenants.length === 1) {
-    return hostTenants[0]!;
-  }
-  return cookieTenant ?? hostToTenant.get(hostname ?? '') ?? defaultTenant;
+  const host = headers.get('x-forwarded-host') ?? headers.get('host');
+  const hostname = host?.split(',', 1)[0]?.trim().split(':', 1)[0]?.toLowerCase();
+  const matches = tenants.filter((tenant) => hostname && tenant.hosts.includes(hostname));
+  if (process.env.NODE_ENV === 'production' && matches.length === 1) return matches[0]!;
+  const tenant = tenants.find((row) => row.id === preferredId) ?? matches.at(-1) ??
+    tenants.find((row) => row.id === defaultTenantId);
+  if (!tenant) throw new Error('Missing default tenant');
+  return tenant;
 }
 
-export function resolveClaims(
+export function buildPgSettings(
   claims: JwtClaims | null,
-  tenant: AuthTenant,
+  tenantId: string,
   eventShare?: string,
 ) {
-  const auth = resolveAuth(claims, tenant);
   const pgSettings: Record<string, string> = {
-    role: auth.role,
-    'jwt.claims.tenant_id': String(tenant.id),
+    role: roleInTenant(claims, tenantId),
+    'jwt.claims.tenant_id': tenantId,
     'jwt.claims.user_id': '',
     'jwt.claims.email': '',
     'jwt.claims.my_person_ids': '{}',
@@ -103,27 +99,45 @@ export function resolveClaims(
   pgSettings['jwt.claims.shared.event_token'] =
     eventShare && /^(?:\d{1,18}|[A-Za-z0-9_-]{32})$/.test(eventShare) ? eventShare : '';
 
-  return { auth, pgSettings };
+  return pgSettings;
 }
 
-let snapshot: ITenantsResult[] | undefined;
+const tenantFeatures = ['PUBLIC_SITE', 'STARLET_IMPORT'] as const;
+
+function snapshotTenant({
+  id, name, features, enableRegistration, lockEventsByDefault, useTrainerInitials,
+  origins, accent_light, accent_dark,
+}: ITenantsResult) {
+  const catalog = tenantCatalog[id];
+  if (!catalog) throw new Error(`Missing UI config for tenant ${id}`);
+  return {
+    id, name, origin: origins[0] ? `https://${origins[0]}` : undefined, accent_light, accent_dark,
+    hosts: [...origins, ...(catalog.aliases ?? [])],
+    config: catalog.config,
+    enableRegistration, lockEventsByDefault, useTrainerInitials,
+    features: tenantFeatures.filter((feature) => features.includes(feature.toLowerCase())),
+  };
+}
+
+let snapshot: ReturnType<typeof snapshotTenant>[] | undefined;
 let refreshAfter = 0;
 let pending: Promise<void> | undefined;
 
-export async function getTenants() {
+export const getTenants = cache(async () => {
   if (!pending && Date.now() >= refreshAfter) {
     pending = runQuery(tenants)
       .then((rows) => {
-        snapshot = rows;
+        snapshot = rows.map(snapshotTenant);
       })
       .catch((error: unknown) => {
+        if (!snapshot) throw error;
         console.error('Tenant refresh failed', error);
       })
       .finally(() => {
-        refreshAfter = Date.now() + 60_000;
+        if (snapshot) refreshAfter = Date.now() + 60_000;
         pending = undefined;
       });
   }
   if (!snapshot) await pending;
   return snapshot ?? [];
-}
+});

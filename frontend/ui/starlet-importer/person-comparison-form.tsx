@@ -10,7 +10,7 @@ import {
   CreateTenantMembershipDocument,
   UpdateTenantMembershipDocument,
 } from '@/graphql/Memberships';
-import { useTenantId } from '@/lib/auth';
+import { tenantIdAtom } from '@/lib/auth';
 import { CourseDocument } from '@/starlet/graphql/Query';
 import { fetchStarlet } from '@/starlet/query';
 import { useAtomValue } from 'jotai';
@@ -40,7 +40,7 @@ import { starletSettingsAtom, starletTokenAtom } from './state';
 
 export function PersonComparisonForm() {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
-  const tenantId = useTenantId();
+  const tenantId = useAtomValue(tenantIdAtom);
   const token = useAtomValue(starletTokenAtom);
   const { courses } = useAtomValue(starletSettingsAtom);
   const [search, setSearch] = useState('');

@@ -1,8 +1,6 @@
 import { TenantConfig } from '../types';
 
 export const config: TenantConfig = {
-  origin: 'https://dspkometa.rozpisovnik.cz',
-  copyrightLine: '© 2026 DSP Kometa Brno, z. s.',
   seo: {
     titleTemplate: '%s · DSP Kometa Brno',
     defaultTitle: 'DSP Kometa Brno',

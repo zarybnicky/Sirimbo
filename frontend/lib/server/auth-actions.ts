@@ -56,10 +56,10 @@ export async function logInAsAction(id: string): Promise<
   }
 }
 
-export async function refreshSessionAction(): Promise<RequestAuthState> {
-  const { auth, stale, refreshJwt } = await loadCurrentUser(true);
+export async function refreshSessionAction() {
+  const { auth, stale, refreshJwt, tenant } = await loadCurrentUser(true);
   if (stale && refreshJwt) await setSessionCookie(refreshJwt);
-  return auth;
+  return { auth, tenant };
 }
 
 export async function loginAction(

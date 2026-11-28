@@ -13,13 +13,13 @@ import 'react-lite-youtube-embed/dist/LiteYouTubeEmbed.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const {
-    tenant: { name, config },
+    tenant: { name, config, features, origin },
   } = await getRequestContext();
-  const { seo, publicSite, origin } = config;
+  const { seo, publicSite } = config;
   const linkTags = seo.additionalLinkTags ?? [];
 
   return {
-    metadataBase: new URL(origin),
+    metadataBase: origin ? new URL(origin) : undefined,
     title: {
       default: seo.defaultTitle,
       template: seo.titleTemplate,
@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
           images: [publicSite?.image.url],
         }
       : undefined,
-    robots: publicSite
+    robots: features.includes('PUBLIC_SITE')
       ? {
           index: true,
           follow: true,
@@ -97,21 +97,22 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [{ tenant }, { auth, stale }, cookieStore, tenants] = await Promise.all([
+  const [{ tenant: requestTenant }, { auth, stale }, cookieStore, tenants] = await Promise.all([
     getRequestContext(),
     loadCurrentUser(),
     cookies(),
     getTenants(),
   ]);
 
-  const palette = tenants.map((tenant) =>
-    [tenant.accent_light, tenant.accent_dark]
+  const { config: _config, hosts: _hosts, accent_light: _light, accent_dark: _dark, ...tenant } = requestTenant;
+  const palette = tenants.map(({ id, accent_light, accent_dark }) =>
+    [accent_light, accent_dark]
       .filter(isTruthy)
       .map((values, mode) => {
         const scale = values
           .map((value, i) => `--color-accent-${i + 1}:${value};`)
           .join('');
-        const rule = `[data-tenant='${tenant.id}']{${scale}}`;
+        const rule = `[data-tenant='${id}']{${scale}}`;
         return mode === 1 ? `@media(prefers-color-scheme:dark){${rule}}` : rule;
       })
       .join(''),

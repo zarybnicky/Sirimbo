@@ -1,8 +1,6 @@
 import { TenantConfig } from '../types';
 
 export const config: TenantConfig = {
-  origin: 'https://tkstarletbrno.rozpisovnik.cz',
-  copyrightLine: '© 2026 TK Starlet Brno, z. s.',
   seo: {
     titleTemplate: '%s · TK Starlet',
     defaultTitle: 'TK Starlet',

@@ -1,8 +1,7 @@
 import { runQuery } from '@/lib/server/postgresql';
-import { getRequestContext } from '@/lib/server/tenant';
+import { getRequestContext, getTenants } from '@/lib/server/tenant';
 import { clearTenantCookie } from '@/lib/server/session';
 import { sanitizeReturnURL } from '@/lib/sanitize';
-import { getTenant } from '@/tenant/catalog';
 import { NextResponse, type NextRequest } from 'next/server';
 import { createHandoffOtp, handoffEvent } from '@/lib/auth.queries';
 
@@ -11,19 +10,20 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const switchingClub = params.has('tenant');
   const development = process.env.NODE_ENV === 'development';
-  const origin = development ? request.nextUrl.origin : tenant.config.origin;
+  const origin = development ? request.nextUrl.origin : tenant.origin;
+  if (!origin) return new Response('Missing tenant domain', { status: 503 });
   const eventId = params.get('event');
   const [event] = !switchingClub && eventId && /^\d{1,18}$/.test(eventId)
     ? await runQuery(handoffEvent, { eventId })
     : [];
-  const destination = switchingClub
-    ? getTenant(params.get('tenant'))
-    : getTenant(event?.tenant_id);
-  if (!destination) return NextResponse.redirect(new URL('/otp/invalid', origin));
+  const destinationId = switchingClub ? params.get('tenant') : event?.tenant_id;
+  const tenants = await getTenants();
+  const destination = tenants.find((tenant) => tenant.id === destinationId);
+  if (!destination?.origin) return NextResponse.redirect(new URL('/otp/invalid', origin));
 
   const destinationOrigin = development && switchingClub
     ? origin
-    : destination.config.origin;
+    : destination.origin;
   const from = sanitizeReturnURL(params.get('from'), destinationOrigin) ?? '/dashboard';
   let redirectTo: URL;
   if (!auth.userId) {
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
   });
   if (switchingClub) {
     if (development) {
-      response.cookies.set('tenant_id', String(destination.id), { path: '/', sameSite: 'lax' });
+      response.cookies.set('tenant_id', destination.id, { path: '/', sameSite: 'lax' });
     } else {
       clearTenantCookie(request, response);
     }

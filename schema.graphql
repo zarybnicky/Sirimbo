@@ -14778,6 +14778,7 @@ type Tenant {
   czDic: String!
   czIco: String!
   description: String!
+  enableRegistration: Boolean!
 
   """Reads and enables pagination through a set of `EventRegistration`."""
   eventRegistrations(
@@ -14921,6 +14922,7 @@ type Tenant {
     """The method to use when ordering `Event`."""
     orderBy: [EventsOrderBy!]
   ): [Event!]!
+  features: [TenantFeature]!
 
   """Reads and enables pagination through a set of `File`."""
   files(
@@ -15014,6 +15016,7 @@ type Tenant {
     """The method to use when ordering `Location`."""
     orderBy: [LocationsOrderBy!]
   ): [Location!]!
+  lockEventsByDefault: Boolean!
 
   """Reads and enables pagination through a set of `MembershipApplication`."""
   membershipApplicationsList(
@@ -15365,6 +15368,7 @@ type Tenant {
     """The method to use when ordering `Transaction`."""
     orderBy: [TransactionsOrderBy!] = [PRIMARY_KEY_ASC]
   ): TransactionConnection!
+  useTrainerInitials: Boolean!
 
   """Reads and enables pagination through a set of `User`."""
   users(
@@ -15552,11 +15556,20 @@ input TenantCondition {
   """Checks for equality with the object’s `description` field."""
   description: String
 
+  """Checks for equality with the object’s `enableRegistration` field."""
+  enableRegistration: Boolean
+
   """Checks for equality with the object’s `id` field."""
   id: BigInt
 
+  """Checks for equality with the object’s `lockEventsByDefault` field."""
+  lockEventsByDefault: Boolean
+
   """Checks for equality with the object’s `name` field."""
   name: String
+
+  """Checks for equality with the object’s `useTrainerInitials` field."""
+  useTrainerInitials: Boolean
 }
 
 """A `Tenant` edge in the connection."""
@@ -15566,6 +15579,11 @@ type TenantEdge {
 
   """The `Tenant` at the end of the edge."""
   node: Tenant!
+}
+
+enum TenantFeature {
+  PUBLIC_SITE
+  STARLET_IMPORT
 }
 
 type TenantMembership {
@@ -15698,9 +15716,13 @@ input TenantPatch {
   czDic: String
   czIco: String
   description: String
+  enableRegistration: Boolean
+  features: [TenantFeature]
   id: BigInt
+  lockEventsByDefault: Boolean
   name: String
   origins: [String]
+  useTrainerInitials: Boolean
 }
 
 enum TenantRole {
@@ -15954,13 +15976,19 @@ enum TenantsOrderBy {
   CZ_ICO_DESC
   DESCRIPTION_ASC
   DESCRIPTION_DESC
+  ENABLE_REGISTRATION_ASC
+  ENABLE_REGISTRATION_DESC
   ID_ASC
   ID_DESC
+  LOCK_EVENTS_BY_DEFAULT_ASC
+  LOCK_EVENTS_BY_DEFAULT_DESC
   NAME_ASC
   NAME_DESC
   NATURAL
   PRIMARY_KEY_ASC
   PRIMARY_KEY_DESC
+  USE_TRAINER_INITIALS_ASC
+  USE_TRAINER_INITIALS_DESC
 }
 
 """

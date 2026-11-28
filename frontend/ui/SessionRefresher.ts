@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { authAtom } from '@/lib/auth';
+import { authAtom, tenantAtom } from '@/lib/auth';
 import { refreshSessionAction } from '@/lib/server/auth-actions.ts';
-import { useAtomValue, useSetAtom } from 'jotai';
+import { useAtomValue, useStore } from 'jotai';
 import { useRouter } from 'next/navigation';
 
 export const SessionRefresher = React.memo(function SessionRefresher({
@@ -11,12 +11,15 @@ export const SessionRefresher = React.memo(function SessionRefresher({
 }) {
   const router = useRouter();
   const sessionPresent = !!useAtomValue(authAtom).claims;
-  const setRequestAuth = useSetAtom(authAtom);
+  const store = useStore();
   const initialRefreshStarted = React.useRef(false);
 
   const refreshSession = React.useCallback(async () => {
-    setRequestAuth(await refreshSessionAction());
-  }, [setRequestAuth]);
+    const { auth, tenant } = await refreshSessionAction();
+    if (tenant && store.get(tenantAtom).id !== tenant.id) return;
+    store.set(authAtom, auth);
+    if (tenant) store.set(tenantAtom, tenant);
+  }, [store]);
 
   React.useEffect(() => {
     if (!initialSessionStale || initialRefreshStarted.current) return;

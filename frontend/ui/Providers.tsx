@@ -4,7 +4,7 @@ import 'core-js/actual/array/to-reversed';
 import 'core-js/actual/array/to-sorted';
 
 import { configureUrql } from '@/lib/query';
-import type { TenantCatalogEntry } from '@/tenant/catalog';
+import type { TenantConfigFragment } from '@/graphql/Tenant';
 import { ConfirmProvider } from '@/ui/Confirm';
 import { ErrorNotifier } from '@/ui/ErrorNotifier';
 import { FillYourProfileReminder } from '@/ui/FillYourProfileReminder';
@@ -28,7 +28,7 @@ export function Providers({
   children: React.ReactNode;
   initialAuth: RequestAuthState;
   initialSessionStale: boolean;
-  initialTenant: TenantCatalogEntry;
+  initialTenant: TenantConfigFragment;
   initialUiCookie?: string;
 }) {
   const [store] = React.useState(() => {

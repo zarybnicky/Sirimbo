@@ -5,13 +5,12 @@ import { normalizeClaims } from '@/lib/auth-claims';
 import { executeGraphql } from '@/lib/server/graphql';
 import { runQuery } from '@/lib/server/postgresql';
 import { slugify } from '@/lib/slugify';
-import { getTenant } from '@/tenant/catalog';
 import { formatCategoryName } from '@/ui/csts';
 import { formatAddress, formatEventName, formatOfficialRole, formatParticipant, listFormatter } from '@/ui/format';
 import { formatDocument } from '@urql/core';
 import { compile } from 'html-to-text';
 import ical, { ICalEventStatus, ICalEventTransparency } from 'ical-generator';
-import { resolveClaims } from '@/lib/server/tenant';
+import { buildPgSettings, getTenants } from '@/lib/server/tenant';
 import { calendarFeedOwner } from './calendar.queries';
 
 const summaryToText = compile({ wordwrap: false });
@@ -29,9 +28,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
   const owner = search.claims as Record<string, unknown>;
   const claims = normalizeClaims(owner)!;
 
+  const tenants = await getTenants();
   const calendars = await Promise.all((search.tenant_ids ?? []).map(async (tenantId) => {
-    const tenant = getTenant(tenantId);
-    const context = resolveClaims(claims, tenant ?? { id: tenantId });
+    const row = tenants.find((tenant) => tenant.id === tenantId);
+    const context = { pgSettings: buildPgSettings(claims, tenantId) };
     const pages: CalendarDataQuery[] = [];
     let hasNextPage = false;
     do {
@@ -49,7 +49,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
       pages.push(data);
       hasNextPage = data.federationEvents?.pageInfo.hasNextPage ?? false;
     } while (hasNextPage);
-    const origin = tenant?.config.origin ?? new URL(request.url).origin;
+    const origin = row?.origin ?? new URL(request.url).origin;
     return { origin, pages };
   }));
 

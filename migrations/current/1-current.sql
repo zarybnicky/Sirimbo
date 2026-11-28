@@ -268,3 +268,48 @@ comment on table public.payment is '@behavior +list +connection -insert -query:r
 @ref debtors via:public.payment_debtor behavior:"filterable -list -connection -single"';
 comment on table public.transaction is '@behavior -insert -update
 @ref postings via:public.posting behavior:"filterable -list -connection -single"';
+
+do $$
+begin
+  if to_regtype('public.tenant_feature') is null then
+    create type public.tenant_feature as enum ('public_site', 'starlet_import');
+  end if;
+end;
+$$;
+
+alter table public.tenant
+  add column if not exists features public.tenant_feature[],
+  add column if not exists enable_registration boolean,
+  add column if not exists lock_events_by_default boolean,
+  add column if not exists use_trainer_initials boolean;
+
+-- NULL marks rows that predate these columns; subsequent runs preserve edits.
+update public.tenant set
+  features = case id
+    when 1 then array['public_site']::public.tenant_feature[]
+    when 3 then array['starlet_import']::public.tenant_feature[]
+    else '{}'::public.tenant_feature[]
+  end,
+  enable_registration = id <> 3,
+  lock_events_by_default = id = 3,
+  use_trainer_initials = id = 3
+where features is null;
+
+alter table public.tenant
+  alter column features set default '{}', alter column features set not null,
+  alter column enable_registration set default true, alter column enable_registration set not null,
+  alter column lock_events_by_default set default false, alter column lock_events_by_default set not null,
+  alter column use_trainer_initials set default false, alter column use_trainer_initials set not null;
+
+grant update (enable_registration, lock_events_by_default, use_trainer_initials)
+  on public.tenant to administrator;
+
+update public.tenant t
+set origins = array(
+  select lower(rtrim(regexp_replace(trim(host), '^https?://', '', 'i'), '/.'))
+  from unnest(t.origins) with ordinality as hosts(host, pos)
+  order by pos
+)
+where exists (select from unnest(t.origins) host where host ~* '^\s*https?://');
+
+--!include functions/reset_password.sql

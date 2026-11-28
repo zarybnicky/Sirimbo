@@ -15,6 +15,8 @@ import {
   MobileLogo as StarletMobileLogo,
   SidebarLogo as StarletSidebarLogo,
 } from './starlet/ui';
+import { useAtomValue } from 'jotai';
+import { tenantIdAtom } from '@/lib/auth';
 
 export type TenantLogoProps = {
   href: string;
@@ -63,6 +65,7 @@ const tenantUi: Record<number, TenantUi> = {
   },
 };
 
-export function getTenantUi(tenantId: string | number) {
+export function useTenantUi() {
+  const tenantId = useAtomValue(tenantIdAtom);
   return tenantUi[Number.parseInt(String(tenantId))] ?? tenantUi[1]!;
 }

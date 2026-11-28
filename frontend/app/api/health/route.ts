@@ -1,7 +1,7 @@
 import { TenantSettingsDocument } from '@/graphql/Tenant';
 import { executeGraphql } from '@/lib/server/graphql';
-import { resolveClaims } from '@/lib/server/tenant';
-import { defaultTenant } from '@/tenant/catalog';
+import { buildPgSettings } from '@/lib/server/tenant';
+import { defaultTenantId } from '@/tenant/catalog';
 
 type DeploymentResponse = {
   ok: boolean;
@@ -16,8 +16,8 @@ export async function GET() {
   try {
     pending ??= executeGraphql(
       TenantSettingsDocument,
-      { tenantId: String(defaultTenant.id) },
-      resolveClaims(null, defaultTenant),
+      { tenantId: defaultTenantId },
+      { pgSettings: buildPgSettings(null, defaultTenantId) },
     ).finally(() => { pending = undefined; });
     await Promise.race([
       pending,

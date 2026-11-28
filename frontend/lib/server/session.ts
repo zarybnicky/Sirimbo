@@ -23,6 +23,7 @@ export const loadCurrentUser = cache(async (withRefreshJwt = false) => {
   if (!claims) {
     return {
       auth: { claims: null, user: null } satisfies RequestAuthState,
+      tenant: null,
       stale: false,
       refreshJwt: null,
     };
@@ -37,7 +38,7 @@ export const loadCurrentUser = cache(async (withRefreshJwt = false) => {
     user: data.getCurrentUser,
   };
   const stale = !!auth.claims && !isDeepStrictEqual(claims, auth.claims);
-  return { auth, stale, refreshJwt: data.refreshJwt ?? null };
+  return { auth, tenant: data.getCurrentTenant ?? null, stale, refreshJwt: data.refreshJwt ?? null };
 });
 
 export function sameOrigin(request: NextRequest) {

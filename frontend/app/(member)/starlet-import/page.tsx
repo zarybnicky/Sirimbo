@@ -12,10 +12,10 @@ export const metadata: Metadata = {
 
 export default async function StarletImportPage() {
   const { tenant } = await getRequestContext();
-  if (!tenant.config.enableStarletImport) notFound();
+  if (!tenant.features.includes('STARLET_IMPORT')) notFound();
 
   return (
-    <Layout requireAdmin>
+    <Layout requireAdmin requireStarletImport>
       <PageHeader title="Nastavení importu" />
       <StarletImport />
     </Layout>

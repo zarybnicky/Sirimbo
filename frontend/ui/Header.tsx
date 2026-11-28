@@ -2,7 +2,7 @@ import { GlobalSearch } from '@/ui/GlobalSearch';
 import { DialogTrigger } from '@/ui/dialog';
 import { cn } from '@/lib/cn';
 import { type MenuStructItem, topMenu } from '@/lib/use-menu';
-import { getTenantUi } from '@/tenant/ui';
+import { useTenantUi } from '@/tenant/ui';
 import { AuthButton } from '@/ui/AuthButton';
 import {
   DropdownMenu,
@@ -11,7 +11,6 @@ import {
   DropdownMenuTrigger,
 } from '@/ui/dropdown';
 import { buttonCls } from '@/ui/style';
-import { useTenantId } from '@/lib/auth';
 import { ChevronDown, Menu as MenuIcon, Search } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -26,8 +25,7 @@ type Props = {
 
 export function Header({ homeHref, isOpen, setIsOpen, showTopMenu }: Props) {
   const pathname = usePathname() ?? '';
-  const tenantId = useTenantId();
-  const { DesktopLogo, MobileLogo, SocialIcons } = getTenantUi(tenantId);
+  const { DesktopLogo, MobileLogo, SocialIcons } = useTenantUi();
 
   return (
     <header className="sticky z-20 top-0 inset-x-0 text-white bg-[#292524] shadow-lg print:hidden">

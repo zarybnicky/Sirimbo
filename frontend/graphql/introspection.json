@@ -31308,6 +31308,17 @@
             "args": []
           },
           {
+            "name": "enableRegistration",
+            "type": {
+              "kind": "NON_NULL",
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "Any"
+              }
+            },
+            "args": []
+          },
+          {
             "name": "eventRegistrations",
             "type": {
               "kind": "NON_NULL",
@@ -31709,6 +31720,20 @@
             ]
           },
           {
+            "name": "features",
+            "type": {
+              "kind": "NON_NULL",
+              "ofType": {
+                "kind": "LIST",
+                "ofType": {
+                  "kind": "SCALAR",
+                  "name": "Any"
+                }
+              }
+            },
+            "args": []
+          },
+          {
             "name": "files",
             "type": {
               "kind": "NON_NULL",
@@ -31960,6 +31985,17 @@
                 }
               }
             ]
+          },
+          {
+            "name": "lockEventsByDefault",
+            "type": {
+              "kind": "NON_NULL",
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "Any"
+              }
+            },
+            "args": []
           },
           {
             "name": "membershipApplicationsList",
@@ -32932,6 +32968,17 @@
                 }
               }
             ]
+          },
+          {
+            "name": "useTrainerInitials",
+            "type": {
+              "kind": "NON_NULL",
+              "ofType": {
+                "kind": "SCALAR",
+                "name": "Any"
+              }
+            },
+            "args": []
           },
           {
             "name": "users",

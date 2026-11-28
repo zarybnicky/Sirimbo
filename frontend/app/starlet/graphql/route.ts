@@ -1,5 +1,5 @@
-import { getRequestContext } from '@/lib/server/tenant';
 import { sameOrigin } from '@/lib/server/session';
+import { getRequestContext } from '@/lib/server/tenant';
 import type { NextRequest } from 'next/server';
 
 const UPSTREAM = 'https://evidence.tsstarlet.com';
@@ -11,8 +11,8 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: 'Invalid origin' }, { status: 403 });
   }
 
-  const { auth } = await getRequestContext();
-  if (!auth.canAccess({ requireAdmin: true, requireStarletImport: true })) {
+  const { auth, tenant } = await getRequestContext();
+  if (!auth.isAdmin || !tenant.features.includes('STARLET_IMPORT')) {
     return Response.json({ error: 'Forbidden' }, { status: 403 });
   }
 

@@ -32,6 +32,9 @@ fragment UserAuth on User {
 
 query CurrentUser($versionId: String, $withRefreshJwt: Boolean! = false) {
   currentClaims
+  getCurrentTenant @include(if: $withRefreshJwt) {
+    ...TenantConfig
+  }
   refreshJwt @include(if: $withRefreshJwt)
   getCurrentUser(versionId: $versionId) {
     ...UserAuth

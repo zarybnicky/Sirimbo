@@ -18,7 +18,9 @@ const Form = z.object({
   cstsId: z.string().nullable(),
   czIco: z.string(),
   czDic: z.string(),
-  origins: z.string(),
+  origins: z
+    .string()
+    .refine((x) => x.split(',').every((host) => z.regexes.hostname.test(host.trim()))),
   address: z
     .object({
       street: z.string().nullish(),
@@ -69,8 +71,7 @@ export function TenantForm({ tenantId }: { tenantId: string }) {
           ...(auth.isSystemAdmin && {
             origins: origins
               .split(',')
-              .map((x) => x.trim())
-              .filter(Boolean),
+              .map((host) => host.trim().toLowerCase().replace(/\.$/, '')),
           }),
           cstsId: values.cstsId ? Number(values.cstsId) : null,
           address: Object.values(values.address ?? {}).some(Boolean)

@@ -10,6 +10,6 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: {
       crawlDelay: 1,
     },
-    sitemap: new URL('/sitemap.xml', tenant.config.origin).toString(),
+    sitemap: tenant.origin ? new URL('/sitemap.xml', tenant.origin).toString() : undefined,
   };
 }

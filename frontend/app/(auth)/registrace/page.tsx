@@ -9,10 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default async function RegisterPage() {
-  const { tenant, auth } = await getRequestContext();
+  const { auth, tenant } = await getRequestContext();
   if (auth.isLoggedIn) redirect('/dashboard');
 
-  return tenant.config.enableRegistration ? (
+  return tenant.enableRegistration ? (
     <RegistrationForm />
   ) : (
     <StatusPage

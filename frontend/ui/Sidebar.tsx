@@ -1,5 +1,5 @@
 import { GlobalSearch } from '@/ui/GlobalSearch';
-import { signOut, useAuth, useTenantConfig, useTenantId } from '@/lib/auth';
+import { signOut, useAuth, useTenantConfig } from '@/lib/auth';
 import { buildId } from '@/lib/build-id';
 import { cn } from '@/lib/cn';
 import { clampSidebarWidth, sidebarWidthAtom } from '@/lib/ui';
@@ -9,7 +9,7 @@ import {
   topMenu,
   useMemberMenu,
 } from '@/lib/use-menu';
-import { getTenantUi } from '@/tenant/ui';
+import { useTenantUi } from '@/tenant/ui';
 import { TenantSelect } from '@/ui/TenantSelect';
 import { formatCount, moneyFormatter } from '@/ui/format';
 import { useSetAtom } from 'jotai';
@@ -28,10 +28,9 @@ export function Sidebar({ homeHref, isOpen, setIsOpen, showTopMenu }: SidebarPro
   const pathname = usePathname();
   const search = useSearchParams()?.toString();
   const auth = useAuth();
-  const tenantId = useTenantId();
   const { publicSite, copyrightLine } = useTenantConfig();
   const memberMenu = useMemberMenu();
-  const { SidebarLogo } = getTenantUi(tenantId);
+  const { SidebarLogo } = useTenantUi();
 
   React.useEffect(() => setIsOpen(false), [pathname, search, auth.userId, setIsOpen]);
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { TenantSettingsDocument } from '@/graphql/Tenant';
-import { useTenantId } from '@/lib/auth';
+import { tenantIdAtom } from '@/lib/auth';
 import { StarletImporter } from '@/ui/starlet-importer';
 import { starletRawSettingsAtom, starletSettingsAtom, starletTokenAtom } from '@/ui/starlet-importer/state';
 import { useAtomValue, useSetAtom } from 'jotai';
@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 import { useQuery } from 'urql';
 
 export function StarletImport() {
-  const tenantId = useTenantId();
+  const tenantId = useAtomValue(tenantIdAtom);
   const [{ data: settingsQuery }] = useQuery({
     query: TenantSettingsDocument,
     variables: { tenantId },

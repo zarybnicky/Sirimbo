@@ -1,14 +1,14 @@
 import { getRequestContext } from '@/lib/server/tenant';
-import type { TenantCatalogEntry } from '@/tenant/catalog';
+import type { TenantPublicSiteConfig } from '@/tenant/types';
 import { Layout } from '@/ui/Layout';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
   const { tenant } = await getRequestContext();
-  if (!tenant.config.publicSite) redirect('/dashboard');
+  if (!tenant.features.includes('PUBLIC_SITE')) redirect('/dashboard');
 
-  const structuredData = getTenantStructuredData(tenant);
+  const structuredData = getTenantStructuredData(tenant.name, tenant.origin, tenant.config.publicSite);
 
   return (
     <>
@@ -18,11 +18,9 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   );
 }
 
-function getTenantStructuredData(tenant: TenantCatalogEntry) {
-  const site = tenant.config.publicSite;
-  if (!site) return [];
+function getTenantStructuredData(name: string, origin: string | undefined, site?: TenantPublicSiteConfig) {
+  if (!site || !origin) return [];
 
-  const origin = tenant.config.origin;
   const organization = site.organization;
 
   return [
@@ -30,7 +28,7 @@ function getTenantStructuredData(tenant: TenantCatalogEntry) {
       '@context': 'https://schema.org',
       '@type': 'SportsOrganization',
       '@id': `${origin}/#organization`,
-      name: tenant.name,
+      name,
       legalName: organization.legalName,
       url: origin,
       logo: new URL(organization.logo, origin).toString(),
@@ -48,7 +46,7 @@ function getTenantStructuredData(tenant: TenantCatalogEntry) {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       '@id': `${origin}/#website`,
-      name: tenant.name,
+      name,
       url: origin,
       inLanguage: 'cs-CZ',
       publisher: {

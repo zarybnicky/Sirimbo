@@ -9,7 +9,7 @@ import LogoNsa from './logo-nsa-2026.png';
 import LogoProstejov from './logo-prostejov.svg';
 import LogoOlomouc from './logo-olomouc.jpg';
 import LogoKraj from './logo-kraj.png';
-import { config } from './config';
+import { useTenantConfig } from '@/lib/auth';
 import LogoOnDark from './logo.webp';
 import Image from '@/ui/Image';
 import type { TenantLogoProps } from '@/tenant/ui';
@@ -150,6 +150,7 @@ function Sponsors() {
 }
 
 export function Footer() {
+  const { copyrightLine } = useTenantConfig();
   return (
     <footer className="col-full-width content bg-[#292524] text-white py-12">
       <div className="col-feature grid grid-cols-2 gap-2">
@@ -219,7 +220,7 @@ export function Footer() {
         </div>
 
         <div className="mt-4 col-span-2 flex flex-wrap justify-between">
-          <div>{config.copyrightLine}</div>
+          <div>{copyrightLine}</div>
           <div>
             <div>Realizace: Jakub Zárybnický</div>
             <div>Verze: {buildId?.slice(0, 7)}</div>

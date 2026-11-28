@@ -32,6 +32,7 @@ where person_invitation.id = $1`,
     return;
   }
 
+  const origin = `https://${invitation.tenant_domain}`;
   await sendEmail({
     template: 'send_invitation.mjml',
     options: {
@@ -42,12 +43,12 @@ where person_invitation.id = $1`,
     },
     variables: {
       tenant: invitation.tenant_name,
-      invitationLink: `${invitation.tenant_domain}/pozvanka?token=${invitation.access_token}${invitation.event_id ? `&from=${encodeURIComponent(`/termin/${invitation.event_id}`)}` : ''}`,
+      invitationLink: `${origin}/pozvanka?token=${invitation.access_token}${invitation.event_id ? `&from=${encodeURIComponent(`/termin/${invitation.event_id}`)}` : ''}`,
       eventName: invitation.event_id ? invitation.event_name || 'Akce' : null,
       homeLink: invitation.event_id
-        ? `${invitation.tenant_domain}/termin/${invitation.event_id}`
-        : invitation.tenant_domain,
-      domain: invitation.tenant_domain.replace('http://', '').replace('https://', ''),
+        ? `${origin}/termin/${invitation.event_id}`
+        : origin,
+      domain: invitation.tenant_domain,
     },
   }, workerUtils);
 

@@ -1,5 +1,3 @@
-import type { TenantConfig } from '@/tenant/types';
-
 export type JwtClaims = {
   user_id: string;
   tenant_id: string;
@@ -43,29 +41,25 @@ export type AccessRequirements = {
   requireStarletImport?: boolean;
 };
 
-export type AuthTenant = { id: number | string; config?: TenantConfig };
+export function roleInTenant(claims: JwtClaims | null | undefined, tenantId: string) {
+  if (claims?.is_system_admin) return 'system_admin';
+  if (claims?.admin_tenant_ids?.includes(tenantId)) return 'administrator';
+  if (claims?.trainer_tenant_ids?.includes(tenantId)) return 'trainer';
+  if (claims?.member_tenant_ids?.includes(tenantId)) return 'member';
+  return 'anonymous';
+}
 
-export function resolveAuth(claims: JwtClaims | null | undefined, tenant: AuthTenant) {
-  const tenantId = String(tenant.id);
+export function resolveAuth(claims: JwtClaims | null | undefined, tenantId: string) {
   const userId = claims?.user_id;
   const personIds = claims?.my_person_ids ?? [];
   const coupleIds = claims?.my_couple_ids ?? [];
   const adminTenantIds = claims?.admin_tenant_ids ?? [];
   const isLoggedIn = !!claims;
-  const isSystemAdmin = claims?.is_system_admin ?? false;
-  const isAdmin = isSystemAdmin || adminTenantIds.includes(tenantId);
-  const isTrainer = isAdmin || (claims?.trainer_tenant_ids?.includes(tenantId) ?? false);
-  const isMember = isTrainer || (claims?.member_tenant_ids?.includes(tenantId) ?? false);
-
-  const role = isSystemAdmin
-    ? 'system_admin'
-    : isAdmin
-      ? 'administrator'
-      : isTrainer
-        ? 'trainer'
-        : isMember
-          ? 'member'
-          : 'anonymous';
+  const role = roleInTenant(claims, tenantId);
+  const isSystemAdmin = role === 'system_admin';
+  const isAdmin = isSystemAdmin || role === 'administrator';
+  const isTrainer = isAdmin || role === 'trainer';
+  const isMember = isTrainer || role === 'member';
 
   return {
     role,
@@ -84,14 +78,6 @@ export function resolveAuth(claims: JwtClaims | null | undefined, tenant: AuthTe
     isLoggedIn,
     isMyPerson: (id: string | null | undefined) => !!id && personIds.includes(id),
     isMyCouple: (id: string | null | undefined) => !!id && coupleIds.includes(id),
-    canAccess: (reqs: AccessRequirements) =>
-      (!reqs.requireLoggedIn || isLoggedIn) &&
-      (!reqs.requireMember || isMember) &&
-      (!reqs.requireTrainer || isTrainer) &&
-      (!reqs.requireAdmin || isAdmin) &&
-      (!reqs.requireSystemAdmin || isSystemAdmin) &&
-      (!reqs.requirePublicSite || !!tenant.config?.publicSite) &&
-      (!reqs.requireStarletImport || !!tenant.config?.enableStarletImport),
     canManagePerson: (person?: { tenantIds: readonly string[] } | null) =>
       isSystemAdmin ||
       (isAdmin && !!person?.tenantIds.some((id) => adminTenantIds.includes(id))),

@@ -14,11 +14,11 @@ export async function GET(request: NextRequest) {
   const { origin, searchParams } = request.nextUrl;
   const role = searchParams.get('role');
 
-  const { auth, pgSettings, tenant } = await getRequestContext();
+  const { auth, pgSettings } = await getRequestContext();
   const { users } = await executeGraphql(DevelopmentUsersDocument, undefined, {
     pgSettings: { ...pgSettings, role: 'system_admin' },
   });
-  const candidates = getDevelopmentUsers(users?.nodes ?? [], tenant, Date.now());
+  const candidates = getDevelopmentUsers(users?.nodes ?? [], auth.currentTenantId, Date.now());
   const user = pickDevelopmentUser(
     candidates.filter((x) => x.role === role),
     auth.userId,

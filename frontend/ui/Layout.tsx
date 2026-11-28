@@ -1,14 +1,14 @@
 'use client';
 
-import { getTenantUi } from '@/tenant/ui';
 import { StatusPage } from '@/ui/StatusPage';
-import { useAuth, useTenantConfig, useTenantId } from '@/lib/auth';
+import { useAuth, useTenantConfig } from '@/lib/auth';
 import type { AccessRequirements } from '@/lib/auth-claims';
 import { CallToAction } from '@/ui/CallToAction';
 import React from 'react';
 import { Header } from '@/ui/Header';
 import { Sidebar } from '@/ui/Sidebar';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { useTenantUi } from '@/tenant/ui';
 
 type LayoutProps = AccessRequirements & {
   hideTopMenuIfLoggedIn?: boolean;
@@ -28,9 +28,8 @@ export const Layout = React.memo(function Layout({
 }: LayoutProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const auth = useAuth();
-  const tenantId = useTenantId();
   const tenant = useTenantConfig();
-  const { Footer } = getTenantUi(tenantId);
+  const { Footer } = useTenantUi();
   const homeHref = tenant.publicSite && (!auth.isLoggedIn || !auth.isMember)
     ? '/'
     : '/dashboard';
