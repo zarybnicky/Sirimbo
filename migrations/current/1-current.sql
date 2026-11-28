@@ -312,4 +312,8 @@ set origins = array(
 )
 where exists (select from unnest(t.origins) host where host ~* '^\s*https?://');
 
+update public.tenant
+set origins = array_append(origins, 'olymp.rozpisovnik.cz')
+where id = 1 and not ('olymp.rozpisovnik.cz' = any(origins));
+
 --!include functions/reset_password.sql

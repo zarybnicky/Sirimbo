@@ -24,13 +24,13 @@ export default async function HomePage() {
     }),
   ]);
   const articles = data.aktualities?.nodes ?? [];
-  const description = tenant.config.seo.description;
+  const description = tenant.config?.seo.description;
 
   return (
     <>
       <Hero
         data={articles.slice(0, 3)}
-        fallbackImage={tenant.config.publicSite?.image.url ?? ''}
+        fallbackImage={tenant.config?.publicSite?.image.url ?? ''}
       />
 
       <CallToAction url="/" />
@@ -66,7 +66,7 @@ export default async function HomePage() {
               preview={x.atPreview}
               href={`/clanky/${x.id}/${slugify(x.atJmeno)}`}
               sizes="(min-width: 1024px) 300px, (min-width: 768px) 430px, calc(100vw - 1rem)"
-              fallbackImage={tenant.config.publicSite?.image.url}
+              fallbackImage={tenant.config?.publicSite?.image.url}
               headingLevel="h3"
             />
           ))}

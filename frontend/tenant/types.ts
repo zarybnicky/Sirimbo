@@ -25,9 +25,6 @@ export type TenantSeoConfig = {
   facebook?: {
     appId: string;
   };
-  openGraph?: {
-    images?: TenantOpenGraphImage[];
-  };
   additionalMetaTags?: TenantMetaTag[];
   additionalLinkTags?: TenantLinkTag[];
 };
@@ -52,9 +49,4 @@ export type TenantPublicSiteConfig = {
 export type TenantConfig = {
   seo: TenantSeoConfig;
   publicSite?: TenantPublicSiteConfig;
-  enableRegistration: boolean;
-  enableStarletImport?: boolean;
-  useTrainerInitials: boolean;
-  lockEventsByDefault: boolean;
-  facebookPixelId?: string;
 };

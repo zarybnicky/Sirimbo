@@ -22,8 +22,4 @@ export const config: TenantConfig = {
       },
     ],
   },
-  enableRegistration: true,
-  enableStarletImport: false,
-  useTrainerInitials: false,
-  lockEventsByDefault: false,
 };

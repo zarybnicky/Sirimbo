@@ -1,7 +1,5 @@
-import { TenantSettingsDocument } from '@/graphql/Tenant';
+import { TenantsDocument } from '@/graphql/Tenant';
 import { executeGraphql } from '@/lib/server/graphql';
-import { buildPgSettings } from '@/lib/server/tenant';
-import { defaultTenantId } from '@/tenant/catalog';
 
 type DeploymentResponse = {
   ok: boolean;
@@ -15,9 +13,9 @@ export async function GET() {
   let timeout: ReturnType<typeof setTimeout> | undefined;
   try {
     pending ??= executeGraphql(
-      TenantSettingsDocument,
-      { tenantId: defaultTenantId },
-      { pgSettings: buildPgSettings(null, defaultTenantId) },
+      TenantsDocument,
+      {},
+      { pgSettings: { role: 'anonymous' } },
     ).finally(() => { pending = undefined; });
     await Promise.race([
       pending,

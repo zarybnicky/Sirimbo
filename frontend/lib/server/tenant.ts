@@ -1,5 +1,6 @@
 import 'server-only';
 
+import type { TenantFeature } from '@/graphql/Tenant';
 import {
   normalizeClaims,
   resolveAuth,
@@ -7,11 +8,17 @@ import {
   type JwtClaims,
 } from '@/lib/auth-claims';
 import { tenants, type ITenantsResult } from '@/lib/auth.queries';
-import { defaultTenantId, tenantCatalog } from '@/tenant/catalog';
+import type { TenantConfig } from '@/tenant/types';
+
+import { config as kometaConfig } from '@/tenant/kometa/config';
+import { config as olympConfig } from '@/tenant/olymp/config';
+import { config as starletConfig } from '@/tenant/starlet/config';
 import jwt from 'jsonwebtoken';
 import { cookies, headers } from 'next/headers';
 import { cache } from 'react';
 import { runQuery } from './postgresql';
+
+const defaultTenantId = '1';
 
 export const SESSION_COOKIE = 'rozpisovnik';
 
@@ -57,15 +64,17 @@ export async function getRequestTenant(
   apiTenantId?: string | null,
 ) {
   const tenants = await getTenants();
-  const apiTenant = apiTenantId && tenants.find((tenant) => tenant.id === apiTenantId);
+  const apiTenant = apiTenantId && tenants.find((x) => x.id === apiTenantId);
   if (apiTenant) return apiTenant;
 
   const host = headers.get('x-forwarded-host') ?? headers.get('host');
   const hostname = host?.split(',', 1)[0]?.trim().split(':', 1)[0]?.toLowerCase();
-  const matches = tenants.filter((tenant) => hostname && tenant.hosts.includes(hostname));
-  if (process.env.NODE_ENV === 'production' && matches.length === 1) return matches[0]!;
-  const tenant = tenants.find((row) => row.id === preferredId) ?? matches.at(-1) ??
-    tenants.find((row) => row.id === defaultTenantId);
+  const matches = hostname ? tenants.filter((x) => x.origins.includes(hostname)) : [];
+  if (process.env.NODE_ENV === 'production' && matches.length === 1) {
+    return matches[0]!;
+  }
+  const tenant = tenants.find((x) => x.id === preferredId) ?? matches.at(-1) ??
+    tenants.find((x) => x.id === defaultTenantId);
   if (!tenant) throw new Error('Missing default tenant');
   return tenant;
 }
@@ -102,20 +111,29 @@ export function buildPgSettings(
   return pgSettings;
 }
 
-const tenantFeatures = ['PUBLIC_SITE', 'STARLET_IMPORT'] as const;
+const tenantConfigs: Record<string, TenantConfig> = {
+  1: olympConfig,
+  2: kometaConfig,
+  3: starletConfig,
+  4: kometaConfig,
+};
 
 function snapshotTenant({
   id, name, features, enableRegistration, lockEventsByDefault, useTrainerInitials,
   origins, accent_light, accent_dark,
 }: ITenantsResult) {
-  const catalog = tenantCatalog[id];
-  if (!catalog) throw new Error(`Missing UI config for tenant ${id}`);
   return {
-    id, name, origin: origins[0] ? `https://${origins[0]}` : undefined, accent_light, accent_dark,
-    hosts: [...origins, ...(catalog.aliases ?? [])],
-    config: catalog.config,
-    enableRegistration, lockEventsByDefault, useTrainerInitials,
-    features: tenantFeatures.filter((feature) => features.includes(feature.toLowerCase())),
+    id,
+    name,
+    origin: origins[0] ? `https://${origins[0]}` : undefined,
+    accent_light,
+    accent_dark,
+    origins,
+    config: tenantConfigs[id],
+    enableRegistration,
+    lockEventsByDefault,
+    useTrainerInitials,
+    features: features.filter(Boolean).map((x) => x.toUpperCase() as TenantFeature),
   };
 }
 

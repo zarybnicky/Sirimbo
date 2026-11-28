@@ -68,9 +68,4 @@ export const config: TenantConfig = {
       },
     },
   },
-  enableRegistration: true,
-  enableStarletImport: false,
-  useTrainerInitials: false,
-  lockEventsByDefault: false,
-  facebookPixelId: '704526480597551',
 };

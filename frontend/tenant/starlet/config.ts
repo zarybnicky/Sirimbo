@@ -17,8 +17,4 @@ export const config: TenantConfig = {
       { rel: 'manifest', href: '/starlet/site.webmanifest?v=3' },
     ],
   },
-  enableRegistration: false,
-  enableStarletImport: true,
-  useTrainerInitials: true,
-  lockEventsByDefault: true,
 };

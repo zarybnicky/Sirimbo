@@ -10,8 +10,7 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const switchingClub = params.has('tenant');
   const development = process.env.NODE_ENV === 'development';
-  const origin = development ? request.nextUrl.origin : tenant.origin;
-  if (!origin) return new Response('Missing tenant domain', { status: 503 });
+  const origin = development ? request.nextUrl.origin : tenant.origin ?? request.nextUrl.origin;
   const eventId = params.get('event');
   const [event] = !switchingClub && eventId && /^\d{1,18}$/.test(eventId)
     ? await runQuery(handoffEvent, { eventId })
@@ -19,11 +18,10 @@ export async function GET(request: NextRequest) {
   const destinationId = switchingClub ? params.get('tenant') : event?.tenant_id;
   const tenants = await getTenants();
   const destination = tenants.find((tenant) => tenant.id === destinationId);
-  if (!destination?.origin) return NextResponse.redirect(new URL('/otp/invalid', origin));
-
-  const destinationOrigin = development && switchingClub
+  const destinationOrigin = (development && switchingClub) || destination?.id === tenant.id
     ? origin
-    : destination.origin;
+    : destination?.origin;
+  if (!destination || !destinationOrigin) return NextResponse.redirect(new URL('/otp/invalid', origin));
   const from = sanitizeReturnURL(params.get('from'), destinationOrigin) ?? '/dashboard';
   let redirectTo: URL;
   if (!auth.userId) {
@@ -38,7 +36,7 @@ export async function GET(request: NextRequest) {
       intent: switchingClub ? 'tenant_handoff' : 'event_handoff',
       eventId: switchingClub ? null : eventId,
     });
-    redirectTo = new URL('/otp', destination.id === tenant.id ? origin : destinationOrigin);
+    redirectTo = new URL('/otp', destinationOrigin);
     redirectTo.searchParams.set('token', otp!.access_token);
     if (switchingClub) redirectTo.searchParams.set('from', from);
   }

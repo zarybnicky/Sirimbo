@@ -15,29 +15,27 @@ export async function generateMetadata(): Promise<Metadata> {
   const {
     tenant: { name, config, features, origin },
   } = await getRequestContext();
-  const { seo, publicSite } = config;
-  const linkTags = seo.additionalLinkTags ?? [];
+  const seo = config?.seo;
+  const publicSite = config?.publicSite;
+  const linkTags = seo?.additionalLinkTags ?? [];
 
   return {
     metadataBase: origin ? new URL(origin) : undefined,
-    title: {
-      default: seo.defaultTitle,
-      template: seo.titleTemplate,
-    },
-    description: seo.description,
+    title: seo ? { default: seo.defaultTitle, template: seo.titleTemplate } : name,
+    description: seo?.description,
     applicationName: name,
     manifest: linkTags.find((tag) => tag.rel === 'manifest')?.href,
     openGraph: {
       siteName: name,
       type: 'website',
       locale: 'cs_CZ',
-      description: seo.description,
+      description: seo?.description,
       images: publicSite?.image ? [publicSite?.image] : [],
     },
     twitter: publicSite?.image
       ? {
           card: 'summary_large_image',
-          description: seo.description,
+          description: seo?.description,
           images: [publicSite?.image.url],
         }
       : undefined,
@@ -61,7 +59,7 @@ export async function generateMetadata(): Promise<Metadata> {
             follow: false,
           },
         },
-    facebook: seo.facebook?.appId ? { appId: seo.facebook.appId } : undefined,
+    facebook: seo?.facebook?.appId ? { appId: seo.facebook.appId } : undefined,
     icons: {
       icon: linkTags
         .filter((tag) => tag.rel === 'icon')
@@ -82,7 +80,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     other: {
       ...Object.fromEntries(
-        (seo.additionalMetaTags || []).map((tag) => [tag.name, tag.content]),
+        (seo?.additionalMetaTags || []).map((tag) => [tag.name, tag.content]),
       ),
     },
   };
@@ -92,19 +90,18 @@ export async function generateViewport(): Promise<Viewport> {
   const { tenant } = await getRequestContext();
 
   return {
-    themeColor: tenant.config.seo.themeColor,
+    themeColor: tenant.config?.seo.themeColor,
   };
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [{ tenant: requestTenant }, { auth, stale }, cookieStore, tenants] = await Promise.all([
+  const [{ tenant }, { auth, stale }, cookieStore, tenants] = await Promise.all([
     getRequestContext(),
     loadCurrentUser(),
     cookies(),
     getTenants(),
   ]);
 
-  const { config: _config, hosts: _hosts, accent_light: _light, accent_dark: _dark, ...tenant } = requestTenant;
   const palette = tenants.map(({ id, accent_light, accent_dark }) =>
     [accent_light, accent_dark]
       .filter(isTruthy)
@@ -128,7 +125,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <Providers
             initialAuth={auth}
             initialSessionStale={stale}
-            initialTenant={tenant}
+            initialTenant={{
+              id: tenant.id,
+              name: tenant.name,
+              features: tenant.features,
+              enableRegistration: tenant.enableRegistration,
+              lockEventsByDefault: tenant.lockEventsByDefault,
+              useTrainerInitials: tenant.useTrainerInitials,
+            }}
             initialUiCookie={cookieStore.get(UI_COOKIE)?.value}
           >
             {children}

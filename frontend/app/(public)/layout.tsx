@@ -8,7 +8,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   const { tenant } = await getRequestContext();
   if (!tenant.features.includes('PUBLIC_SITE')) redirect('/dashboard');
 
-  const structuredData = getTenantStructuredData(tenant.name, tenant.origin, tenant.config.publicSite);
+  const structuredData = getTenantStructuredData(tenant.name, tenant.origin, tenant.config?.publicSite);
 
   return (
     <>

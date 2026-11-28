@@ -43,14 +43,14 @@
 - `schema.sql` and `schema/`: generated database DDL for review. `python schema/split.py < schema.sql` produces the split tree. Do not hand-edit either output or run the dump workflow.
 
 ## Frontend tenancy model
-- Tenant host mapping lives in `frontend/tenant/catalog.ts`. `frontend/proxy.ts` seeds a missing `tenant_id` cookie from the host or default tenant. In production, a hostname listed by exactly one tenant selects that tenant regardless of the cookie. Shared hosts and development retain cookie-based tenant selection.
+- Tenant hostnames come from `public.tenant.origins` through the shared snapshot. The first hostname is canonical. `frontend/proxy.ts` seeds a missing `tenant_id` cookie from the host or default tenant. In production, a hostname listed by exactly one tenant selects that tenant regardless of the cookie. Shared hosts and development retain cookie-based tenant selection.
 - Production club switches use `/api/auth/handoff?tenant=…&from=…` to transfer sign-in to the club's origin. Development keeps cookie-based switching. Club hand-off OTPs are single-use and bound to the destination tenant; the return path is restricted to its origin.
 - Tenant-specific assets/config live under `frontend/tenant/{olymp,kometa,starlet}`. `frontend/tenant/ui.pages.ts` wires those configs to dynamically loaded tenant UI components.
 - Shared tenant metadata/types sit in `frontend/tenant/types.ts`; use these helpers when adding new tenant-aware UI.
 - Pages and components should read the active tenant configuration rather than hard-coding IDs. `frontend/lib/query.ts` injects the active `x-tenant-id` header for URQL requests.
 
 ## Backend tenancy model
-- The Next GraphQL route uses `frontend/lib/server/tenant.ts`: API requests accept bearer tokens and `x-tenant-id`, then fall back to session/tenant cookies and the hostname catalog. SSR selects the tenant from cookies and the hostname catalog. Both paths read tenant settings from the shared snapshot. The first request loads it, and later requests can trigger a background refresh after 60 seconds.
+- The Next GraphQL route uses `frontend/lib/server/tenant.ts`: API requests accept bearer tokens and `x-tenant-id`, then fall back to session/tenant cookies and the hostnames in the snapshot. SSR selects the tenant from cookies and the hostnames in the snapshot. Both paths read tenant settings from the shared snapshot. The first request loads it, and later requests can trigger a background refresh after 60 seconds.
 - `graphql/graphile.config.ts` configures the shared schema. Next serves `/graphql` through the WHATWG adapter; `frontend/lib/server/graphql.ts` executes server-side operations locally with Grafast. Calendar export supplies owner claim settings directly.
 - `current_tenant_id()` (defined in `migrations/committed/000026.sql`) returns the active tenant ID from the current PostgreSQL session (defaulting to `1`). Nearly every table includes a `tenant_id` column defaulting to this function.
 - `app_private.create_jwt_token(users)` builds tenant and cohort claims from `app_private.tenant_relation`, with `user_proxy` links and system-admin status. Couple claims still read their source table. The fixture is `migrations/fixtures/functions/create_jwt_token.sql`. The old `auth_details` views and refresh jobs are removed.

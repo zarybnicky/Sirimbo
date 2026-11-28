@@ -7,68 +7,58 @@ import { buildPgSettings, getRequestContext, getRequestTenant } from '@/lib/serv
 import { NextResponse, type NextRequest } from 'next/server';
 import { otpDestination } from '@/lib/auth.queries';
 
+const headers = { 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' };
+
 export async function GET(request: NextRequest) {
-  const { tenant } = await getRequestContext();
-  let origin =
-    process.env.NODE_ENV === 'development'
-      ? request.nextUrl.origin
-      : tenant.origin;
-  if (!origin) return new Response('Missing tenant domain', { status: 503 });
+  const context = await getRequestContext();
+  const { searchParams, origin: requestOrigin } = request.nextUrl;
+  const origin = process.env.NODE_ENV === 'development' ? requestOrigin : context.tenant.origin ?? requestOrigin;
   let destination = new URL('/otp/invalid', origin);
+  const redirect = (failed = false) => {
+    if (failed && destination.pathname !== '/otp/invalid') destination.searchParams.set('login', 'failed');
+    return NextResponse.redirect(destination, { headers });
+  };
+
   try {
-    const token = request.nextUrl.searchParams.get('token');
-    if (!token) throw new Error('Missing OTP');
-
+    const token = searchParams.get('token');
+    if (!token) return redirect();
     const [otp] = await runQuery(otpDestination, { token });
-    if (!otp) throw new Error('Invalid OTP');
+    if (!otp) return redirect();
 
-    const switchingClub = otp.intent === 'tenant_handoff';
-    if (switchingClub) {
-      const target = await getRequestTenant(request.headers, otp.tenant_id);
-      if (target.id !== otp.tenant_id) throw new Error('Wrong tenant');
-      if (!target.origin) throw new Error('Missing destination origin');
-      origin = target.origin;
-      destination = new URL('/otp/invalid', origin);
-    } else if (otp.intent === 'event_handoff') {
-      if (tenant.id !== otp.tenant_id) throw new Error('Wrong tenant');
-      destination = new URL(
-        `/termin/${otp.event_id}?signup=1`,
-        origin,
-      );
+    let pgSettings = context.pgSettings;
+    switch (otp.intent) {
+      case 'tenant_handoff': {
+        const tenant = await getRequestTenant(request.headers, otp.tenant_id);
+        if (tenant.id !== otp.tenant_id) return redirect();
+        destination = new URL('/otp/invalid', tenant.origin ?? requestOrigin);
+        pgSettings = buildPgSettings(null, tenant.id);
+        break;
+      }
+      case 'event_handoff':
+        if (context.tenant.id !== otp.tenant_id) return redirect();
+        destination = new URL(`/termin/${otp.event_id}?signup=1`, origin);
+        break;
     }
 
-    const data = await executeGraphql(OtpLoginDocument, { token }, switchingClub
-      ? { pgSettings: buildPgSettings(null, otp.tenant_id) }
-      : undefined);
-    const result = data.otpLogin?.result;
-    if (!result?.jwt) throw new Error('Invalid OTP');
-
+    const { otpLogin } = await executeGraphql(OtpLoginDocument, { token }, { pgSettings });
+    if (!otpLogin?.result?.jwt) return redirect(true);
     if (otp.intent !== 'event_handoff') {
-      destination = new URL(
-        sanitizeReturnURL(request.nextUrl.searchParams.get('from'), origin) ?? '/profil',
-        origin,
-      );
+      const from = sanitizeReturnURL(searchParams.get('from'), destination.origin);
+      destination = new URL(from ?? '/profil', destination);
     }
-    const response = NextResponse.redirect(destination, {
-      headers: { 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' },
-    });
-    await setSessionCookie(result.jwt, response);
-    if (switchingClub) {
-      clearTenantCookie(request, response);
+
+    const response = redirect();
+    await setSessionCookie(otpLogin.result.jwt, response);
+    if (otp.intent === 'tenant_handoff') {
       const hostTenant = await getRequestTenant(request.headers);
+      clearTenantCookie(request, response);
       if (hostTenant.id !== otp.tenant_id) {
-        response.headers.append(
-          'Set-Cookie',
-          `tenant_id=${otp.tenant_id}; Path=/; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`,
-        );
+        response.headers.append('Set-Cookie',
+          `tenant_id=${otp.tenant_id}; Path=/; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
       }
     }
     return response;
   } catch {
-    if (destination.pathname !== '/otp/invalid')
-      destination.searchParams.set('login', 'failed');
-    return NextResponse.redirect(destination, {
-      headers: { 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' },
-    });
+    return redirect(true);
   }
 }
