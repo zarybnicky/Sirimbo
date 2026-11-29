@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { fullDateFormatter } from '@/ui/format';
 import { FormResponsesDocument } from '@/graphql/Crm';
+import { parseAsString, useQueryState } from 'nuqs';
 import { useClient, useQuery } from 'urql';
 import { PageHeader } from '@/ui/PageHeader';
 import { Table } from '@/ui/Table';
@@ -23,10 +24,11 @@ export function Crm() {
     return [...types].toSorted();
   }, [dataset]);
 
-  const [state, setState] = React.useState('');
+  const [type, setType] = useQueryState('type', parseAsString.withOptions({ history: 'push' }));
+  const selectedType = types.find((available) => available === type) ?? types[0];
   const currentData = React.useMemo(() => {
-    return dataset?.filter((x) => x.type === (state || types[0])) ?? [];
-  }, [types, state, dataset]);
+    return dataset?.filter((x) => x.type === selectedType) ?? [];
+  }, [dataset, selectedType]);
 
   const columns = React.useMemo(
     () => [...new Set(currentData.flatMap(({ data }) => Object.keys(data ?? {})))].toSorted(),
@@ -50,9 +52,9 @@ export function Crm() {
 
       <RadioButtonGroup
         className="grow"
-        value={state || types[0] || ''}
+        value={selectedType ?? ''}
         options={types.map((type) => ({ id: type, label: type }))}
-        onValueChange={setState}
+        onValueChange={setType}
       />
 
       <Table

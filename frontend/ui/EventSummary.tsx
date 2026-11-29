@@ -41,17 +41,18 @@ export function EventSummary({ event }: { event: EventWithTrainerFragment }) {
   return (
     <div className="flex flex-col gap-2 text-sm">
       <DotSeparated className="-mb-2 text-sm text-accent-11">
-        {formatEventType(event.type)}
-        {event.parent && (
-          <EntityLink type="event" entity={event.parent} className="text-xs" />
-        )}
-        {seriesInfo && seriesInfo.length > 1 && (
+        {seriesInfo && seriesInfo.length > 1 ? (
           <Link
             href={`/terminy/${seriesInfo.id}`}
             className="text-xs hover:text-accent-11 underline"
           >
-            {seriesInfo.position}. z {seriesInfo.length} v sérii
+            {seriesInfo.position}. {formatEventType(event.type).toLowerCase()} z {seriesInfo.length}
           </Link>
+        ) : (
+          formatEventType(event.type)
+        )}
+        {event.parent && (
+          <EntityLink type="event" entity={event.parent} className="text-xs" />
         )}
       </DotSeparated>
 

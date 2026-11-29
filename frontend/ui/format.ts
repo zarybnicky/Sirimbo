@@ -107,6 +107,23 @@ const names: { [type in EventType]: string } = {
 export const formatEventType = (type: EventType | null | undefined) =>
   type ? names[type] : '';
 
+const seriesNames: Record<EventType, string> = {
+  LESSON: 'Série lekcí',
+  CAMP: 'Série soustředění',
+  HOLIDAY: 'Série prázdnin',
+  RESERVATION: 'Série nabídek',
+  GROUP: 'Série společných',
+};
+
+export function formatEventSeriesType(
+  events: readonly { type: EventType | null }[],
+) {
+  const type = events[0]?.type;
+  return type && events.every((e) => e.type === type)
+    ? seriesNames[type]
+    : 'Série událostí';
+}
+
 const roleNames: Record<OfficialRole, string> = {
   ADJUDICATOR: 'Porota',
   CHAIRPERSON: 'Vedoucí\u00A0soutěže',

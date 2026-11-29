@@ -13,6 +13,7 @@ import { isTruthy } from '@/lib/truthyFilter';
 import { PageHeader } from '@/ui/PageHeader';
 import { FormError } from '@/ui/form';
 import {
+  formatEventSeriesType,
   formatEventType,
   numericDateWithYearFormatter,
   shortTimeFormatter,
@@ -110,8 +111,8 @@ export function EventSeries({
   return (
     <>
       <PageHeader
-        title={series.name || 'Série'}
-        breadcrumbLabel={`Série ${series.name}`}
+        title={series.name || '(Bez názvu)'}
+        breadcrumbLabel={formatEventSeriesType(series.eventsList)}
         breadcrumbs={[{ title: 'Události', href: '/akce' }]}
         actions={actions}
       />

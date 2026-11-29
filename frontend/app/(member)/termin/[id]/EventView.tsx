@@ -17,7 +17,12 @@ import { Tab, TabMenu } from '@/ui/TabMenu';
 import { PageHeader } from '@/ui/PageHeader';
 import { Dialog, DialogContent } from '@/ui/dialog';
 import { MyRegistrationsDialog } from '@/ui/MyRegistrationsDialog';
-import { dateTimeFormatter, formatEventName, formatEventType } from '@/ui/format';
+import {
+  dateTimeFormatter,
+  formatEventName,
+  formatEventSeriesType,
+  formatEventType,
+} from '@/ui/format';
 import { useAuth } from '@/lib/auth';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useMutation, useQuery } from 'urql';
@@ -134,7 +139,7 @@ export function EventView({
             ...(event.seriesId
               ? [
                   {
-                    title: `Série ${event.seriesInfo?.name}`,
+                    title: formatEventSeriesType([event]),
                     href: `/terminy/${event.seriesId}`,
                   },
                 ]

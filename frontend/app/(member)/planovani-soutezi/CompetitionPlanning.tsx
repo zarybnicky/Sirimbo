@@ -5,6 +5,7 @@ import {
   parseAsBoolean,
   parseAsInteger,
   parseAsString,
+  parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
 import { useQuery } from 'urql';
@@ -39,7 +40,6 @@ const EventMap = dynamic(() => import('@/ui/EventMap'));
 
 export function CompetitionPlanning() {
   const [since] = React.useState(() => new Date().toISOString().slice(0, 10));
-  const [mapView, setMapView] = React.useState<MapView>();
   const [showMap, setShowMap] = React.useState(true);
   const [filters, setFilters] = useQueryStates(
     {
@@ -47,6 +47,7 @@ export function CompetitionPlanning() {
       coupleId: parseAsString,
       cohortIds: parseAsArrayOf(parseAsString).withDefault([]),
       registered: parseAsBoolean.withDefault(false),
+      shape: parseAsStringLiteral<MapView>(['czechia', 'europe', 'world']),
       page: parseAsInteger,
     },
     { shallow: true, scroll: false },
@@ -212,8 +213,8 @@ export function CompetitionPlanning() {
           {showMap && hasCoordinates && (
             <EventMap
               events={events}
-              view={mapView}
-              onViewChange={setMapView}
+              view={filters.shape ?? undefined}
+              onViewChange={(shape) => setFilters({ shape }, { history: 'push' })}
               getEventWeight={(event) => summaries.get(event.id)?.matchCount ?? 0}
               renderEventDetails={(event) => {
                 const summary = summaries.get(event.id);

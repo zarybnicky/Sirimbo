@@ -1,6 +1,7 @@
 import { EventSeriesDocument } from '@/graphql/Event';
 import { executeGraphql } from '@/lib/server/graphql';
 import { Layout } from '@/ui/Layout';
+import { formatEventSeriesType } from '@/ui/format';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!series) notFound();
 
   return {
-    title: `Série ${series.name}`,
+    title: series.name || formatEventSeriesType(series.eventsList),
     alternates: { canonical: `/terminy/${series.id}` },
   };
 }

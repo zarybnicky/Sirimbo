@@ -34,7 +34,7 @@ export function Results({
         .filter((score) => Number(score.score) !== 0)
         .map((score) => `${score.danceOrder}:${score.component}`),
     );
-    return Object.groupBy(
+    return Map.groupBy(
       round.judgeScoresList.filter((score) =>
         score.component === 'AJS_REDUCTION'
           ? Number(score.score) !== 0
@@ -86,7 +86,7 @@ export function Results({
   ) {
     return cells.map((column) => {
       const key = !danceKey ? column.key : `${danceKey}:${column.key}`;
-      const marks = scores[`${competitorId}:${key}`];
+      const marks = scores.get(`${competitorId}:${key}`);
       return (
         <td
           key={column.key}

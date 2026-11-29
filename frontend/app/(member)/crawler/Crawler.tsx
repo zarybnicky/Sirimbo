@@ -3,8 +3,8 @@
 import { Table } from '@/ui/Table';
 import {
   type ComponentProps,
-  type ReactNode,
   Fragment,
+  type ReactNode,
   useEffect,
   useState,
 } from 'react';
@@ -21,12 +21,12 @@ import { usePaginatedQuery } from '@/lib/usePaginatedQuery';
 import { useQuery, type UseQueryExecute } from 'urql';
 import { toast } from 'react-toastify';
 import {
+  CrawlerJobsDocument,
   CrawlerOverviewDocument,
   type CrawlerOverviewQuery,
-  CrawlerJobsDocument,
+  type CrawlerTargetQuery,
   CrawlerTargetsDocument,
   type CrawlerTargetsQuery,
-  type CrawlerTargetQuery,
 } from '@/graphql/Crawler';
 import { FacetFilter } from '@/ui/FacetFilter';
 import { ListHeader } from '@/ui/ListHeader';
@@ -88,9 +88,7 @@ export function Crawler({
   );
   const [overview, reexecuteQuery] = useQuery({ query: CrawlerOverviewDocument });
   const rows = overview.data?.rows ?? [];
-  const federations = [
-    ...new Set(rows.map((row) => row.federation)),
-  ].toSorted();
+  const federations = [...new Set(rows.map((row) => row.federation))].toSorted();
   const matches = (row: { federation: string }) =>
     filters.federation.length === 0 || filters.federation.includes(row.federation);
   const filteredRows = rows.filter(matches);
@@ -467,14 +465,14 @@ function Overview({
   onQueued,
 }: CrawlerOverviewQuery & { all: string; allowRefetch: boolean; onQueued: () => void }) {
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
-  const failuresByTarget = Object.groupBy(
+  const failuresByTarget = Map.groupBy(
     failures ?? [],
     (row): string => `${row.federation}:${row.kind}`,
   );
   const frontiers = (rows ?? [])
     .map((row) => {
       const target = `${row.federation}:${row.kind}`;
-      const failures = failuresByTarget[target] ?? [];
+      const failures = failuresByTarget.get(target) ?? [];
       const fetchDue = row.fetchDue + (allowRefetch ? row.refetchDue : 0);
       return {
         ...row,
@@ -501,9 +499,9 @@ function Overview({
         a.federation.localeCompare(b.federation) ||
         a.kind.localeCompare(b.kind),
     );
-  const done = Object.groupBy(
-    frontiers.filter((row) => row.stable),
-    (row) => row.federation,
+  const done = Map.groupBy(
+    frontiers.filter((x) => x.stable),
+    (x) => x.federation,
   );
 
   return (
@@ -642,16 +640,13 @@ function Overview({
       {all !== '1' && (
         <section>
           <h2 className="mt-4 mb-2 text-lg font-bold">Done</h2>
-          {Object.entries(done)
+          {[...done]
             .toSorted(([a], [b]) => a.localeCompare(b))
             .map(([federation, targets]) => (
               <p key={federation}>
                 <strong>{federation}:</strong>{' '}
                 {targets
-                  ?.toSorted(
-                    (a, b) =>
-                      b.total - a.total || a.kind.localeCompare(b.kind),
-                  )
+                  ?.toSorted((a, b) => b.total - a.total || a.kind.localeCompare(b.kind))
                   .map((row, index) => (
                     <Fragment key={row.kind}>
                       {index > 0 && ', '}

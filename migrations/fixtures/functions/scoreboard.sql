@@ -1,3 +1,15 @@
+
+create or replace view app_private.scoreboard_access_days as
+select distinct e.tenant_id, e.person_id, e.occurred_at::date as day
+from access_event e
+join app_private.tenant_relation r on e.person_id = r.person_id
+where e.tenant_id = (select current_tenant_id())
+  and e.allowed and e.occurred_at <= now()
+  and r.current_cohort_ids <> '{}'
+  and (select pg_has_role(current_user, 'member', 'member'));
+
+grant select on app_private.scoreboard_access_days to anonymous;
+
 drop function if exists scoreboard_entries;
 
 create or replace function scoreboard_entries(
@@ -50,11 +62,26 @@ as $$
   per_day as (
     select
       person_id,
+      day,
       least(sum(lesson_score), 4) as lesson_score,
       sum(group_score) as group_score,
       sum(event_score) as event_score
     from attendance
     group by person_id, day
+  ),
+  scored_days as (
+    select
+      person_id,
+      coalesce(a.lesson_score, 0) as lesson_score,
+      greatest(coalesce(a.group_score, 0), case when d.day is not null then 1 else 0 end) as group_score,
+      coalesce(a.event_score, 0) as event_score
+    from per_day a
+    full join (
+      select person_id, day
+      from app_private.scoreboard_access_days
+      where day >= scoreboard_entries.since and day < scoreboard_entries.until
+        and person_id in (select person_id from membership)
+    ) d using (person_id, day)
   ),
   aggregated as (
     select
@@ -62,7 +89,7 @@ as $$
       coalesce(sum(lesson_score), 0)::bigint as lesson_total_score,
       coalesce(sum(group_score), 0)::bigint as group_total_score,
       coalesce(sum(event_score), 0)::bigint as event_total_score
-    from per_day
+    from scored_days
     group by person_id
   ),
   manual as (

@@ -23,8 +23,10 @@ import {
   useQueryStates,
 } from 'nuqs';
 import { EntityLink } from '@/ui/EntityLink';
+import { useTenantConfig } from '@/lib/auth';
 
 export function Scoreboard() {
+  const { enableStarletImport } = useTenantConfig();
   const [filters, setFilters] = useQueryStates(
     {
       cohortId: parseAsString.withDefault(''),
@@ -70,8 +72,9 @@ export function Scoreboard() {
             <DefinitionList
               items={{
                 'Individuální lekce': '1b, max. 4b/týden',
-                'Pohybovka, performance': '1b',
-                'Vedená hodina': '1b',
+                'Společné lekce': enableStarletImport
+                  ? '1b; pro dny bez vyplněné docházky se počítají i vstupy (1b/den)'
+                  : '1b',
                 Practice: '2b',
                 'Jednodenní klubová akce': '3b',
                 'Vícedenní klubová akce': '5b',

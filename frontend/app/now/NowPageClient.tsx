@@ -12,6 +12,7 @@ import {
   shortTimeFormatter,
 } from '@/ui/format';
 import { addHours } from 'date-fns';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
 
@@ -33,6 +34,13 @@ type GroupingBucket = {
 };
 
 type GroupingMode = 'location' | 'trainer';
+const groupingOptions = [
+  { id: 'location', label: 'Podle míst' },
+  { id: 'trainer', label: 'Podle trenérů' },
+] satisfies { id: GroupingMode; label: string }[];
+const groupingParser = parseAsStringLiteral(groupingOptions.map(({ id }) => id))
+  .withDefault('location')
+  .withOptions({ history: 'push' });
 
 function trainerGroups(event: Event) {
   const groups = event.eventTrainersList.map((x) => ({
@@ -109,7 +117,7 @@ export default function NowPage() {
     return () => clearInterval(intervalId);
   }, []);
 
-  const [grouping, setGrouping] = React.useState<GroupingMode>('location');
+  const [grouping, setGrouping] = useQueryState('grouping', groupingParser);
 
   const [{ data, fetching, error }] = useQuery({
     query: EventListDocument,
@@ -141,10 +149,7 @@ export default function NowPage() {
           <RadioButtonGroup
             name="now-grouping"
             value={grouping}
-            options={[
-              { id: 'location', label: 'Podle míst' },
-              { id: 'trainer', label: 'Podle trenérů' },
-            ]}
+            options={groupingOptions}
             onValueChange={(x) => setGrouping(x as GroupingMode)}
           />
         </header>

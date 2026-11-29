@@ -75,12 +75,15 @@ export const PersonView = React.memo(function PersonView({
 
   const personIds = React.useMemo(() => [id], [id]);
 
-  const competitors = Object.values(
-    Object.groupBy(item.federationCategoryProgresses.nodes, (x) => x.competitorId),
-  ).flatMap((progress) => {
-    const competitor = progress?.[0]?.competitor;
-    return competitor && progress
-      ? [{ ...competitor, categoryProgressesList: progress }]
+  const competitors = [
+    ...Map.groupBy(
+      item.federationCategoryProgresses.nodes,
+      (x) => x.competitorId,
+    ).values(),
+  ].flatMap((progress) => {
+    const competitor = progress[0]?.competitor;
+    return competitor
+      ? { ...competitor, categoryProgressesList: progress }
       : [];
   });
 
