@@ -11,11 +11,11 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useQuery } from 'urql';
 
-const clubs = [
-  { id: 1, logo: OlympLogo },
-  { id: 2, logo: KometaLogo },
-  { id: 3, logo: StarletLogo },
-];
+const logos: Record<string, typeof OlympLogo> = {
+  1: OlympLogo,
+  2: KometaLogo,
+  3: StarletLogo,
+};
 
 export function EventLoginPrompt({ eventId }: { eventId: string }) {
   const auth = useAuth();
@@ -36,21 +36,21 @@ export function EventLoginPrompt({ eventId }: { eventId: string }) {
       <FormError error={tenants.error} />
       <form method="get" className="grid grid-cols-3 gap-2">
         <input type="hidden" name="event" value={eventId} />
-        {clubs.map(({ id, logo }) => {
-          const tenant = tenants.data?.tenantsList?.find((tenant) => tenant.id === String(id));
-          if (!tenant?.origins[0]) return null;
+        {tenants.data?.tenantsList?.map(({ id, name, origins }) => {
+          const logo = logos[id];
+          if (!origins[0] || !logo) return null;
 
           return (
             <button
               key={id}
               type="submit"
               data-tenant={id}
-              formAction={`${tenant.origins[0]}/api/auth/handoff`}
-              className={`min-w-0 cursor-pointer rounded-md hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-9 ${id === 2 ? 'bg-[#BE9F69]' : 'bg-accent-9'}`}
+              formAction={`https://${origins[0]}/api/auth/handoff`}
+              className={`min-w-0 cursor-pointer rounded-md hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-9 ${id === '2' ? 'bg-[#BE9F69]' : 'bg-accent-9'}`}
             >
               <Image
                 src={logo}
-                alt={tenant.name}
+                alt={name}
                 sizes="160px"
                 className="h-16 w-full object-contain"
               />

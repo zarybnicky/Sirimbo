@@ -3834,6 +3834,17 @@ export type CreateTenantAdministratorPayloadTenantAdministratorEdgeArgs = {
   orderBy?: Array<TenantAdministratorsOrderBy>;
 };
 
+/** All input for the create `Tenant` mutation. */
+export type CreateTenantInput = {
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  /** The `Tenant` to be created by this mutation. */
+  tenant: TenantInput;
+};
+
 /** All input for the create `TenantMembership` mutation. */
 export type CreateTenantMembershipInput = {
   /**
@@ -3863,6 +3874,18 @@ export type CreateTenantMembershipPayload = {
 /** The output of our create `TenantMembership` mutation. */
 export type CreateTenantMembershipPayloadTenantMembershipEdgeArgs = {
   orderBy?: Array<TenantMembershipsOrderBy>;
+};
+
+/** The output of our create `Tenant` mutation. */
+export type CreateTenantPayload = {
+  __typename?: 'CreateTenantPayload';
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
+  clientMutationId: Maybe<Scalars['String']['output']>;
+  /** The `Tenant` that was created by this mutation. */
+  tenant: Maybe<Tenant>;
 };
 
 /** All input for the create `TenantTrainer` mutation. */
@@ -4534,6 +4557,16 @@ export type DeleteTenantAdministratorPayloadTenantAdministratorEdgeArgs = {
   orderBy?: Array<TenantAdministratorsOrderBy>;
 };
 
+/** All input for the `deleteTenant` mutation. */
+export type DeleteTenantInput = {
+  /**
+   * An arbitrary string value with no semantic meaning. Will be included in the
+   * payload verbatim. May be used to track mutations by the client.
+   */
+  clientMutationId?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['BigInt']['input'];
+};
+
 /** All input for the `deleteTenantMembership` mutation. */
 export type DeleteTenantMembershipInput = {
   /**
@@ -4562,6 +4595,18 @@ export type DeleteTenantMembershipPayload = {
 /** The output of our delete `TenantMembership` mutation. */
 export type DeleteTenantMembershipPayloadTenantMembershipEdgeArgs = {
   orderBy?: Array<TenantMembershipsOrderBy>;
+};
+
+/** The output of our delete `Tenant` mutation. */
+export type DeleteTenantPayload = {
+  __typename?: 'DeleteTenantPayload';
+  /**
+   * The exact same `clientMutationId` that was provided in the mutation input,
+   * unchanged and unused. May be used by a client to track mutations.
+   */
+  clientMutationId: Maybe<Scalars['String']['output']>;
+  /** The `Tenant` that was deleted by this mutation. */
+  tenant: Maybe<Tenant>;
 };
 
 /** All input for the `deleteTenantTrainer` mutation. */
@@ -7972,6 +8017,8 @@ export type Mutation = {
   createPersonInvitation: Maybe<CreatePersonInvitationPayload>;
   /** Creates a single `ScoreboardManualAdjustment`. */
   createScoreboardManualAdjustment: Maybe<CreateScoreboardManualAdjustmentPayload>;
+  /** Creates a single `Tenant`. */
+  createTenant: Maybe<CreateTenantPayload>;
   /** Creates a single `TenantAdministrator`. */
   createTenantAdministrator: Maybe<CreateTenantAdministratorPayload>;
   /** Creates a single `TenantMembership`. */
@@ -8010,6 +8057,8 @@ export type Mutation = {
   deletePersonInvitationByAccessToken: Maybe<DeletePersonInvitationPayload>;
   /** Deletes a single `ScoreboardManualAdjustment` using a unique key. */
   deleteScoreboardManualAdjustment: Maybe<DeleteScoreboardManualAdjustmentPayload>;
+  /** Deletes a single `Tenant` using a unique key. */
+  deleteTenant: Maybe<DeleteTenantPayload>;
   /** Deletes a single `TenantAdministrator` using a unique key. */
   deleteTenantAdministrator: Maybe<DeleteTenantAdministratorPayload>;
   /** Deletes a single `TenantMembership` using a unique key. */
@@ -8174,6 +8223,12 @@ export type MutationCreateScoreboardManualAdjustmentArgs = {
 
 
 /** The root mutation type which contains root level fields which mutate data. */
+export type MutationCreateTenantArgs = {
+  input: CreateTenantInput;
+};
+
+
+/** The root mutation type which contains root level fields which mutate data. */
 export type MutationCreateTenantAdministratorArgs = {
   input: CreateTenantAdministratorInput;
 };
@@ -8284,6 +8339,12 @@ export type MutationDeletePersonInvitationByAccessTokenArgs = {
 /** The root mutation type which contains root level fields which mutate data. */
 export type MutationDeleteScoreboardManualAdjustmentArgs = {
   input: DeleteScoreboardManualAdjustmentInput;
+};
+
+
+/** The root mutation type which contains root level fields which mutate data. */
+export type MutationDeleteTenantArgs = {
+  input: DeleteTenantInput;
 };
 
 
@@ -12342,6 +12403,25 @@ export type TenantFeature =
   | 'PUBLIC_SITE'
   | 'STARLET_IMPORT';
 
+/** An input for mutations affecting `Tenant` */
+export type TenantInput = {
+  accentDark?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  accentLight?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  address?: InputMaybe<AddressDomainInput>;
+  bankAccount?: InputMaybe<Scalars['String']['input']>;
+  cstsId?: InputMaybe<Scalars['Int']['input']>;
+  czDic?: InputMaybe<Scalars['String']['input']>;
+  czIco?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  enableRegistration?: InputMaybe<Scalars['Boolean']['input']>;
+  features?: InputMaybe<Array<InputMaybe<TenantFeature>>>;
+  id?: InputMaybe<Scalars['BigInt']['input']>;
+  lockEventsByDefault?: InputMaybe<Scalars['Boolean']['input']>;
+  name: Scalars['String']['input'];
+  origins?: InputMaybe<Array<InputMaybe<Scalars['String']['input']>>>;
+  useTrainerInitials?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
 export type TenantMembership = {
   __typename?: 'TenantMembership';
   createdAt: Scalars['Datetime']['output'];
@@ -13884,6 +13964,7 @@ export type GraphCacheKeysConfig = {
   CreateScoreboardManualAdjustmentPayload?: (data: WithTypename<CreateScoreboardManualAdjustmentPayload>) => null | string,
   CreateTenantAdministratorPayload?: (data: WithTypename<CreateTenantAdministratorPayload>) => null | string,
   CreateTenantMembershipPayload?: (data: WithTypename<CreateTenantMembershipPayload>) => null | string,
+  CreateTenantPayload?: (data: WithTypename<CreateTenantPayload>) => null | string,
   CreateTenantTrainerPayload?: (data: WithTypename<CreateTenantTrainerPayload>) => null | string,
   CreateUserProxyPayload?: (data: WithTypename<CreateUserProxyPayload>) => null | string,
   Dance?: (data: WithTypename<Dance>) => null | string,
@@ -13909,6 +13990,7 @@ export type GraphCacheKeysConfig = {
   DeleteScoreboardManualAdjustmentPayload?: (data: WithTypename<DeleteScoreboardManualAdjustmentPayload>) => null | string,
   DeleteTenantAdministratorPayload?: (data: WithTypename<DeleteTenantAdministratorPayload>) => null | string,
   DeleteTenantMembershipPayload?: (data: WithTypename<DeleteTenantMembershipPayload>) => null | string,
+  DeleteTenantPayload?: (data: WithTypename<DeleteTenantPayload>) => null | string,
   DeleteTenantTrainerPayload?: (data: WithTypename<DeleteTenantTrainerPayload>) => null | string,
   DeleteTransactionPayload?: (data: WithTypename<DeleteTransactionPayload>) => null | string,
   DeleteUserProxyPayload?: (data: WithTypename<DeleteUserProxyPayload>) => null | string,
@@ -14980,6 +15062,10 @@ export type GraphCacheResolvers = {
     tenantMembership?: GraphCacheResolver<WithTypename<CreateTenantMembershipPayload>, Record<string, never>, WithTypename<TenantMembership> | string>,
     tenantMembershipEdge?: GraphCacheResolver<WithTypename<CreateTenantMembershipPayload>, CreateTenantMembershipPayloadTenantMembershipEdgeArgs, WithTypename<TenantMembershipEdge> | string>
   },
+  CreateTenantPayload?: {
+    clientMutationId?: GraphCacheResolver<WithTypename<CreateTenantPayload>, Record<string, never>, Scalars['String']['output'] | string>,
+    tenant?: GraphCacheResolver<WithTypename<CreateTenantPayload>, Record<string, never>, WithTypename<Tenant> | string>
+  },
   CreateTenantTrainerPayload?: {
     clientMutationId?: GraphCacheResolver<WithTypename<CreateTenantTrainerPayload>, Record<string, never>, Scalars['String']['output'] | string>,
     tenantTrainer?: GraphCacheResolver<WithTypename<CreateTenantTrainerPayload>, Record<string, never>, WithTypename<TenantTrainer> | string>,
@@ -15100,6 +15186,10 @@ export type GraphCacheResolvers = {
     clientMutationId?: GraphCacheResolver<WithTypename<DeleteTenantMembershipPayload>, Record<string, never>, Scalars['String']['output'] | string>,
     tenantMembership?: GraphCacheResolver<WithTypename<DeleteTenantMembershipPayload>, Record<string, never>, WithTypename<TenantMembership> | string>,
     tenantMembershipEdge?: GraphCacheResolver<WithTypename<DeleteTenantMembershipPayload>, DeleteTenantMembershipPayloadTenantMembershipEdgeArgs, WithTypename<TenantMembershipEdge> | string>
+  },
+  DeleteTenantPayload?: {
+    clientMutationId?: GraphCacheResolver<WithTypename<DeleteTenantPayload>, Record<string, never>, Scalars['String']['output'] | string>,
+    tenant?: GraphCacheResolver<WithTypename<DeleteTenantPayload>, Record<string, never>, WithTypename<Tenant> | string>
   },
   DeleteTenantTrainerPayload?: {
     clientMutationId?: GraphCacheResolver<WithTypename<DeleteTenantTrainerPayload>, Record<string, never>, Scalars['String']['output'] | string>,
@@ -16525,6 +16615,7 @@ export type GraphCacheOptimisticUpdaters = {
   createPerson?: GraphCacheOptimisticMutationResolver<MutationCreatePersonArgs, Maybe<WithTypename<CreatePersonPayload>>>,
   createPersonInvitation?: GraphCacheOptimisticMutationResolver<MutationCreatePersonInvitationArgs, Maybe<WithTypename<CreatePersonInvitationPayload>>>,
   createScoreboardManualAdjustment?: GraphCacheOptimisticMutationResolver<MutationCreateScoreboardManualAdjustmentArgs, Maybe<WithTypename<CreateScoreboardManualAdjustmentPayload>>>,
+  createTenant?: GraphCacheOptimisticMutationResolver<MutationCreateTenantArgs, Maybe<WithTypename<CreateTenantPayload>>>,
   createTenantAdministrator?: GraphCacheOptimisticMutationResolver<MutationCreateTenantAdministratorArgs, Maybe<WithTypename<CreateTenantAdministratorPayload>>>,
   createTenantMembership?: GraphCacheOptimisticMutationResolver<MutationCreateTenantMembershipArgs, Maybe<WithTypename<CreateTenantMembershipPayload>>>,
   createTenantTrainer?: GraphCacheOptimisticMutationResolver<MutationCreateTenantTrainerArgs, Maybe<WithTypename<CreateTenantTrainerPayload>>>,
@@ -16544,6 +16635,7 @@ export type GraphCacheOptimisticUpdaters = {
   deletePersonInvitation?: GraphCacheOptimisticMutationResolver<MutationDeletePersonInvitationArgs, Maybe<WithTypename<DeletePersonInvitationPayload>>>,
   deletePersonInvitationByAccessToken?: GraphCacheOptimisticMutationResolver<MutationDeletePersonInvitationByAccessTokenArgs, Maybe<WithTypename<DeletePersonInvitationPayload>>>,
   deleteScoreboardManualAdjustment?: GraphCacheOptimisticMutationResolver<MutationDeleteScoreboardManualAdjustmentArgs, Maybe<WithTypename<DeleteScoreboardManualAdjustmentPayload>>>,
+  deleteTenant?: GraphCacheOptimisticMutationResolver<MutationDeleteTenantArgs, Maybe<WithTypename<DeleteTenantPayload>>>,
   deleteTenantAdministrator?: GraphCacheOptimisticMutationResolver<MutationDeleteTenantAdministratorArgs, Maybe<WithTypename<DeleteTenantAdministratorPayload>>>,
   deleteTenantMembership?: GraphCacheOptimisticMutationResolver<MutationDeleteTenantMembershipArgs, Maybe<WithTypename<DeleteTenantMembershipPayload>>>,
   deleteTenantTrainer?: GraphCacheOptimisticMutationResolver<MutationDeleteTenantTrainerArgs, Maybe<WithTypename<DeleteTenantTrainerPayload>>>,
@@ -16734,6 +16826,7 @@ export type GraphCacheUpdaters = {
     createPerson?: GraphCacheUpdateResolver<{ createPerson: Maybe<WithTypename<CreatePersonPayload>> }, MutationCreatePersonArgs>,
     createPersonInvitation?: GraphCacheUpdateResolver<{ createPersonInvitation: Maybe<WithTypename<CreatePersonInvitationPayload>> }, MutationCreatePersonInvitationArgs>,
     createScoreboardManualAdjustment?: GraphCacheUpdateResolver<{ createScoreboardManualAdjustment: Maybe<WithTypename<CreateScoreboardManualAdjustmentPayload>> }, MutationCreateScoreboardManualAdjustmentArgs>,
+    createTenant?: GraphCacheUpdateResolver<{ createTenant: Maybe<WithTypename<CreateTenantPayload>> }, MutationCreateTenantArgs>,
     createTenantAdministrator?: GraphCacheUpdateResolver<{ createTenantAdministrator: Maybe<WithTypename<CreateTenantAdministratorPayload>> }, MutationCreateTenantAdministratorArgs>,
     createTenantMembership?: GraphCacheUpdateResolver<{ createTenantMembership: Maybe<WithTypename<CreateTenantMembershipPayload>> }, MutationCreateTenantMembershipArgs>,
     createTenantTrainer?: GraphCacheUpdateResolver<{ createTenantTrainer: Maybe<WithTypename<CreateTenantTrainerPayload>> }, MutationCreateTenantTrainerArgs>,
@@ -16753,6 +16846,7 @@ export type GraphCacheUpdaters = {
     deletePersonInvitation?: GraphCacheUpdateResolver<{ deletePersonInvitation: Maybe<WithTypename<DeletePersonInvitationPayload>> }, MutationDeletePersonInvitationArgs>,
     deletePersonInvitationByAccessToken?: GraphCacheUpdateResolver<{ deletePersonInvitationByAccessToken: Maybe<WithTypename<DeletePersonInvitationPayload>> }, MutationDeletePersonInvitationByAccessTokenArgs>,
     deleteScoreboardManualAdjustment?: GraphCacheUpdateResolver<{ deleteScoreboardManualAdjustment: Maybe<WithTypename<DeleteScoreboardManualAdjustmentPayload>> }, MutationDeleteScoreboardManualAdjustmentArgs>,
+    deleteTenant?: GraphCacheUpdateResolver<{ deleteTenant: Maybe<WithTypename<DeleteTenantPayload>> }, MutationDeleteTenantArgs>,
     deleteTenantAdministrator?: GraphCacheUpdateResolver<{ deleteTenantAdministrator: Maybe<WithTypename<DeleteTenantAdministratorPayload>> }, MutationDeleteTenantAdministratorArgs>,
     deleteTenantMembership?: GraphCacheUpdateResolver<{ deleteTenantMembership: Maybe<WithTypename<DeleteTenantMembershipPayload>> }, MutationDeleteTenantMembershipArgs>,
     deleteTenantTrainer?: GraphCacheUpdateResolver<{ deleteTenantTrainer: Maybe<WithTypename<DeleteTenantTrainerPayload>> }, MutationDeleteTenantTrainerArgs>,
@@ -17571,6 +17665,10 @@ export type GraphCacheUpdaters = {
     tenantMembership?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateTenantMembershipPayload>>, Record<string, never>>,
     tenantMembershipEdge?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateTenantMembershipPayload>>, CreateTenantMembershipPayloadTenantMembershipEdgeArgs>
   },
+  CreateTenantPayload?: {
+    clientMutationId?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateTenantPayload>>, Record<string, never>>,
+    tenant?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateTenantPayload>>, Record<string, never>>
+  },
   CreateTenantTrainerPayload?: {
     clientMutationId?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateTenantTrainerPayload>>, Record<string, never>>,
     tenantTrainer?: GraphCacheUpdateResolver<Maybe<WithTypename<CreateTenantTrainerPayload>>, Record<string, never>>,
@@ -17691,6 +17789,10 @@ export type GraphCacheUpdaters = {
     clientMutationId?: GraphCacheUpdateResolver<Maybe<WithTypename<DeleteTenantMembershipPayload>>, Record<string, never>>,
     tenantMembership?: GraphCacheUpdateResolver<Maybe<WithTypename<DeleteTenantMembershipPayload>>, Record<string, never>>,
     tenantMembershipEdge?: GraphCacheUpdateResolver<Maybe<WithTypename<DeleteTenantMembershipPayload>>, DeleteTenantMembershipPayloadTenantMembershipEdgeArgs>
+  },
+  DeleteTenantPayload?: {
+    clientMutationId?: GraphCacheUpdateResolver<Maybe<WithTypename<DeleteTenantPayload>>, Record<string, never>>,
+    tenant?: GraphCacheUpdateResolver<Maybe<WithTypename<DeleteTenantPayload>>, Record<string, never>>
   },
   DeleteTenantTrainerPayload?: {
     clientMutationId?: GraphCacheUpdateResolver<Maybe<WithTypename<DeleteTenantTrainerPayload>>, Record<string, never>>,

@@ -9078,6 +9078,30 @@
       },
       {
         "kind": "OBJECT",
+        "name": "CreateTenantPayload",
+        "fields": [
+          {
+            "name": "clientMutationId",
+            "type": {
+              "kind": "SCALAR",
+              "name": "Any"
+            },
+            "args": []
+          },
+          {
+            "name": "tenant",
+            "type": {
+              "kind": "OBJECT",
+              "name": "Tenant",
+              "ofType": null
+            },
+            "args": []
+          }
+        ],
+        "interfaces": []
+      },
+      {
+        "kind": "OBJECT",
         "name": "CreateTenantTrainerPayload",
         "fields": [
           {
@@ -10280,6 +10304,30 @@
                 }
               }
             ]
+          }
+        ],
+        "interfaces": []
+      },
+      {
+        "kind": "OBJECT",
+        "name": "DeleteTenantPayload",
+        "fields": [
+          {
+            "name": "clientMutationId",
+            "type": {
+              "kind": "SCALAR",
+              "name": "Any"
+            },
+            "args": []
+          },
+          {
+            "name": "tenant",
+            "type": {
+              "kind": "OBJECT",
+              "name": "Tenant",
+              "ofType": null
+            },
+            "args": []
           }
         ],
         "interfaces": []
@@ -19855,6 +19903,26 @@
             ]
           },
           {
+            "name": "createTenant",
+            "type": {
+              "kind": "OBJECT",
+              "name": "CreateTenantPayload",
+              "ofType": null
+            },
+            "args": [
+              {
+                "name": "input",
+                "type": {
+                  "kind": "NON_NULL",
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "Any"
+                  }
+                }
+              }
+            ]
+          },
+          {
             "name": "createTenantAdministrator",
             "type": {
               "kind": "OBJECT",
@@ -20219,6 +20287,26 @@
             "type": {
               "kind": "OBJECT",
               "name": "DeleteScoreboardManualAdjustmentPayload",
+              "ofType": null
+            },
+            "args": [
+              {
+                "name": "input",
+                "type": {
+                  "kind": "NON_NULL",
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "Any"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "deleteTenant",
+            "type": {
+              "kind": "OBJECT",
+              "name": "DeleteTenantPayload",
               "ofType": null
             },
             "args": [

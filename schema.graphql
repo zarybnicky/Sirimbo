@@ -4839,6 +4839,18 @@ type CreateTenantAdministratorPayload {
   ): TenantAdministratorEdge
 }
 
+"""All input for the create `Tenant` mutation."""
+input CreateTenantInput {
+  """
+  An arbitrary string value with no semantic meaning. Will be included in the
+  payload verbatim. May be used to track mutations by the client.
+  """
+  clientMutationId: String
+
+  """The `Tenant` to be created by this mutation."""
+  tenant: TenantInput!
+}
+
 """All input for the create `TenantMembership` mutation."""
 input CreateTenantMembershipInput {
   """
@@ -4867,6 +4879,18 @@ type CreateTenantMembershipPayload {
     """The method to use when ordering `TenantMembership`."""
     orderBy: [TenantMembershipsOrderBy!]! = [PRIMARY_KEY_ASC]
   ): TenantMembershipEdge
+}
+
+"""The output of our create `Tenant` mutation."""
+type CreateTenantPayload {
+  """
+  The exact same `clientMutationId` that was provided in the mutation input,
+  unchanged and unused. May be used by a client to track mutations.
+  """
+  clientMutationId: String
+
+  """The `Tenant` that was created by this mutation."""
+  tenant: Tenant
 }
 
 """All input for the create `TenantTrainer` mutation."""
@@ -5617,6 +5641,16 @@ type DeleteTenantAdministratorPayload {
   ): TenantAdministratorEdge
 }
 
+"""All input for the `deleteTenant` mutation."""
+input DeleteTenantInput {
+  """
+  An arbitrary string value with no semantic meaning. Will be included in the
+  payload verbatim. May be used to track mutations by the client.
+  """
+  clientMutationId: String
+  id: BigInt!
+}
+
 """All input for the `deleteTenantMembership` mutation."""
 input DeleteTenantMembershipInput {
   """
@@ -5643,6 +5677,18 @@ type DeleteTenantMembershipPayload {
     """The method to use when ordering `TenantMembership`."""
     orderBy: [TenantMembershipsOrderBy!]! = [PRIMARY_KEY_ASC]
   ): TenantMembershipEdge
+}
+
+"""The output of our delete `Tenant` mutation."""
+type DeleteTenantPayload {
+  """
+  The exact same `clientMutationId` that was provided in the mutation input,
+  unchanged and unused. May be used by a client to track mutations.
+  """
+  clientMutationId: String
+
+  """The `Tenant` that was deleted by this mutation."""
+  tenant: Tenant
 }
 
 """All input for the `deleteTenantTrainer` mutation."""
@@ -10282,6 +10328,14 @@ type Mutation {
     input: CreateScoreboardManualAdjustmentInput!
   ): CreateScoreboardManualAdjustmentPayload
 
+  """Creates a single `Tenant`."""
+  createTenant(
+    """
+    The exclusive input argument for this mutation. An object type, make sure to see documentation for this object’s fields.
+    """
+    input: CreateTenantInput!
+  ): CreateTenantPayload
+
   """Creates a single `TenantAdministrator`."""
   createTenantAdministrator(
     """
@@ -10433,6 +10487,14 @@ type Mutation {
     """
     input: DeleteScoreboardManualAdjustmentInput!
   ): DeleteScoreboardManualAdjustmentPayload
+
+  """Deletes a single `Tenant` using a unique key."""
+  deleteTenant(
+    """
+    The exclusive input argument for this mutation. An object type, make sure to see documentation for this object’s fields.
+    """
+    input: DeleteTenantInput!
+  ): DeleteTenantPayload
 
   """Deletes a single `TenantAdministrator` using a unique key."""
   deleteTenantAdministrator(
@@ -15584,6 +15646,25 @@ type TenantEdge {
 enum TenantFeature {
   PUBLIC_SITE
   STARLET_IMPORT
+}
+
+"""An input for mutations affecting `Tenant`"""
+input TenantInput {
+  accentDark: [String]
+  accentLight: [String]
+  address: AddressDomainInput
+  bankAccount: String
+  cstsId: Int
+  czDic: String
+  czIco: String
+  description: String
+  enableRegistration: Boolean
+  features: [TenantFeature]
+  id: BigInt
+  lockEventsByDefault: Boolean
+  name: String!
+  origins: [String]
+  useTrainerInitials: Boolean
 }
 
 type TenantMembership {

@@ -49,13 +49,11 @@ export async function GET(request: NextRequest) {
 
     const response = redirect();
     await setSessionCookie(otpLogin.result.jwt, response);
-    if (otp.intent === 'tenant_handoff') {
-      const hostTenant = await getRequestTenant(request.headers);
-      clearTenantCookie(request, response);
-      if (hostTenant.id !== otp.tenant_id) {
-        response.headers.append('Set-Cookie',
-          `tenant_id=${otp.tenant_id}; Path=/; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
-      }
+    const hostTenant = await getRequestTenant(request.headers);
+    clearTenantCookie(request, response);
+    if (hostTenant.id !== otp.tenant_id) {
+      response.headers.append('Set-Cookie',
+        `tenant_id=${otp.tenant_id}; Path=/; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
     }
     return response;
   } catch {
