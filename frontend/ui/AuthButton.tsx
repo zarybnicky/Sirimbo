@@ -42,7 +42,9 @@ export function AuthButton() {
 
       <DropdownMenuContent align="end">
         {memberMenu.map((item) =>
-          item.type === 'menu' ? (
+          item.type === 'separator' ? (
+            <div key={item.title} role="separator" className="border border-b border-accent-9/60 shrink-0" />
+          ) : item.type === 'menu' ? (
             <React.Fragment key={item.title}>
               <DropdownMenuLabel>{item.title}</DropdownMenuLabel>
               {item.children.map((item) => (

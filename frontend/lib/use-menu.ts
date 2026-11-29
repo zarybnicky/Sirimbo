@@ -21,6 +21,7 @@ import {
   University,
   UserGroup,
   UserRound,
+  Bus,
 } from 'lucide-react';
 
 export const DanceCouple = createLucideIcon('dance-couple', [
@@ -44,6 +45,7 @@ export type MenuLink = AccessRequirements & {
 };
 
 export type MenuStructItem =
+  | { type: 'separator'; title: string }
   | {
       type: 'menu';
       title: string;
@@ -105,97 +107,87 @@ const memberMenu: MenuStructItem[] = [
   },
   { title: 'Kalendář', href: '/rozpis', icon: CalendarDays },
   { title: 'Soustředění', href: '/akce', icon: Footprints },
+  { type: 'separator', title: 'Taneční klub' },
   {
-    type: 'menu',
-    title: 'Taneční klub',
-    children: [
-      {
-        title: 'Klub',
-        href: '/tanecni-klub',
-        icon: University,
-        requireMember: true,
-      },
-      {
-        title: 'Tréninkové skupiny',
-        href: '/treninkove-skupiny',
-        icon: UserGroup,
-      },
-      {
-        title: 'Páry',
-        href: '/pary',
-        icon: DanceCouple,
-        requireMember: true,
-      },
-      {
-        title: 'Členové',
-        href: '/clenove',
-        icon: UserRound,
-        requireMember: true,
-      },
-      {
-        title: 'Žebříček',
-        href: '/zebricek',
-        icon: Crown,
-        requireMember: true,
-      },
-      {
-        title: 'Plánování soutěží',
-        href: '/planovani-soutezi',
-        icon: CalendarDays,
-        requireMember: true,
-      },
-      {
-        title: 'Soutěžní data',
-        href: '/federated',
-        icon: Globe,
-        requireMember: true,
-      },
-    ],
+    title: 'Klub',
+    href: '/tanecni-klub',
+    icon: University,
+    requireMember: true,
   },
   {
-    type: 'menu',
-    title: 'Správa',
-    children: [
-      {
-        title: 'Platby',
-        href: '/platby',
-        icon: Coins,
-        requireAdmin: true,
-      },
-      {
-        title: 'Články',
-        href: '/aktuality',
-        icon: Newspaper,
-        requireTrainer: true,
-        requirePublicSite: true,
-      },
-      {
-        title: 'Vyplněné formuláře',
-        href: '/crm',
-        icon: Clipboard,
-        requireAdmin: true,
-        requirePublicSite: true,
-      },
-      {
-        title: 'Přístupy',
-        href: '/pristupy',
-        icon: KeyRound,
-        requireAdmin: true,
-      },
-      {
-        title: 'Import z evidence',
-        href: '/starlet-import',
-        icon: FileInput,
-        requireAdmin: true,
-        requireStarletImport: true,
-      },
-      {
-        title: 'Crawler',
-        href: '/crawler',
-        icon: Broom,
-        requireSystemAdmin: true,
-      },
-    ],
+    title: 'Tréninkové skupiny',
+    href: '/treninkove-skupiny',
+    icon: UserGroup,
+  },
+  {
+    title: 'Páry',
+    href: '/pary',
+    icon: DanceCouple,
+    requireMember: true,
+  },
+  {
+    title: 'Členové',
+    href: '/clenove',
+    icon: UserRound,
+    requireMember: true,
+  },
+  {
+    title: 'Žebříček',
+    href: '/zebricek',
+    icon: Crown,
+    requireMember: true,
+  },
+  {
+    title: 'Plánování soutěží',
+    href: '/planovani-soutezi',
+    icon: Bus,
+    requireMember: true,
+  },
+  {
+    title: 'Soutěžní data',
+    href: '/federated',
+    icon: Globe,
+    requireMember: true,
+  },
+  { type: 'separator', title: 'Správa' },
+  {
+    title: 'Platby',
+    href: '/platby',
+    icon: Coins,
+    requireAdmin: true,
+  },
+  {
+    title: 'Články',
+    href: '/aktuality',
+    icon: Newspaper,
+    requireTrainer: true,
+    requirePublicSite: true,
+  },
+  {
+    title: 'Vyplněné formuláře',
+    href: '/crm',
+    icon: Clipboard,
+    requireAdmin: true,
+    requirePublicSite: true,
+  },
+  {
+    title: 'Přístupy',
+    href: '/pristupy',
+    icon: KeyRound,
+    requireAdmin: true,
+  },
+  {
+    title: 'Import z evidence',
+    href: '/starlet-import',
+    icon: FileInput,
+    requireAdmin: true,
+    requireStarletImport: true,
+  },
+  {
+    title: 'Crawler',
+    href: '/crawler',
+    icon: Broom,
+    requireSystemAdmin: true,
   },
 ];
 
@@ -207,7 +199,11 @@ export function useMemberMenu(): MenuStructItem[] {
 
   const visibleMenu: MenuStructItem[] = [];
   for (const item of memberMenu) {
-    if (item.type === 'menu') {
+    if (item.type === 'separator') {
+      if (visibleMenu.length > 0 && visibleMenu.at(-1)?.type !== 'separator') {
+        visibleMenu.push(item);
+      }
+    } else if (item.type === 'menu') {
       const children = item.children.filter(canAccess);
       if (children.length > 0) visibleMenu.push({ ...item, children });
     } else if (canAccess(item)) {
@@ -215,8 +211,10 @@ export function useMemberMenu(): MenuStructItem[] {
     }
   }
 
+  if (visibleMenu.at(-1)?.type === 'separator') visibleMenu.pop();
+
   return visibleMenu.map((item) =>
-    item.type !== 'menu' && item.href === '/rozpis'
+    item.type === undefined && item.href === '/rozpis'
       ? { ...item, href: calendarHref }
       : item,
   );

@@ -136,7 +136,9 @@ function SearchContents({ mobile = false }: { mobile?: boolean }) {
       href: auth.isLoggedIn ? '/profil' : '/login',
       icon: CircleUserRound,
     },
-    ...menu.flatMap((item) => (item.type === 'menu' ? item.children : [item])),
+    ...menu.flatMap((item) =>
+      item.type === 'separator' ? [] : item.type === 'menu' ? item.children : [item],
+    ),
   ]
     .flatMap((item) => {
       if (query) {

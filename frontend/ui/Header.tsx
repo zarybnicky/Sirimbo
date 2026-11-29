@@ -75,6 +75,9 @@ export function Header({ homeHref, isOpen, setIsOpen, showTopMenu }: Props) {
 }
 
 function DesktopMenuItem({ item, pathname }: { item: MenuStructItem; pathname: string }) {
+  if (item.type === 'separator') {
+    return <div role="separator" className="border border-b border-accent-9/60 shrink-0" />
+  }
   const links = item.type === 'menu' ? item.children : [item];
   const inPath = links.some(({ href }) => {
     const [path] = href.split('?');

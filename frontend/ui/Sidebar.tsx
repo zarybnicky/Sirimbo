@@ -349,6 +349,9 @@ function SidebarLink({ item, onClick, subtitle, selected }: SidebarLinkProps) {
 }
 
 function SidebarSection({ item }: { item: MenuStructItem }) {
+  if (item.type === 'separator') {
+    return <div aria-hidden="true" className="h-4 shrink-0" />;
+  }
   if (item.type !== 'menu') {
     return <SidebarLink item={item} />;
   }
