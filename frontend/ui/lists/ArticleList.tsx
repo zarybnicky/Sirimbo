@@ -1,4 +1,4 @@
-import { ListItem } from '@/ui/ListItem';
+import { ListItem, useListHref } from '@/ui/ListItem';
 import { ArticlesDocument } from '@/graphql/Articles';
 import { TextField } from '@/ui/fields/text';
 import { fullDateFormatter } from '@/ui/format';
@@ -7,18 +7,20 @@ import { useAuth } from '@/lib/auth';
 import { useFuzzySearch } from '@/lib/useFuzzySearch';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
+import { parseAsString, useQueryState } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
 
 export function ArticleList() {
   const currentId = useParams<{ id?: string }>()?.id;
   const pathname = usePathname() ?? '';
+  const addHref = useListHref('/aktuality/add');
   const auth = useAuth();
 
   const [{ data }] = useQuery({ query: ArticlesDocument });
   const nodes = React.useMemo(() => data?.aktualities?.nodes || [], [data]);
 
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useQueryState('listSearch', parseAsString.withDefault(''));
   const fuzzy = useFuzzySearch(nodes, ['id', 'atJmeno'], search);
 
   return (
@@ -28,7 +30,7 @@ export function ArticleList() {
 
         {auth.isAdmin && (
           <Link
-            href="/aktuality/add"
+            href={addHref}
             className={buttonCls({
               size: 'sm',
               variant: pathname.endsWith('/add') ? 'primary' : 'outline',

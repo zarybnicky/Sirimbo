@@ -7,7 +7,7 @@ import { FacetFilter } from '@/ui/FacetFilter';
 import { CreatePersonDialog } from '@/ui/CreatePersonDialog';
 import { useAuth } from '@/lib/auth';
 import { buttonCls } from '@/ui/style';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
 import { personFilterParsers, usePersonData } from '@/lib/usePersonData';
 import { FormError } from '@/ui/form';
@@ -20,7 +20,6 @@ export function PersonList() {
 
   const [filters, setFilters] = useQueryStates(personFilterParsers, { history: 'push' });
   const { people, filterOptions, error } = usePersonData({ filters });
-  const searchParams = useSearchParams();
   const flags = [
     ...(filters.membership === 'former' ? ['former'] : []),
     ...(filters.isTrainer ? ['trainer'] : []),
@@ -83,7 +82,7 @@ export function PersonList() {
         {people.map((item) => (
           <ListItem
             key={item.id}
-            href={`/clenove/${item.id}${searchParams?.size ? `?${searchParams}` : ''}`}
+            href={`/clenove/${item.id}`}
             title={item.name}
             subtitle={[
               item.yearOfBirth,

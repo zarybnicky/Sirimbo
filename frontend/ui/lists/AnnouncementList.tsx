@@ -1,4 +1,4 @@
-import { ListItem } from '@/ui/ListItem';
+import { ListItem, useListHref } from '@/ui/ListItem';
 import { ComboboxButton } from '@/ui/fields/Combobox';
 import { TextField } from '@/ui/fields/text';
 import { useAuth } from '@/lib/auth';
@@ -11,6 +11,7 @@ import { SubmitButton } from '@/ui/submit';
 import { Pin, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
+import { parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
 import { useFuzzySearch } from '@/lib/useFuzzySearch';
@@ -18,35 +19,33 @@ import { AnnouncementSortControls, type SortOption } from '@/ui/Announcements';
 import { AnnouncementsOrderBy } from '@/graphql';
 import { DotSeparated } from '../DotSeparated';
 
-const memberStatuses = [
-  { id: null, label: 'Všechny' },
-  { id: 'PUBLISHED', label: 'Aktuální' },
-  { id: 'ARCHIVED', label: 'Archiv' },
-];
 const trainerStatuses = [
   { id: null, label: 'Všechny' },
   { id: 'DRAFT', label: 'Koncepty' },
   { id: 'SCHEDULED', label: 'Naplánované' },
   { id: 'PUBLISHED', label: 'Aktuální' },
   { id: 'ARCHIVED', label: 'Archiv' },
-];
+] satisfies { id: AnnouncementStatus | null; label: string }[];
+const memberStatuses = trainerStatuses.filter(({ id }) => id !== 'DRAFT' && id !== 'SCHEDULED');
 
 export function AnnouncementList() {
   const currentId = useParams<{ id?: string }>()?.id;
   const pathname = usePathname() ?? '';
+  const addHref = useListHref('/nastenka/add');
   const auth = useAuth();
   const [search, setSearch] = React.useState('');
-  const [pages, setPages] = React.useState<(string | undefined)[]>([undefined]);
-  const [sort, setSort] = React.useState<SortOption>('created');
-  const [status, setStatus] = React.useState<AnnouncementStatus | null>('PUBLISHED');
-
-  const orderBy = React.useMemo<AnnouncementsOrderBy>(() => {
-    return sort === 'created' ? 'CREATED_AT_DESC' : 'UPDATED_AT_DESC';
-  }, [sort]);
-
-  const handleLoadMore = React.useCallback((endCursor: string) => {
-    setPages((xs) => [...xs, endCursor]);
-  }, []);
+  const [{ sort, status: statusFilter }, setFilters] = useQueryStates(
+    {
+      sort: parseAsStringLiteral<SortOption>(['created', 'updated']).withDefault('created'),
+      status: parseAsStringLiteral(trainerStatuses.map(({ id }) => id ?? 'all')).withDefault('PUBLISHED'),
+    },
+    { history: 'push' },
+  );
+  const statuses = auth.canCreateAnnouncement ? trainerStatuses : memberStatuses;
+  const status = statusFilter === 'all'
+    ? null
+    : statuses.find(({ id }) => id === statusFilter)?.id ?? 'PUBLISHED';
+  const orderBy = sort === 'created' ? 'CREATED_AT_DESC' : 'UPDATED_AT_DESC';
 
   return (
     <div className="flex flex-col h-full">
@@ -55,7 +54,7 @@ export function AnnouncementList() {
 
         {auth.canCreateAnnouncement && (
           <Link
-            href="/nastenka/add"
+            href={addHref}
             className={buttonCls({
               size: 'icon',
               variant: pathname.endsWith('/add') ? 'primary' : 'outline',
@@ -67,19 +66,13 @@ export function AnnouncementList() {
         <ComboboxButton
           value={status}
           placeholder="Všechny stavy"
-          options={auth.canCreateAnnouncement ? trainerStatuses : memberStatuses}
+          options={statuses}
           searchable={false}
-          onChange={(value) => {
-            setStatus((value ?? null) as AnnouncementStatus | null);
-            setPages([undefined]);
-          }}
+          onChange={(value) => setFilters({ status: statuses.find(({ id }) => id === value)?.id ?? 'all' })}
         />
         <AnnouncementSortControls
           sort={sort}
-          onChange={(value) => {
-            setSort(value);
-            setPages([undefined]);
-          }}
+          onChange={(sort) => setFilters({ sort })}
         />
 
         <TextField
@@ -91,30 +84,42 @@ export function AnnouncementList() {
         />
       </div>
 
-      <div className="grow h-full overflow-y-auto scrollbar">
-        {pages.map((cursor, index) => (
-          <AnnouncementListPage
-            key={cursor ?? status ?? 'all'}
-            cursor={cursor}
-            currentId={currentId}
-            search={search}
-            status={status}
-            orderBy={orderBy}
-            onLoadMore={index === pages.length - 1 ? handleLoadMore : undefined}
-          />
-        ))}
-      </div>
+      <AnnouncementListPages
+        key={`${status}:${sort}`}
+        currentId={currentId}
+        search={search}
+        status={status}
+        orderBy={orderBy}
+      />
     </div>
   );
 }
 
-interface AnnouncementListPageProps {
-  cursor?: string;
+interface AnnouncementListPagesProps {
   search: string;
   currentId?: string;
   status: AnnouncementStatus | null;
   orderBy: AnnouncementsOrderBy;
-  onLoadMore?: (endCursor: string) => void;
+}
+
+function AnnouncementListPages(props: AnnouncementListPagesProps) {
+  const [pages, setPages] = React.useState<(string | undefined)[]>([undefined]);
+  const handleLoadMore = React.useCallback((endCursor: string) => {
+    setPages((xs) => [...xs, endCursor]);
+  }, []);
+
+  return (
+    <div className="grow h-full overflow-y-auto scrollbar">
+      {pages.map((cursor, index) => (
+        <AnnouncementListPage
+          {...props}
+          key={cursor ?? 'first'}
+          cursor={cursor}
+          onLoadMore={index === pages.length - 1 ? handleLoadMore : undefined}
+        />
+      ))}
+    </div>
+  );
 }
 
 function AnnouncementListPage({
@@ -124,7 +129,10 @@ function AnnouncementListPage({
   status,
   orderBy,
   onLoadMore,
-}: AnnouncementListPageProps) {
+}: AnnouncementListPagesProps & {
+  cursor?: string;
+  onLoadMore?: (endCursor: string) => void;
+}) {
   const [{ data, error, fetching }] = useQuery({
     query: AnnouncementsDocument,
     variables: { first: 50, cursor, orderBy, condition: status ? { status } : undefined },

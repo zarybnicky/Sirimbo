@@ -11,6 +11,7 @@ import { announcementActions } from '@/lib/actions/announcement';
 import { useActions } from '@/lib/actions';
 import { useRouter } from 'next/navigation';
 import { FormResultContext } from '@/ui/form';
+import { useListHref } from '@/ui/ListItem';
 
 export function Announcement({ id, edit = false }: { id: string; edit?: boolean }) {
   const router = useRouter();
@@ -33,7 +34,7 @@ export function Announcement({ id, edit = false }: { id: string; edit?: boolean 
       <PageHeader
         title={pageTitle}
         breadcrumbLabel={editing ? 'Upravit příspěvek' : 'Příspěvek'}
-        breadcrumbs={[{ title: 'Nástěnka', href: '/nastenka' }]}
+        breadcrumbs={[{ title: 'Nástěnka', href: useListHref('/nastenka') }]}
         primary="announcement.edit"
         actions={
           data

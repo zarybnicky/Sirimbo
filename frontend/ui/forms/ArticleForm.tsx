@@ -20,6 +20,7 @@ import { z } from 'zod';
 import { useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FilePicker, ImageUrlField } from '@/ui/forms/FilePicker';
+import { useListHref } from '@/ui/ListItem';
 
 const Form = z.object({
   atJmeno: z.string().min(1, 'Zadejte název článku'),
@@ -36,6 +37,7 @@ const Form = z.object({
 
 export function ArticleForm({ id = '' }: { id?: string }) {
   const router = useRouter();
+  const listHref = useListHref('/aktuality');
   const [query] = useQuery({ query: ArticleDocument, variables: { id }, pause: !id });
   const data = query.data?.aktuality;
   const title = id ? data?.atJmeno || '(Bez názvu)' : 'Nový článek';
@@ -122,7 +124,7 @@ export function ArticleForm({ id = '' }: { id?: string }) {
       <PageHeader
         title={title}
         breadcrumbLabel={id ? 'Upravit článek' : undefined}
-        breadcrumbs={[{ title: 'Aktuality', href: '/aktuality' }]}
+        breadcrumbs={[{ title: 'Aktuality', href: listHref }]}
         actions={actions}
       />
 

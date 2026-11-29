@@ -22,6 +22,7 @@ import { FederationCategoryProgress } from '@/ui/FederationCategoryProgress';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import { parseAsString, useQueryState } from 'nuqs';
 import { DotSeparated } from '@/ui/DotSeparated';
+import { useListHref } from '@/ui/ListItem';
 import { User } from 'lucide-react';
 
 export function Couple({
@@ -63,7 +64,7 @@ export function Couple({
         }
         title={item.name}
         breadcrumbLabel="Pár"
-        breadcrumbs={[{ title: 'Páry', href: '/pary' }]}
+        breadcrumbs={[{ title: 'Páry', href: useListHref('/pary') }]}
         actions={actions}
         subtitle={
           <div className="flex flex-col gap-1.5">

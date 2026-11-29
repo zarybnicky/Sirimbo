@@ -8,6 +8,7 @@ import { FacetFilter } from '@/ui/FacetFilter';
 import { useAuth } from '@/lib/auth';
 import { useFuzzySearch } from '@/lib/useFuzzySearch';
 import { useParams } from 'next/navigation';
+import { parseAsBoolean, parseAsString, useQueryStates } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
 import { CohortListDocument } from '@/graphql/Cohorts';
@@ -16,7 +17,11 @@ import { formatCount } from '@/ui/format';
 export function CohortList() {
   const currentId = useParams<{ id?: string }>()?.id;
   const auth = useAuth();
-  const [showAll, setShowAll] = React.useState(false);
+  const [filters, setFilters] = useQueryStates({
+    listSearch: parseAsString.withDefault(''),
+    showAll: parseAsBoolean.withDefault(false),
+  });
+  const showAll = auth.isTrainer && filters.showAll;
   const [{ data: cohorts }] = useQuery({
     query: CohortListDocument,
     variables: {
@@ -47,8 +52,7 @@ export function CohortList() {
       })) || [],
     [cohorts?.cohortsList],
   );
-  const [search, setSearch] = React.useState('');
-  const fuzzy = useFuzzySearch(nodes, ['id', 'title'], search);
+  const fuzzy = useFuzzySearch(nodes, ['id', 'title'], filters.listSearch);
 
   return (
     <div className="flex flex-col h-full">
@@ -62,7 +66,7 @@ export function CohortList() {
               label=""
               value={showAll ? ['all'] : []}
               options={[{ value: 'all', label: 'Zobrazit vše' }]}
-              onChange={(x) => setShowAll(x.includes('all'))}
+              onChange={(x) => setFilters({ showAll: x.includes('all') }, { history: 'push' })}
             />
           )}
           {auth.isAdmin && (
@@ -79,8 +83,8 @@ export function CohortList() {
           type="search"
           className="w-full mt-2"
           placeholder="Vyhledat..."
-          value={search}
-          onChange={(e) => setSearch(e.currentTarget.value)}
+          value={filters.listSearch}
+          onChange={(e) => setFilters({ listSearch: e.currentTarget.value })}
         />
       </div>
 

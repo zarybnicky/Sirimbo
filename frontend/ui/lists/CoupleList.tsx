@@ -9,6 +9,7 @@ import { CreateCoupleForm } from '@/ui/forms/CreateCoupleForm';
 import { useAuth } from '@/lib/auth';
 import { useFuzzySearch } from '@/lib/useFuzzySearch';
 import { useParams } from 'next/navigation';
+import { parseAsString, useQueryState } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
 
@@ -38,7 +39,7 @@ export function CoupleList() {
     });
   }, [data]);
 
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useQueryState('listSearch', parseAsString.withDefault(''));
   const fuzzy = useFuzzySearch(nodes, ['id', 'title', 'cohortNames'], search);
 
   return (

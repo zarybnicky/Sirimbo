@@ -37,6 +37,7 @@ import {
 import { loadPersonFilters, usePersonData } from '@/lib/usePersonData';
 import { FormError } from '@/ui/form';
 import { EntityLink } from '@/ui/EntityLink';
+import { useListHref } from '@/ui/ListItem';
 
 export function Cohort({
   initialCohort,
@@ -88,7 +89,7 @@ export function Cohort({
         }
         title={cohort.name}
         breadcrumbLabel="Skupina"
-        breadcrumbs={[{ title: 'Tréninkové skupiny', href: '/treninkove-skupiny' }]}
+        breadcrumbs={[{ title: 'Tréninkové skupiny', href: useListHref('/treninkove-skupiny') }]}
         subtitle={
           <DotSeparated>
             {cohort.location || undefined}

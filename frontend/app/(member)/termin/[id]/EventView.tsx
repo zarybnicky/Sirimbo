@@ -33,6 +33,7 @@ import { RichTextView } from '@/ui/RichTextView';
 import { ListFormat } from '@/ui/ListFormat';
 import { EntityLink, getEntityLink } from '@/ui/EntityLink';
 import { DotSeparated } from '@/ui/DotSeparated';
+import { useListHref } from '@/ui/ListItem';
 
 export function EventView({
   initialEvent,
@@ -127,7 +128,7 @@ export function EventView({
               : formatEventType(event.type)
           }
           breadcrumbs={[
-            { title: 'Události', href: '/akce' },
+            { title: 'Události', href: useListHref('/akce', ['listSearch', 'tab']) },
             ...(event.parentId
               ? [
                   getEntityLink('event', {

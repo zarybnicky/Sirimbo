@@ -21,7 +21,7 @@ export const Tracking = React.memo(function Tracking() {
       const facebook = await import('react-facebook-pixel').then((x) => x.default);
       if (disposed) return;
       facebook.init(facebookPixelId);
-      facebook.pageView();
+      if (!new URLSearchParams(window.location.search).has('listSearch')) facebook.pageView();
       facebookRef.current = facebook;
     })();
     return () => {
@@ -30,16 +30,19 @@ export const Tracking = React.memo(function Tracking() {
     };
   }, [facebookPixelId]);
 
-  const search = useSearchParams()?.toString() ?? '';
+  const params = new URLSearchParams(useSearchParams()?.toString());
+  const hasListSearch = params.has('listSearch');
+  params.delete('listSearch');
+  const search = params.toString();
   const path = usePathname() + (search ? `?${search}` : '');
 
   React.useEffect(() => {
     if (process.env.NODE_ENV === 'development') return;
     if (lastTrackedPath.current === path) return;
-    googlePageView({ path: path ?? undefined });
-    facebookRef.current?.pageView();
+    googlePageView({ path, location: new URL(path, window.location.origin).href });
+    if (!hasListSearch) facebookRef.current?.pageView();
     lastTrackedPath.current = path;
-  }, [path]);
+  }, [hasListSearch, path]);
 
   return <GoogleAnalytics trackPageViews={false} />;
 });

@@ -11,6 +11,7 @@ import { formatEventName, fullDateFormatter } from '@/ui/format';
 import { ListItem } from '@/ui/ListItem';
 import { endOfWeek, startOfDay } from 'date-fns';
 import { CalendarDays } from 'lucide-react';
+import { parseAsString, useQueryState } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
 
@@ -61,6 +62,7 @@ function EventListPage({ search }: { search: string }) {
         <ListItem
           key={item.id}
           href={item.href}
+          queryKeys={['listSearch', 'tab']}
           title={item.title}
           subtitle={item.subtitle}
           imageUrl={item.imageUrl}
@@ -73,7 +75,7 @@ function EventListPage({ search }: { search: string }) {
 }
 
 export function EventList() {
-  const [search, setSearch] = React.useState('');
+  const [search, setSearch] = useQueryState('listSearch', parseAsString.withDefault(''));
   const auth = useAuth();
 
   const [createDate] = React.useState(() =>

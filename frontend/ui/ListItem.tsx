@@ -1,11 +1,23 @@
+'use client';
+
 import { cn } from '@/lib/cn';
 import Image from '@/ui/Image';
 import { buttonCls } from '@/ui/style';
-import Link, { type LinkProps } from 'next/link';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
+
+export function useListHref(pathname: string, queryKeys?: readonly string[]) {
+  const params = useSearchParams();
+  const search = queryKeys && params
+    ? new URLSearchParams([...params].filter(([key]) => queryKeys.includes(key))).toString()
+    : params?.toString();
+  return { pathname, search };
+}
 
 export function ListItem({
   href,
+  queryKeys,
   title,
   subtitle,
   selected = false,
@@ -15,7 +27,8 @@ export function ListItem({
   colors,
   wrap = false,
 }: {
-  href: LinkProps['href'];
+  href: string;
+  queryKeys?: readonly string[];
   title: ReactNode;
   subtitle?: ReactNode;
   selected?: boolean;
@@ -33,7 +46,7 @@ export function ListItem({
 
   return (
     <Link
-      href={href}
+      href={useListHref(href, queryKeys)}
       aria-current={selected ? 'page' : undefined}
       className={buttonCls({
         variant: selected ? 'primary' : 'outline',
