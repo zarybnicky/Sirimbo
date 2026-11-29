@@ -43,7 +43,7 @@ as $$
     select
       ea.person_id,
       case when inst.event_type = 'lesson' then 1 else 0 end as lesson_score,
-      case when inst.event_type = 'group' then floor((extract(epoch from (inst.until - inst.since)) / 60)::numeric / 45::numeric) else 0 end as group_score,
+      case when inst.event_type = 'group' then 1 else 0 end as group_score,
       case when inst.event_type = 'camp'  then 3 + 2 * ((extract(epoch from (inst.until - inst.since)) > 86400)::int) else 0 end as event_score,
       date_trunc('day', inst.since)::date as day
     from instances inst
@@ -158,7 +158,7 @@ as $$
     event_total_score,
     manual_total_score,
     total_score,
-    rank() over (order by total_score desc, person_id) as ranking,
+    rank() over (order by total_score desc) as ranking,
     competition_total_score
   from totals
   order by total_score desc, person_id;
