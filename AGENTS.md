@@ -17,6 +17,11 @@
 - Background watchers can apply migrations and regenerate files before a manual command runs. For migration verification, use the command in `migrations/current/AGENTS.md` even when the watcher is running. Do not infer success from a running process or changed generated files. Keep generated output intact, as described below.
 - Before finishing, stop temporary processes you started. Leave maintainer-owned processes running.
 
+## Browser testing authentication
+
+- In development, use the sidebar’s **PŘIHLÁSIT JAKO** control (`DevelopmentIdentity` in `frontend/ui/TenantSelect.tsx`) to select a test role or identity. Wait for its user query to load before selecting a role. A login redirect is not a blocker for browser testing.
+- The development-only `/login/elevated?role=administrator&from=/pary` route also selects a development identity and redirects to the requested local page.
+
 ## Design preferences
 
 - Trace the affected data flow and callers, inspect existing implementations, and briefly state what you will extend before editing. Fix the cause at the appropriate shared boundary.

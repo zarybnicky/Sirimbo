@@ -25,9 +25,9 @@ import {
 } from '@/ui/format';
 import { useAuth } from '@/lib/auth';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useMutation, useQuery } from 'urql';
+import { useQuery } from 'urql';
 import React from 'react';
-import { ImageEditorDialog } from '@/ui/ImageEditorDialog';
+import { EditableImage } from '@/ui/EditableImage';
 import { PaymentTable } from '@/app/(member)/platby/PaymentTable';
 import { RichTextView } from '@/ui/RichTextView';
 import { ListFormat } from '@/ui/ListFormat';
@@ -44,8 +44,6 @@ export function EventView({
 }) {
   const { id } = initialEvent;
   const auth = useAuth();
-  const [editingImage, setEditingImage] = React.useState(false);
-  const [, updateImage] = useMutation(UpdateEventDocument);
   const [{ data }] = useQuery({
     query: EventWithAttendanceDocument,
     variables: { id },
@@ -95,16 +93,6 @@ export function EventView({
 
   return (
     <Layout hideTopMenuIfLoggedIn>
-      {editingImage && (
-        <ImageEditorDialog
-          file={event.coverImage}
-          onClose={() => setEditingImage(false)}
-          onSave={async (coverImageId) => {
-            const result = await updateImage({ id, patch: { coverImageId } });
-            if (result.error) throw result.error;
-          }}
-        />
-      )}
       {signup === '1' && (
         <Dialog open onOpenChange={() => setSignup(null)}>
           <DialogContent>
@@ -115,11 +103,14 @@ export function EventView({
 
       <div className="col-feature">
         <PageHeader
-          imageUrl={event.coverImage?.url}
-          onEditImage={
-            auth.canManageEvent(event) || event.coverImage?.url || event.type === 'CAMP'
-              ? () => setEditingImage(true)
-              : undefined
+          image={
+            <EditableImage
+              mutation={UpdateEventDocument}
+              id={id}
+              field="coverImageId"
+              value={event.coverImage}
+              editable={auth.canManageEvent(event)}
+            />
           }
           title={formatEventName(event)}
           breadcrumbLabel={

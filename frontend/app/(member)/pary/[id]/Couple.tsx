@@ -8,9 +8,9 @@ import {
   UpdateCoupleDocument,
 } from '@/graphql/Memberships';
 import { PageHeader } from '@/ui/PageHeader';
-import { ImageEditorDialog } from '@/ui/ImageEditorDialog';
+import { EditableImage } from '@/ui/EditableImage';
 import { formatOpenDateRange } from '@/ui/format';
-import { useMutation, useQuery } from 'urql';
+import { useQuery } from 'urql';
 import { useActions } from '@/lib/actions';
 import { coupleActions } from '@/lib/actions/couple';
 import { ActivityList } from '@/ui/ActivityList';
@@ -31,8 +31,6 @@ export function Couple({
   initialCouple: NonNullable<CoupleQuery['couple']>;
 }) {
   const { id } = initialCouple;
-  const [editingImage, setEditingImage] = React.useState(false);
-  const [, updateImage] = useMutation(UpdateCoupleDocument);
   const [{ data }] = useQuery({ query: CoupleDocument, variables: { id } });
   const item = data?.couple ?? initialCouple;
   const actions = useActions(coupleActions, item);
@@ -45,22 +43,15 @@ export function Couple({
 
   return (
     <>
-      {editingImage && (
-        <ImageEditorDialog
-          file={item.image}
-          onClose={() => setEditingImage(false)}
-          onSave={async (imageId) => {
-            const result = await updateImage({ id, patch: { imageId } });
-            if (result.error) throw result.error;
-          }}
-        />
-      )}
       <PageHeader
-        imageUrl={item.image?.url}
-        onEditImage={
-          actions.some((action) => action.id === 'couple.edit')
-            ? () => setEditingImage(true)
-            : undefined
+        image={
+          <EditableImage
+            mutation={UpdateCoupleDocument}
+            id={id}
+            field="imageId"
+            value={item.image}
+            editable={actions.some((action) => action.id === 'couple.edit')}
+          />
         }
         title={item.name}
         breadcrumbLabel="Pár"

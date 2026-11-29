@@ -17,7 +17,7 @@ import { EntityLink } from '@/ui/EntityLink';
 import { FederationCategoryProgress } from '@/ui/FederationCategoryProgress';
 import { FederationRankings } from '@/ui/FederationRankings';
 import { PageHeader } from '@/ui/PageHeader';
-import { ImageEditorDialog } from '@/ui/ImageEditorDialog';
+import { EditableImage } from '@/ui/EditableImage';
 import { PersonActivityBadges } from '@/ui/PersonActivityBadges';
 import { PersonMembershipView } from '@/ui/PersonMembershipView';
 import { PersonPaymentsView } from '@/ui/PersonPaymentsView';
@@ -27,7 +27,7 @@ import { SiFacebook, SiInstagram } from '@icons-pack/react-simple-icons';
 import { Globe, Music2 } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import React from 'react';
-import { useMutation, useQuery } from 'urql';
+import { useQuery } from 'urql';
 
 export const PersonView = React.memo(function PersonView({
   initialPerson,
@@ -40,8 +40,6 @@ export const PersonView = React.memo(function PersonView({
 }) {
   const { id } = initialPerson;
   const auth = useAuth();
-  const [editingImage, setEditingImage] = React.useState(false);
-  const [, updateImage] = useMutation(UpdatePersonDocument);
   const [{ data }] = useQuery({
     query: PersonMembershipsDocument,
     variables: { id },
@@ -155,19 +153,16 @@ export const PersonView = React.memo(function PersonView({
 
   return (
     <>
-      {editingImage && (
-        <ImageEditorDialog
-          file={item.image}
-          onClose={() => setEditingImage(false)}
-          onSave={async (imageId) => {
-            const result = await updateImage({ id, patch: { imageId } });
-            if (result.error) throw result.error;
-          }}
-        />
-      )}
       <PageHeader
-        imageUrl={item.image?.url}
-        onEditImage={isAdminOrCurrentPerson ? () => setEditingImage(true) : undefined}
+        image={
+          <EditableImage
+            mutation={UpdatePersonDocument}
+            id={id}
+            field="imageId"
+            value={item.image}
+            editable={isAdminOrCurrentPerson}
+          />
+        }
         title={renderTitle ? renderTitle(item.name) : item.name}
         breadcrumbLabel="Člen"
         breadcrumbs={parent ? [parent] : undefined}

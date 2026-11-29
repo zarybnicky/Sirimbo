@@ -45,10 +45,8 @@ export default compose(
   bundlePagesRouterDependencies: true,
   experimental: {
     scrollRestoration: true,
-    turbopackGc: true,
     agentFeedback: false,
     agentUpgrade: false,
-    turbopackPluginRuntimeStrategy: 'workerThreads',
  },
   pageExtensions: ['js', 'jsx', 'ts', 'tsx'],
   outputFileTracingRoot: path.join(import.meta.dirname, '..'),

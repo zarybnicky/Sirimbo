@@ -1,6 +1,4 @@
 import React from 'react';
-import { cn } from '@/lib/cn';
-import { EditableImage } from '@/ui/EditableImage';
 import { typographyCls } from '@/ui/style';
 import Link, { LinkProps } from 'next/link';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
@@ -16,8 +14,7 @@ type PageHeaderProps<Id extends string = string> = {
   title: React.ReactNode;
   breadcrumbLabel?: string;
   subtitle?: React.ReactNode;
-  imageUrl?: string | null;
-  onEditImage?: () => void;
+  image?: React.ReactNode;
   children?: React.ReactNode;
 };
 
@@ -26,8 +23,7 @@ export function PageHeader<Id extends string = string>({
   title,
   breadcrumbLabel = typeof title === 'string' ? title : undefined,
   subtitle,
-  imageUrl,
-  onEditImage,
+  image,
   actions,
   primary,
   groups,
@@ -35,10 +31,9 @@ export function PageHeader<Id extends string = string>({
   variant = 'heading',
 }: PageHeaderProps<Id>) {
   const parent = breadcrumbs?.at(-1);
-  const hasImage = !!(imageUrl || onEditImage);
 
   return (
-    <div className="my-4 min-w-0">
+    <div className="@container/header my-4 min-w-0">
       <div className="flex flex-wrap-reverse items-center justify-between gap-x-3 gap-y-2 [&:has(>nav)>[data-page-title]]:basis-full">
         {breadcrumbs && parent?.href && (
           <nav className="min-w-0 flex-1 text-sm text-neutral-11">
@@ -88,31 +83,24 @@ export function PageHeader<Id extends string = string>({
 
         <div
           data-page-title
-          className={cn(
-            'order-first min-w-0 max-w-full',
-            hasImage && 'grid basis-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1',
-          )}
+          className="order-first grid min-w-0 max-w-full grid-cols-[minmax(0,1fr)] gap-y-2 has-[[data-header-image]:not(:empty)]:basis-full has-[[data-header-image]:not(:empty)]:grid-cols-[minmax(0,1fr)_auto] gap-x-3 @min-[28rem]/header:gap-x-5"
         >
           <h1
             className={typographyCls({
               variant,
               spacing: 'default',
-              className: 'col-span-full min-w-0 max-w-full wrap-anywhere sm:col-span-1',
+              className: 'col-start-1 col-span-full min-w-0 max-w-full wrap-anywhere !my-0 @min-[28rem]/header:col-span-1',
             })}
           >
             {title}
           </h1>
-          {hasImage && subtitle && (
-            <div className="col-start-1 row-start-2 min-w-0 text-sm text-accent-12">{subtitle}</div>
+          {subtitle && (
+            <div className="col-start-1 min-w-0 text-sm text-accent-12 wrap-anywhere">{subtitle}</div>
           )}
-          {hasImage && (
-            <div className="col-start-2 row-start-2 sm:row-span-2 sm:row-start-1">
-              <EditableImage
-                src={imageUrl}
-                onEdit={onEditImage}
-                className="max-h-28 max-w-28 sm:max-h-32 sm:max-w-40"
-                sizes="160px"
-              />
+          {image && (
+            <div data-header-image
+              className="empty:hidden pr-1 pb-1 col-start-2 row-start-2 self-start justify-self-end @min-[28rem]/header:row-start-1 @min-[28rem]/header:row-span-2">
+              {image}
             </div>
           )}
         </div>
@@ -132,9 +120,6 @@ export function PageHeader<Id extends string = string>({
         )}
       </div>
 
-      {!hasImage && subtitle && (
-        <div className="mt-1 text-sm text-accent-12">{subtitle}</div>
-      )}
     </div>
   );
 }

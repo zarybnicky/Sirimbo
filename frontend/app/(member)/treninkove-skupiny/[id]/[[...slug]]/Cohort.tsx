@@ -7,14 +7,14 @@ import {
   type CohortFragment,
   UpdateCohortDocument,
 } from '@/graphql/Cohorts';
-import { useMutation, useQuery } from 'urql';
+import { useQuery } from 'urql';
 import { cohortActions } from '@/lib/actions/cohort';
 import { cohortMembershipActions } from '@/lib/actions/cohortMembership';
 import { useActionMap, useActions } from '@/lib/actions';
 import { RichTextView } from '@/ui/RichTextView';
 import { formatAgeGroup, formatClass, getBestCstsProgress } from '@/ui/csts';
 import { PageHeader } from '@/ui/PageHeader';
-import { ImageEditorDialog } from '@/ui/ImageEditorDialog';
+import { EditableImage } from '@/ui/EditableImage';
 import { PersonActivityBadges } from '@/ui/PersonActivityBadges';
 import { PeopleAccessOverview } from '@/ui/PeopleAccessOverview';
 import React from 'react';
@@ -47,8 +47,6 @@ export function Cohort({
   initialMemberCount: number;
 }) {
   const auth = useAuth();
-  const [editingImage, setEditingImage] = React.useState(false);
-  const [, updateImage] = useMutation(UpdateCohortDocument);
   const [tab, setTab] = useQueryState(
     'tab',
     parseAsString.withOptions({ history: 'push' }),
@@ -70,22 +68,15 @@ export function Cohort({
 
   return (
     <>
-      {editingImage && (
-        <ImageEditorDialog
-          file={cohort.image}
-          onClose={() => setEditingImage(false)}
-          onSave={async (imageId) => {
-            const result = await updateImage({ id: cohort.id, patch: { imageId } });
-            if (result.error) throw result.error;
-          }}
-        />
-      )}
       <PageHeader
-        imageUrl={cohort.image?.url}
-        onEditImage={
-          actions.some((action) => action.id === 'cohort.edit')
-            ? () => setEditingImage(true)
-            : undefined
+        image={
+          <EditableImage
+            mutation={UpdateCohortDocument}
+            id={cohort.id}
+            field="imageId"
+            value={cohort.image}
+            editable={actions.some((action) => action.id === 'cohort.edit')}
+          />
         }
         title={cohort.name}
         breadcrumbLabel="Skupina"
