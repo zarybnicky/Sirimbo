@@ -2,15 +2,15 @@
 
 import { DotSeparated } from '@/ui/DotSeparated';
 
-import { EventSeriesDocument, type EventSeriesQuery } from '@/graphql/Event';
+import { EventSeriesDocument, UpdateEventSeriesDocument, type EventSeriesQuery } from '@/graphql/Event';
 import { useAuth } from '@/lib/auth';
 import { useActions } from '@/lib/actions';
-import { eventSeriesActions } from '@/lib/actions/eventSeries';
 import { eventActions } from '@/lib/actions/event';
 import { ActionGroup } from '@/ui/ActionGroup';
 import { cn } from '@/lib/cn';
 import { isTruthy } from '@/lib/truthyFilter';
 import { PageHeader } from '@/ui/PageHeader';
+import { EditableText } from '@/ui/EditableText';
 import { FormError } from '@/ui/form';
 import {
   formatEventSeriesType,
@@ -103,7 +103,7 @@ export function EventSeries({
     variables: { id: initialSeries.id },
   });
   const series = data?.eventSeries ?? initialSeries;
-  const actions = useActions(eventSeriesActions, series);
+  const auth = useAuth();
   const rows = series.eventsList.map(eventDetails);
   const common =
     rows[0]?.map((_, i) => majority(rows.map((row) => row[i] ?? null))) ?? [];
@@ -111,10 +111,19 @@ export function EventSeries({
   return (
     <>
       <PageHeader
-        title={series.name || '(Bez názvu)'}
+        title={
+          <EditableText
+            mutation={UpdateEventSeriesDocument}
+            id={series.id}
+            field="name"
+            value={series.name}
+            placeholder="(Bez názvu)"
+            trim
+            editable={auth.isAdmin || series.eventsList.some((event) => auth.canManageEvent(event))}
+          />
+        }
         breadcrumbLabel={formatEventSeriesType(series.eventsList)}
         breadcrumbs={[{ title: 'Události', href: '/akce' }]}
-        actions={actions}
       />
       <dl className="mb-4 text-sm tabular">
         {common.filter(isTruthy).map((detail) => (
