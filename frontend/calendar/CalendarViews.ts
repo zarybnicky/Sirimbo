@@ -7,13 +7,27 @@ import {
   addWeeks,
   endOfMonth,
   endOfWeek,
+  format,
+  isSameDay,
+  isValid,
+  parseISO,
   startOfDay,
   startOfMonth,
   startOfWeek,
 } from 'date-fns';
+import { createParser } from 'nuqs';
 import TimeGrid from '@/calendar/TimeGrid';
 import { fullDateFormatter, monthFormatter } from '@/ui/format';
 import Agenda from '@/calendar/Agenda';
+
+export const calendarDateParser = createParser({
+  parse(value) {
+    const date = parseISO(value);
+    return isValid(date) && format(date, 'yyyy-MM-dd') === value ? date : null;
+  },
+  serialize: (date) => format(date, 'yyyy-MM-dd'),
+  eq: isSameDay,
+});
 
 export type CalendarView = {
   component: React.ComponentType<ViewProps>;

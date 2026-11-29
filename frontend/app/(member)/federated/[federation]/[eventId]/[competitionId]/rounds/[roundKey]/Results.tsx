@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { Table } from '@/ui/Table';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import type { CompetitionRoundQuery } from '@/graphql/Federation';
 import { cn } from '@/lib/cn';
 import { formatJudgeScore, numberFormatter } from '@/ui/format';
@@ -24,9 +25,13 @@ export function Results({
     federation === 'csts' || round.scoringMethod === 'SKATING_MARKS';
   const canGroupMarks =
     round.scoringMethod !== 'AJS_3_0' && round.judgeScoresList.length > 0;
-  const [view, setView] = useState<'dance' | 'judge' | 'detailed'>(
-    canGroupMarks ? 'dance' : 'detailed',
+  const [selectedView, setView] = useQueryState(
+    'view',
+    parseAsStringLiteral(['dance', 'judge', 'detailed'])
+      .withDefault('dance')
+      .withOptions({ history: 'push' }),
   );
+  const view = canGroupMarks ? selectedView : 'detailed';
   const showMarks = canGroupMarks && view !== 'detailed';
   const scores = useMemo(() => {
     const activeComponents = new Set(

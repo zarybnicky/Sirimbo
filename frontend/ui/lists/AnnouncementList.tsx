@@ -11,7 +11,7 @@ import { SubmitButton } from '@/ui/submit';
 import { Pin, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, usePathname } from 'next/navigation';
-import { parseAsStringLiteral, useQueryStates } from 'nuqs';
+import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
 import { useFuzzySearch } from '@/lib/useFuzzySearch';
@@ -33,9 +33,9 @@ export function AnnouncementList() {
   const pathname = usePathname() ?? '';
   const addHref = useListHref('/nastenka/add');
   const auth = useAuth();
-  const [search, setSearch] = React.useState('');
-  const [{ sort, status: statusFilter }, setFilters] = useQueryStates(
+  const [{ listSearch: search, sort, status: statusFilter }, setFilters] = useQueryStates(
     {
+      listSearch: parseAsString.withDefault('').withOptions({ history: 'replace' }),
       sort: parseAsStringLiteral<SortOption>(['created', 'updated']).withDefault('created'),
       status: parseAsStringLiteral(trainerStatuses.map(({ id }) => id ?? 'all')).withDefault('PUBLISHED'),
     },
@@ -80,7 +80,7 @@ export function AnnouncementList() {
           className="w-full"
           placeholder="Vyhledat..."
           value={search}
-          onChange={(e) => setSearch(e.currentTarget.value)}
+          onChange={(e) => setFilters({ listSearch: e.currentTarget.value })}
         />
       </div>
 

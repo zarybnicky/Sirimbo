@@ -1,4 +1,5 @@
 import React from 'react';
+import { parseAsBoolean, parseAsString, useQueryStates } from 'nuqs';
 import { useQuery } from 'urql';
 import { PersonAccountsDocument, PersonAccountsQuery } from '@/graphql/Person';
 import { moneyFormatter } from '@/ui/format';
@@ -14,7 +15,13 @@ import { EntityLink } from '@/ui/EntityLink';
 
 export const AccountList = React.memo(function AccountList() {
   const [{ data, fetching, error }] = useQuery({ query: PersonAccountsDocument });
-  const [sort, setSort] = React.useState({ column: 'name', descending: false });
+  const [sortFilter, setSort] = useQueryStates(
+    {
+      column: parseAsString.withDefault('name'),
+      descending: parseAsBoolean.withDefault(false),
+    },
+    { history: 'push', urlKeys: { column: 'sort' } },
+  );
   const people = data?.people?.nodes ?? [];
   const currencies = [
     ...new Set(people.flatMap((p) => p.accountsList.map((x) => x.currency))),
@@ -26,6 +33,9 @@ export const AccountList = React.memo(function AccountList() {
       label: currencies.length === 1 ? 'Zůstatek' : `Zůstatek (${currency})`,
     })),
   ];
+  const sort = columns.some(({ id }) => id === sortFilter.column)
+    ? sortFilter
+    : { column: 'name', descending: false };
   const rows = people.toSorted((a, b) => {
     const nameOrder =
       compareText(a.lastName, b.lastName) || compareText(a.firstName, b.firstName);

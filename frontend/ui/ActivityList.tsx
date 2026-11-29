@@ -1,4 +1,4 @@
-import { CalendarViews, type CalendarView } from '@/calendar/CalendarViews';
+import { calendarDateParser, CalendarViews, type CalendarView } from '@/calendar/CalendarViews';
 import { DateNavigator } from '@/calendar/DateNavigator';
 import { ViewPicker } from '@/calendar/ViewPicker';
 import {
@@ -30,6 +30,7 @@ import {
 } from 'date-fns';
 import { CalendarDays, ChevronDown, List, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
+import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import * as React from 'react';
 import { Dialog, DialogContent, DialogTrigger } from './dialog';
 import { EventForm } from './event-form/EventForm';
@@ -53,6 +54,7 @@ const activityViews = {
     label: ({ since }) => format(since, 'yyyy'),
   },
 } satisfies Record<'month' | 'year', CalendarView>;
+const activityViewKeys = ['month', 'year'] as const;
 const calendarFilters: CalendarFilters = {
   groupBy: 'none',
   participants: {},
@@ -74,11 +76,17 @@ export const ActivityList = React.memo(function ActivityList({
   viewerId?: string;
 }) {
   const auth = useAuth();
-  const [date, setDate] = React.useState(() => new Date());
-  const [viewKey, setView] = React.useState<keyof typeof activityViews>('month');
+  const [defaultDate] = React.useState(() => new Date());
+  const [{ date, v: viewKey, types, trainers }, setFilters] = useQueryStates(
+    {
+      date: calendarDateParser.withDefault(defaultDate).withOptions({ clearOnDefault: false }),
+      v: parseAsStringLiteral(activityViewKeys).withDefault('month'),
+      types: parseAsArrayOf(parseAsStringLiteral(calendarTypes)).withDefault(calendarTypes),
+      trainers: parseAsArrayOf(parseAsString).withDefault([]),
+    },
+    { history: 'push' },
+  );
   const view = activityViews[viewKey];
-  const [types, setTypes] = React.useState(calendarTypes);
-  const [trainers, setTrainers] = React.useState<string[]>([]);
   const [trainersOpen, setTrainersOpen] = React.useState(false);
   const [typesOpen, setTypesOpen] = React.useState(false);
   const todayMarker = React.useRef<HTMLElement>(null);
@@ -132,14 +140,14 @@ export const ActivityList = React.memo(function ActivityList({
           view={view}
           setDate={(next) => {
             scrollToToday.current = false;
-            setDate(next);
+            void setFilters({ date: next });
           }}
           onToday={() => {
             scrollToToday.current = true;
-            setDate(new Date());
+            void setFilters({ date: new Date() });
           }}
         />
-        <ViewPicker view={viewKey} setView={setView} views={['month', 'year']} />
+        <ViewPicker view={viewKey} setView={(v) => setFilters({ v })} views={activityViewKeys} />
         <h4 className="text-lg tracking-tight flex-1">{capitalize(view.label(range))}</h4>
         <div className="flex flex-wrap gap-1">
           <button
@@ -177,7 +185,7 @@ export const ActivityList = React.memo(function ActivityList({
               allLabel="Všichni"
               value={trainers}
               options={filterOptions.trainers}
-              onChange={setTrainers}
+              onChange={(trainers) => setFilters({ trainers })}
             />
           )}
           {typesOpen && (
@@ -193,7 +201,7 @@ export const ActivityList = React.memo(function ActivityList({
                   ('count' in option && !!option.count) ||
                   (types.length !== calendarTypes.length && types.includes(option.value)),
               )}
-              onChange={setTypes}
+              onChange={(types) => setFilters({ types })}
             />
           )}
         </div>

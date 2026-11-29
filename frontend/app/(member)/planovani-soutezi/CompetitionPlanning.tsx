@@ -8,6 +8,8 @@ import {
   parseAsStringLiteral,
   useQueryStates,
 } from 'nuqs';
+import { useAtom } from 'jotai';
+import { atomWithStorage } from 'jotai/utils';
 import { useQuery } from 'urql';
 import type { CompetitionParticipantCondition } from '@/graphql';
 import { CohortListDocument } from '@/graphql/Cohorts';
@@ -37,10 +39,11 @@ import * as React from 'react';
 import { CompetitionLink } from '@/ui/Competitions';
 
 const EventMap = dynamic(() => import('@/ui/EventMap'));
+const showMapAtom = atomWithStorage('competitionPlanningShowMap', true);
 
 export function CompetitionPlanning() {
   const [since] = React.useState(() => new Date().toISOString().slice(0, 10));
-  const [showMap, setShowMap] = React.useState(true);
+  const [showMap, setShowMap] = useAtom(showMapAtom);
   const [filters, setFilters] = useQueryStates(
     {
       personIds: parseAsArrayOf(parseAsString).withDefault([]),

@@ -21,6 +21,7 @@ import { useAuth } from '@/lib/auth';
 import { Download } from 'lucide-react';
 import React from 'react';
 import Link from 'next/link';
+import { parseAsBoolean, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useQuery } from 'urql';
 import { useAsyncCallback } from 'react-async-hook';
 import { saveAs } from 'file-saver';
@@ -106,6 +107,12 @@ type PostingRow = PostingFragment & {
   transaction: NonNullable<PostingFragment['transaction']>;
 };
 
+const postingColumns = [
+  { id: 'effectiveDate', label: 'Datum' },
+  { id: 'description', label: 'Popis' },
+  { id: 'amount', label: 'Částka' },
+] as const;
+
 function AccountPaymentsTable({
   account,
   postings,
@@ -114,7 +121,19 @@ function AccountPaymentsTable({
   postings: readonly PostingFragment[];
 }) {
   const auth = useAuth();
-  const [sort, setSort] = React.useState({ column: 'effectiveDate', descending: true });
+  const [sort, setSort] = useQueryStates(
+    {
+      column: parseAsStringLiteral(postingColumns.map(({ id }) => id)).withDefault('effectiveDate'),
+      descending: parseAsBoolean.withDefault(true),
+    },
+    {
+      history: 'push',
+      urlKeys: {
+        column: `ledgerSort-${account.id}`,
+        descending: `ledgerDescending-${account.id}`,
+      },
+    },
+  );
   const baseRows = postings.filter(keyIsNonNull('transaction')).map((row) => ({
     ...row,
     description:
@@ -161,11 +180,7 @@ function AccountPaymentsTable({
             Akce
           </span>
         ),
-        ...[
-          { id: 'effectiveDate', label: 'Datum' },
-          { id: 'description', label: 'Popis' },
-          { id: 'amount', label: 'Částka' },
-        ].map(({ id, label }) => (
+        ...postingColumns.map(({ id, label }) => (
           <div key={id} className={id === 'amount' ? 'text-right' : undefined}>
             <SortButton column={id} value={sort} onChange={setSort}>
               {label}

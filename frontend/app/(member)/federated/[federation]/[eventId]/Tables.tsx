@@ -44,7 +44,7 @@ export function EventTables(props: EventTablesProps) {
 }
 
 function Competitors({ federation, eventId }: EventTablesProps) {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useQueryState('listSearch', parseAsString.withDefault(''));
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [{ data, fetching, error }] = useQuery({
     query: FederationEventCompetitorsDocument,

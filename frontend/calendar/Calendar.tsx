@@ -1,5 +1,6 @@
 import { BoundedDayPicker } from '@/calendar/BoundedDayPicker';
 import {
+  calendarDateParser,
   type CalendarView,
   type CalendarViewKey,
   CalendarViews,
@@ -29,10 +30,8 @@ import {
   DropdownMenuTrigger,
 } from '@/ui/dropdown';
 import { Check, ChevronDown, Square, SquareCheck } from 'lucide-react';
-import { format, isSameDay, isValid, parseISO } from 'date-fns';
 import { useSetAtom } from 'jotai';
 import {
-  createParser,
   parseAsArrayOf,
   parseAsBoolean,
   parseAsString,
@@ -56,14 +55,6 @@ import {
 } from './types';
 
 const emptyArray: readonly [] = [];
-const calendarDateParser = createParser({
-  parse(value) {
-    const date = parseISO(value);
-    return isValid(date) && format(date, 'yyyy-MM-dd') === value ? date : null;
-  },
-  serialize: (date) => format(date, 'yyyy-MM-dd'),
-  eq: isSameDay,
-});
 const preventDefault = (e: Event) => e.preventDefault();
 const columnModes = ['all'] as const;
 
