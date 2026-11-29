@@ -161,8 +161,8 @@ mutation CreateCouple($input: CreateCoupleInput!) {
   }
 }
 
-mutation UpdateCouple($input: UpdateCoupleInput!) {
-  updateCouple(input: $input) {
+mutation UpdateCouple($id: BigInt!, $patch: CouplePatch!) {
+  updateCouple(input: { id: $id, patch: $patch }) {
     couple {
       ...Couple
     }
@@ -187,8 +187,8 @@ query CohortMembership($id: BigInt!) {
   }
 }
 
-mutation UpdateCohortMembership($input: UpdateCohortMembershipInput!) {
-  updateCohortMembership(input: $input) {
+mutation UpdateCohortMembership($id: BigInt!, $patch: CohortMembershipPatch!) {
+  updateCohortMembership(input: { id: $id, patch: $patch }) {
     cohortMembership {
       ...CohortMembership
     }
@@ -216,8 +216,8 @@ mutation CreateTenantMembership($input: CreateTenantMembershipInput!) {
   }
 }
 
-mutation UpdateTenantMembership($input: UpdateTenantMembershipInput!) {
-  updateTenantMembership(input: $input) {
+mutation UpdateTenantMembership($id: BigInt!, $patch: TenantMembershipPatch!) {
+  updateTenantMembership(input: { id: $id, patch: $patch }) {
     tenantMembership {
       ...TenantMembership
     }
@@ -245,8 +245,8 @@ mutation CreateTenantAdministrator($input: CreateTenantAdministratorInput!) {
   }
 }
 
-mutation UpdateTenantAdministrator($input: UpdateTenantAdministratorInput!) {
-  updateTenantAdministrator(input: $input) {
+mutation UpdateTenantAdministrator($id: BigInt!, $patch: TenantAdministratorPatch!) {
+  updateTenantAdministrator(input: { id: $id, patch: $patch }) {
     tenantAdministrator {
       ...TenantAdministrator
     }
@@ -274,8 +274,8 @@ mutation CreateTenantTrainer($input: CreateTenantTrainerInput!) {
   }
 }
 
-mutation UpdateTenantTrainer($input: UpdateTenantTrainerInput!) {
-  updateTenantTrainer(input: $input) {
+mutation UpdateTenantTrainer($id: BigInt!, $patch: TenantTrainerPatch!) {
+  updateTenantTrainer(input: { id: $id, patch: $patch }) {
     tenantTrainer {
       ...TenantTrainer
     }
@@ -303,8 +303,8 @@ mutation CreateUserProxy($input: CreateUserProxyInput!) {
   }
 }
 
-mutation UpdateUserProxy($input: UpdateUserProxyInput!) {
-  updateUserProxy(input: $input) {
+mutation UpdateUserProxy($id: BigInt!, $patch: UserProxyPatch!) {
+  updateUserProxy(input: { id: $id, patch: $patch }) {
     userProxy {
       ...UserProxy
     }

@@ -23,9 +23,7 @@ export const tenantTrainerActions = defineActions<TenantTrainerFragment>()([
     confirm: ({ item }) =>
       `Opravdu chcete ${item.person?.name} ukončit trenérství ke dnešnímu datu?`,
     execute: async ({ item, mutate }) => {
-      await mutate(UpdateTenantTrainerDocument, {
-        input: { id: item.id, patch: { until: new Date().toISOString() } },
-      });
+      await mutate(UpdateTenantTrainerDocument, { id: item.id, patch: { until: new Date().toISOString() } });
     },
   },
   {

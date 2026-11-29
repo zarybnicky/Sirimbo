@@ -37,12 +37,10 @@ export function EditUserProxyForm({ id }: { id: string }) {
   const onSubmit = async (values: z.infer<typeof Form>) => {
     if (!item || query.error) return;
     const result = await update({
-      input: {
-        id,
-        patch: {
-          since: values.since ? values.since.toISOString() : null,
-          until: values.until ? values.until.toISOString() : null,
-        },
+      id,
+      patch: {
+        since: values.since ? values.since.toISOString() : null,
+        until: values.until ? values.until.toISOString() : null,
       },
     });
     if (result.error) {

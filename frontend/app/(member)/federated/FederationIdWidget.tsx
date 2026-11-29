@@ -84,9 +84,7 @@ function FederationIdBackfillWidget({ federation }: { federation: 'csts' | 'wdsf
           wdsfId: !person.wdsfId ? (candidate.wdsfId ?? undefined) : undefined,
         }
       : selectedByPerson[person.id]!.undo;
-    const result = await updatePerson({
-      input: { id: person.id, patch },
-    });
+    const result = await updatePerson({ id: person.id, patch });
     if (!result.error) {
       setSelectedByPerson((selected) => ({
         ...selected,

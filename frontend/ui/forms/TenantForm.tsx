@@ -78,21 +78,19 @@ export function TenantForm({ tenantId }: { tenantId: string }) {
     if (!tenant || query.error) return;
     const { origins, features, ...details } = values;
     const result = await update({
-      input: {
-        id: tenantId,
-        patch: {
-          ...details,
-          cstsId: values.cstsId ? Number(values.cstsId) : null,
-          address: Object.values(values.address ?? {}).some(Boolean)
-            ? values.address
-            : null,
-          ...(auth.isSystemAdmin && {
-            features,
-            origins: origins.trim()
-              ? origins.split(',').map((host) => host.trim().toLowerCase().replace(/\.$/, ''))
-              : [],
-          }),
-        },
+      id: tenantId,
+      patch: {
+        ...details,
+        cstsId: values.cstsId ? Number(values.cstsId) : null,
+        address: Object.values(values.address ?? {}).some(Boolean)
+          ? values.address
+          : null,
+        ...(auth.isSystemAdmin && {
+          features,
+          origins: origins.trim()
+            ? origins.split(',').map((host) => host.trim().toLowerCase().replace(/\.$/, ''))
+            : [],
+        }),
       },
     });
     if (!result.error) onSuccess();

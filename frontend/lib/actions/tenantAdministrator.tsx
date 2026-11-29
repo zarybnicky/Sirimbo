@@ -23,9 +23,7 @@ export const tenantAdministratorActions = defineActions<TenantAdministratorFragm
     confirm: ({ item }) =>
       `Opravdu chcete ${item.person?.name} ukončit správcovství ke dnešnímu datu?`,
     execute: async ({ item, mutate }) => {
-      await mutate(UpdateTenantAdministratorDocument, {
-        input: { id: item.id, patch: { until: new Date().toISOString() } },
-      });
+      await mutate(UpdateTenantAdministratorDocument, { id: item.id, patch: { until: new Date().toISOString() } });
     },
   },
   {

@@ -29,10 +29,8 @@ export const coupleActions = defineActions<CoupleFragment>()([
       `Opravdu chcete partnerství ${item.name} ukončit ke dnešnímu datu?`,
     execute: async ({ item, mutate }) => {
       await mutate(UpdateCoupleDocument, {
-        input: {
-          id: item.id,
-          patch: { until: new Date().toISOString() },
-        },
+        id: item.id,
+        patch: { until: new Date().toISOString() },
       });
     },
   },

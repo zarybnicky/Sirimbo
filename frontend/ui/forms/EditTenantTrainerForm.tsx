@@ -60,27 +60,25 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
   const onSubmit = async (values: z.infer<typeof Form>) => {
     if (!item || query.error) return;
     const result = await update({
-      input: {
-        id,
-        patch: {
-          since: values.since ? values.since.toISOString() : null,
-          until: values.until ? values.until.toISOString() : null,
-          memberPrice45Min: values.memberPrice
-            ? { amount: values.memberPrice.toString(), currency: 'CZK' }
-            : null,
-          guestPrice45Min: values.guestPrice
-            ? { amount: values.guestPrice.toString(), currency: 'CZK' }
-            : null,
-          memberPayout45Min: values.memberPayout
-            ? { amount: values.memberPayout.toString(), currency: 'CZK' }
-            : null,
-          guestPayout45Min: values.guestPayout
-            ? { amount: values.guestPayout.toString(), currency: 'CZK' }
-            : null,
-          createPayoutPayments: values.createPayoutPayments,
-          isVisible: values.isVisible,
-          isExternal: values.isExternal,
-        },
+      id,
+      patch: {
+        since: values.since ? values.since.toISOString() : null,
+        until: values.until ? values.until.toISOString() : null,
+        memberPrice45Min: values.memberPrice
+          ? { amount: values.memberPrice.toString(), currency: 'CZK' }
+          : null,
+        guestPrice45Min: values.guestPrice
+          ? { amount: values.guestPrice.toString(), currency: 'CZK' }
+          : null,
+        memberPayout45Min: values.memberPayout
+          ? { amount: values.memberPayout.toString(), currency: 'CZK' }
+          : null,
+        guestPayout45Min: values.guestPayout
+          ? { amount: values.guestPayout.toString(), currency: 'CZK' }
+          : null,
+        createPayoutPayments: values.createPayoutPayments,
+        isVisible: values.isVisible,
+        isExternal: values.isExternal,
       },
     });
     if (result.error) {

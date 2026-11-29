@@ -36,9 +36,7 @@ export const cohortMembershipActions = defineActions<Item>()([
     confirm: ({ item }) =>
       `Opravdu chcete členovi ${item.person?.name} ukončit členství ke dnešnímu datu?`,
     execute: async ({ item, mutate }) => {
-      await mutate(UpdateCohortMembershipDocument, {
-        input: { id: item.id, patch: { until: new Date().toISOString() } },
-      });
+      await mutate(UpdateCohortMembershipDocument, { id: item.id, patch: { until: new Date().toISOString() } });
     },
   },
   {

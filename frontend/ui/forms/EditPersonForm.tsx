@@ -113,13 +113,11 @@ export function EditPersonForm({ id }: { id: string }) {
 
   const onSubmit = async (values: z.infer<typeof Form>) => {
     const result = await update({
-      input: {
-        id,
-        patch: {
-          ...values,
-          cstsId: values.cstsId ?? null,
-          wdsfId: values.wdsfId ?? null,
-        },
+      id,
+      patch: {
+        ...values,
+        cstsId: values.cstsId ?? null,
+        wdsfId: values.wdsfId ?? null,
       },
     });
     if (!result.error) onSuccess();

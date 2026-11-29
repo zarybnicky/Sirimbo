@@ -23,9 +23,7 @@ export const tenantMembershipActions = defineActions<TenantMembershipFragment>()
     confirm: ({ item }) =>
       `Opravdu chcete členovi ${item.person?.name} ukončit členství ke dnešnímu datu?`,
     execute: async ({ item, mutate }) => {
-      await mutate(UpdateTenantMembershipDocument, {
-        input: { id: item.id, patch: { until: new Date().toISOString() } },
-      });
+      await mutate(UpdateTenantMembershipDocument, { id: item.id, patch: { until: new Date().toISOString() } });
     },
   },
   {

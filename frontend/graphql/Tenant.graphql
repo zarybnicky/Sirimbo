@@ -74,8 +74,8 @@ query TenantFormOptions($tenantId: BigInt!) {
   }
 }
 
-mutation UpdateTenant($input: UpdateTenantInput!) {
-  updateTenant(input: $input) {
+mutation UpdateTenant($id: BigInt!, $patch: TenantPatch!) {
+  updateTenant(input: { id: $id, patch: $patch }) {
     tenant {
       ...Tenant
     }

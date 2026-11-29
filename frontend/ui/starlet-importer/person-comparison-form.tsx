@@ -198,12 +198,10 @@ export function PersonComparisonForm() {
         personId = result.data?.createPerson?.result?.id;
         if (!personId) throw new Error('Osobu se nepodařilo vytvořit.');
         // create_person omits the address, so it needs a separate update on creation.
-        const addressResult = await update({
-          input: { id: personId, patch: { address: changes.create.address } },
-        });
+        const addressResult = await update({ id: personId, patch: { address: changes.create.address } });
         if (addressResult.error) throw addressResult.error;
       } else if (changes.update) {
-        const result = await update({ input: changes.update });
+        const result = await update(changes.update);
         if (result.error) throw result.error;
       }
       if (changes.createMembership) {
@@ -212,10 +210,8 @@ export function PersonComparisonForm() {
       }
       if (changes.expireMembership) {
         const result = await updateMembership({
-          input: {
-            id: changes.expireMembership,
-            patch: { status: 'EXPIRED', until: new Date().toISOString() },
-          },
+          id: changes.expireMembership,
+          patch: { status: 'EXPIRED', until: new Date().toISOString() },
         });
         if (result.error) throw result.error;
       }

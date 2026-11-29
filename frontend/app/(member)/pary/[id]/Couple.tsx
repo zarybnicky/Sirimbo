@@ -50,7 +50,7 @@ export function Couple({
           file={item.image}
           onClose={() => setEditingImage(false)}
           onSave={async (imageId) => {
-            const result = await updateImage({ input: { id, patch: { imageId } } });
+            const result = await updateImage({ id, patch: { imageId } });
             if (result.error) throw result.error;
           }}
         />

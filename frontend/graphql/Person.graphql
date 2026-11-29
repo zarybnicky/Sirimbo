@@ -335,8 +335,8 @@ mutation CreatePerson($input: CreatePersonInput!) {
   }
 }
 
-mutation UpdatePerson($input: UpdatePersonInput!) {
-  updatePerson(input: $input) {
+mutation UpdatePerson($id: BigInt!, $patch: PersonPatch!) {
+  updatePerson(input: { id: $id, patch: $patch }) {
     person {
       ...Person
       couplesList {

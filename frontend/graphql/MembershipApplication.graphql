@@ -31,8 +31,8 @@ mutation CreateMembershipApplication($input: CreateMembershipApplicationInput!) 
   }
 }
 
-mutation UpdateMembershipApplication($input: UpdateMembershipApplicationInput!) {
-  updateMembershipApplication(input: $input) {
+mutation UpdateMembershipApplication($id: BigInt!, $patch: MembershipApplicationPatch!) {
+  updateMembershipApplication(input: { id: $id, patch: $patch }) {
     membershipApplication {
       ...MembershipApplication
     }

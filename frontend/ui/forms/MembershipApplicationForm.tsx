@@ -123,7 +123,7 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
     let result;
     let createdId: string | undefined;
     if (data) {
-      result = await update({ input: { id: data.id, patch: application } });
+      result = await update({ id: data.id, patch: application });
     } else {
       result = await create({
         input: {
@@ -149,7 +149,7 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
     }
 
     const application = ApplicationForm.parse(values);
-    const updateResult = await update({ input: { id: data.id, patch: application } });
+    const updateResult = await update({ id: data.id, patch: application });
     if (updateResult.error) return;
 
     const result = await confirm({
@@ -181,10 +181,8 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
     if (!data) return;
 
     const result = await update({
-      input: {
-        id: data.id,
-        patch: { note: getValues('note'), status: 'REJECTED' },
-      },
+      id: data.id,
+      patch: { note: getValues('note'), status: 'REJECTED' },
     });
     if (!result.error) {
       onSuccess();

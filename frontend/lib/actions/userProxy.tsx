@@ -38,9 +38,7 @@ export const userProxyActions = defineActions<UserProxyFragment>()([
     visible: ({ item }) => item.status === 'ACTIVE',
     confirm: 'Opravdu chcete ukončit platnost těchto přihlašovacích údajů?',
     execute: async ({ item, mutate }) => {
-      await mutate(UpdateUserProxyDocument, {
-        input: { id: item.id, patch: { until: new Date().toISOString() } },
-      });
+      await mutate(UpdateUserProxyDocument, { id: item.id, patch: { until: new Date().toISOString() } });
     },
   },
   {
