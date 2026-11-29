@@ -92,6 +92,21 @@ as $$
     from scored_days
     group by person_id
   ),
+  competitions as (
+    select p.id as person_id, 2 * count(distinct c.start_date) as competition_total_score
+    from membership mem
+    join person p on p.id = mem.person_id
+    cross join lateral (values ('csts', p.csts_id::bigint), ('wdsf', p.wdsf_id::bigint)) link(federation, external_id)
+    join federated.person fp on (fp.federation, fp.external_id) = (link.federation, link.external_id)
+    join federated.competitor_component cc on cc.person_id = fp.id
+    join federated.competition_result r on r.competitor_id = cc.competitor_id
+    join federated.competition c on c.id = r.competition_id
+    where c.start_date >= scoreboard_entries.since
+      and c.start_date < scoreboard_entries.until
+      and c.start_date <= current_date
+      and coalesce(r.completion_status, '') not in ('Excused', 'Noshow')
+    group by p.id
+  ),
   manual as (
     select
       sma.person_id,
@@ -123,14 +138,17 @@ as $$
       coalesce(a.group_total_score, 0)::bigint as group_total_score,
       coalesce(a.event_total_score, 0)::bigint as event_total_score,
       coalesce(m.manual_total_score, 0)::bigint as manual_total_score,
+      coalesce(c.competition_total_score, 0)::bigint as competition_total_score,
       (
         coalesce(a.lesson_total_score, 0)::bigint +
         coalesce(a.group_total_score, 0)::bigint +
         coalesce(a.event_total_score, 0)::bigint +
-        coalesce(m.manual_total_score, 0)::bigint
+        coalesce(m.manual_total_score, 0)::bigint +
+        coalesce(c.competition_total_score, 0)::bigint
       ) as total_score
     from aggregated a
     full join manual m using (person_id)
+    full join competitions c using (person_id)
   )
   select
     person_id,
@@ -140,7 +158,8 @@ as $$
     event_total_score,
     manual_total_score,
     total_score,
-    rank() over (order by total_score desc, person_id) as ranking
+    rank() over (order by total_score desc, person_id) as ranking,
+    competition_total_score
   from totals
   order by total_score desc, person_id;
 $$;

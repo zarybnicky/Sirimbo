@@ -78,7 +78,7 @@ export function Scoreboard() {
                 Practice: '2b',
                 'Jednodenní klubová akce': '3b',
                 'Vícedenní klubová akce': '5b',
-                'Účast na soutěži': <s>2b</s>,
+                'Účast na soutěži': '2b za soutěžní den',
                 'Sportovní aktivita': <s>1b</s>,
               }}
             />
@@ -125,6 +125,9 @@ export function Scoreboard() {
               <span key="events" className="block text-center">
                 Akce
               </span>,
+              <span key="competitions" className="block text-center">
+                Soutěže
+              </span>,
               <span key="total" className="block text-center">
                 Celkem
               </span>,
@@ -168,6 +171,9 @@ export function Scoreboard() {
                   </td>
                   <td className="text-center">
                     {numberFormatter.format(BigInt(entry.eventTotalScore))}
+                  </td>
+                  <td className="text-center">
+                    {numberFormatter.format(BigInt(entry.competitionTotalScore))}
                   </td>
                   <td className="text-center font-bold">
                     {numberFormatter.format(BigInt(entry.totalScore))}

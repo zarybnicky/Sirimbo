@@ -14326,6 +14326,7 @@ type ScoreboardRecord {
   """Reads a single `Cohort` that is related to this `ScoreboardRecord`."""
   cohort: Cohort
   cohortId: BigInt
+  competitionTotalScore: BigInt!
   eventTotalScore: BigInt!
   groupTotalScore: BigInt!
   lessonTotalScore: BigInt!

@@ -11517,6 +11517,7 @@ export type ScoreboardRecord = {
   /** Reads a single `Cohort` that is related to this `ScoreboardRecord`. */
   cohort: Maybe<Cohort>;
   cohortId: Maybe<Scalars['BigInt']['output']>;
+  competitionTotalScore: Scalars['BigInt']['output'];
   eventTotalScore: Scalars['BigInt']['output'];
   groupTotalScore: Scalars['BigInt']['output'];
   lessonTotalScore: Scalars['BigInt']['output'];
@@ -16198,6 +16199,7 @@ export type GraphCacheResolvers = {
   ScoreboardRecord?: {
     cohort?: GraphCacheResolver<WithTypename<ScoreboardRecord>, Record<string, never>, WithTypename<Cohort> | string>,
     cohortId?: GraphCacheResolver<WithTypename<ScoreboardRecord>, Record<string, never>, Scalars['BigInt']['output'] | string>,
+    competitionTotalScore?: GraphCacheResolver<WithTypename<ScoreboardRecord>, Record<string, never>, Scalars['BigInt']['output'] | string>,
     eventTotalScore?: GraphCacheResolver<WithTypename<ScoreboardRecord>, Record<string, never>, Scalars['BigInt']['output'] | string>,
     groupTotalScore?: GraphCacheResolver<WithTypename<ScoreboardRecord>, Record<string, never>, Scalars['BigInt']['output'] | string>,
     lessonTotalScore?: GraphCacheResolver<WithTypename<ScoreboardRecord>, Record<string, never>, Scalars['BigInt']['output'] | string>,
@@ -18801,6 +18803,7 @@ export type GraphCacheUpdaters = {
   ScoreboardRecord?: {
     cohort?: GraphCacheUpdateResolver<Maybe<WithTypename<ScoreboardRecord>>, Record<string, never>>,
     cohortId?: GraphCacheUpdateResolver<Maybe<WithTypename<ScoreboardRecord>>, Record<string, never>>,
+    competitionTotalScore?: GraphCacheUpdateResolver<Maybe<WithTypename<ScoreboardRecord>>, Record<string, never>>,
     eventTotalScore?: GraphCacheUpdateResolver<Maybe<WithTypename<ScoreboardRecord>>, Record<string, never>>,
     groupTotalScore?: GraphCacheUpdateResolver<Maybe<WithTypename<ScoreboardRecord>>, Record<string, never>>,
     lessonTotalScore?: GraphCacheUpdateResolver<Maybe<WithTypename<ScoreboardRecord>>, Record<string, never>>,
