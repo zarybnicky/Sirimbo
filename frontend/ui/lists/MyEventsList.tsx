@@ -54,7 +54,7 @@ export const MyEventsList = React.memo(function MyEventsList() {
       (savedSearch?.condition?.withCompetitions ?? true),
     withBirthdays:
       !!savedSearch?.condition?.withBirthdays && !savedSearch.condition.canRegister,
-    withOtherClubCompetitors: true,
+    withOtherTenantCompetitors: true,
   });
 
   const days = React.useMemo(

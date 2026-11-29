@@ -517,7 +517,7 @@ query CalendarData(
   $registrationLimit: Int = 3
   $offset: Int! = 0
   $withCompetitions: Boolean! = true
-  $withOtherClubCompetitors: Boolean! = false
+  $withOtherTenantCompetitors: Boolean! = false
   $withBirthdays: Boolean! = true
 ) {
   eventConflictsList(startRange: $start, endRange: $end, calendarFilter: $filter, savedSearch: $savedSearch) @include(if: $withConflicts) {
@@ -612,7 +612,7 @@ query CalendarData(
           includeCancelledEntries: false
         }
         orderBy: [DATE_ASC, COMPETITION_ID_ASC, COMPETITOR_ID_ASC]
-      ) @include(if: $withOtherClubCompetitors) { ...CalendarParticipation }
+      ) @include(if: $withOtherTenantCompetitors) { ...CalendarParticipation }
       officials: officialAssignmentsList(
         calendarFilter: $filter
         savedSearch: $savedSearch

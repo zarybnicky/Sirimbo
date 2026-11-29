@@ -113,7 +113,7 @@ export function useCalendarData({
   withAttendance = false,
   withCompetitions = false,
   withBirthdays = false,
-  withOtherClubCompetitors = false,
+  withOtherTenantCompetitors = false,
 }: {
   view: CalendarView;
   date: Date;
@@ -126,7 +126,7 @@ export function useCalendarData({
   withAttendance?: boolean;
   withCompetitions?: boolean;
   withBirthdays?: boolean;
-  withOtherClubCompetitors?: boolean;
+  withOtherTenantCompetitors?: boolean;
 }) {
   const auth = useAuth();
   const onlyConflicts = filters.conflicts;
@@ -167,7 +167,7 @@ export function useCalendarData({
       withCompetitions,
       withBirthdays,
       withSavedSearches,
-      withOtherClubCompetitors: withOtherClubCompetitors && withCompetitions,
+      withOtherTenantCompetitors: withOtherTenantCompetitors && withCompetitions,
       withParticipantOptions: auth.isLoggedIn,
     }),
   });

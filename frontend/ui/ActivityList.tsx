@@ -96,7 +96,7 @@ export const ActivityList = React.memo(function ActivityList({
     withAttendance: true,
     withCompetitions: types.includes('COMPETITION'),
     withBirthdays: types.includes('BIRTHDAY'),
-    withOtherClubCompetitors: true,
+    withOtherTenantCompetitors: true,
   });
 
   const days = React.useMemo(() => {
@@ -274,19 +274,19 @@ export const ActivityList = React.memo(function ActivityList({
                         className: 'rounded-lg border-neutral-6 border p-0',
                       })}
                     >
-                      {events.map((clubEvent) => (
+                      {events.map((e) => (
                         <EventButton
-                          key={clubEvent.id}
-                          event={clubEvent}
+                          key={e.id}
+                          event={e}
                           viewer={viewerId ? 'auto' : 'neutral'}
                           viewerId={viewerId}
                           suffix={
-                            clubEvent.type !== 'LESSON' && (
+                            e.type !== 'LESSON' && (
                               <AttendanceSummary
-                                eventId={clubEvent.id}
-                                items={clubEvent.attendance}
+                                eventId={e.id}
+                                items={e.attendance}
                                 compact={!!cohortId}
-                                future={new Date(clubEvent.since).getTime() > Date.now()}
+                                future={new Date(e.since).getTime() > Date.now()}
                               />
                             )
                           }

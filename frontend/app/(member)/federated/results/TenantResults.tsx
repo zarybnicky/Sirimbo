@@ -22,12 +22,8 @@ import { FacetFilter } from '@/ui/FacetFilter';
 import { formatDateOnly } from '@/ui/format';
 import { inputCls, typographyCls } from '@/ui/style';
 import { FormError } from '@/ui/form';
-import {
-  MissingFederationCouples,
-  MissingFederationMembers,
-} from './FederationSuggestions';
 
-const views = ['year', 'gallery', 'weekend', 'couples', 'members'] as const;
+const views = ['year', 'gallery', 'weekend'] as const;
 const competitorTypes = [
   'COUPLE',
   'SOLO',
@@ -39,37 +35,32 @@ const competitorTypes = [
 ] as const satisfies readonly CompetitorType[];
 const defaultGalleryTypes = competitorTypes.filter((type) => type !== 'TEAM');
 
-export function ClubResults() {
+export function TenantResults() {
   const [filters, setFilters] = useQueryStates(
     { view: parseAsStringLiteral(views).withDefault('year'), page: parseAsInteger },
     { shallow: true, scroll: false },
   );
   return (
     <TabMenu
-      className="mt-8"
       selected={filters.view}
-      onSelect={(view) => void setFilters({ view: view as typeof filters.view, page: undefined })}
+      onSelect={(view) =>
+        void setFilters({ view: view as typeof filters.view, page: undefined })
+      }
     >
       <Tab id="year" title="Úspěchy roku">
-        <ClubResultReport view="year" />
+        <TenantResultReport view="year" />
       </Tab>
       <Tab id="gallery" title="Galerie mistrů">
-        <ClubResultReport view="gallery" />
+        <TenantResultReport view="gallery" />
       </Tab>
       <Tab id="weekend" title="Poslední víkend">
-        <ClubResultReport view="weekend" />
-      </Tab>
-      <Tab id="couples" title="Doplnit páry z ČSTS" requireAdmin>
-        <MissingFederationCouples />
-      </Tab>
-      <Tab id="members" title="Doplnit členy z ČSTS" requireAdmin>
-        <MissingFederationMembers />
+        <TenantResultReport view="weekend" />
       </Tab>
     </TabMenu>
   );
 }
 
-function ClubResultReport({ view }: { view: 'year' | 'gallery' | 'weekend' }) {
+function TenantResultReport({ view }: { view: 'year' | 'gallery' | 'weekend' }) {
   const currentYear = new Date().getFullYear();
   const [filters, setFilters] = useQueryStates(
     {

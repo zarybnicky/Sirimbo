@@ -1,16 +1,16 @@
 import { Layout } from '@/ui/Layout';
 import type { Metadata } from 'next';
-import { Club } from './Club';
+import { Tenant } from './Tenant';
 
 export const metadata: Metadata = {
   title: 'Klub',
   robots: { index: false, follow: false },
 };
 
-export default function ClubPage() {
+export default function TenantPage() {
   return (
     <Layout requireMember>
-      <Club />
+      <Tenant />
     </Layout>
   );
 }

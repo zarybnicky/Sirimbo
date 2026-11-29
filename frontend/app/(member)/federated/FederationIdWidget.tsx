@@ -118,7 +118,7 @@ function FederationIdBackfillWidget({ federation }: { federation: 'csts' | 'wdsf
       {people.map((person) => (
         <div
           key={person.id}
-          className="grid gap-2 border-b border-neutral-4 py-3 text-sm"
+          className="grid gap-1 py-2 text-sm"
         >
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <EntityLink type="person" entity={person} className="font-bold" />
@@ -185,7 +185,7 @@ function FederationIdBackfillWidget({ federation }: { federation: 'csts' | 'wdsf
 
 function FederationIdIssues({ federation }: { federation: Federation }) {
   const auth = useAuth();
-  const showClubs =
+  const showTenants =
     auth.isSystemAdmin || (auth.isAdmin && auth.adminTenantIds.length > 1);
   const [query] = useQuery({
     query: FederationIdIssuesDocument,
@@ -214,7 +214,7 @@ function FederationIdIssues({ federation }: { federation: Federation }) {
       <FormError error={query.error} />
       {groups.length === 0 && <p>Žádná sdílená ani neplatná ID.</p>}
       {groups.map(([id, people]) => (
-        <section key={id} className="grid gap-2 border-b border-neutral-4 pb-3">
+        <section key={id} className="grid gap-1 pb-2">
           <h3 className="font-bold">
             {idLabel} {id}{' '}
             {id > 0 ? (
@@ -241,7 +241,7 @@ function FederationIdIssues({ federation }: { federation: Federation }) {
                     {formatDateOnly(person.birthDate)}
                   </span>
                 )}
-                {showClubs &&
+                {showTenants &&
                   [
                     ...Map.groupBy(
                       [

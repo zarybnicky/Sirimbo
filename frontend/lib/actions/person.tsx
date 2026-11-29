@@ -73,7 +73,7 @@ export const personActions = defineActions<PersonActionItem>()([
     render: ({ item }) => <AddToCohortForm personId={item.id} />,
   },
   {
-    id: 'person.addToClub',
+    id: 'person.addToTenant',
     group: 'add',
     label: 'Přidat do jiného klubu',
     icon: UserPlus,

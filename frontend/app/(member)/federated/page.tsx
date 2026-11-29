@@ -5,8 +5,8 @@ import { PageHeader } from '@/ui/PageHeader';
 import { getRequestContext } from '@/lib/server/tenant';
 import { executeGraphql } from '@/lib/server/graphql';
 import { FederationListDocument } from '@/graphql/Federation';
-import { ClubResults } from './ClubResults';
 import { Metadata } from 'next';
+import { FederationTenantMembers } from './FederationTenantMembers';
 
 export const metadata: Metadata = {
   title: 'Soutěžní data',
@@ -19,8 +19,19 @@ export default async function FederationsPage() {
   const { federationsList: federations } = await executeGraphql(FederationListDocument);
   return (
     <Layout requireMember>
-      <PageHeader title="Soutěžní data" />
-      <Table columns={['Organizace', 'Soutěže', 'Osoby', 'Soutěžící']}>
+      <PageHeader
+        title="Soutěžní data"
+        primary="results"
+        actions={[
+          {
+            id: 'results',
+            key: 'results',
+            label: 'Výsledky klubu',
+            href: '/federated/results',
+          },
+        ]}
+      />
+      <Table columns={['Organizace', 'Soutěže', 'Osoby', 'Soutěžící']} className="mb-4">
         {federations?.map((federation) => (
           <tr key={federation.code}>
             <th scope="row">
@@ -37,7 +48,7 @@ export default async function FederationsPage() {
           </tr>
         ))}
       </Table>
-      <ClubResults />
+      <FederationTenantMembers />
     </Layout>
   );
 }

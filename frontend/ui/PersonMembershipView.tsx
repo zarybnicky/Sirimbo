@@ -32,7 +32,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
 }) {
   const auth = useAuth();
   const { enableStarletImport } = useTenantConfig();
-  const showClubs =
+  const showTenants =
     auth.isSystemAdmin ||
     auth.adminTenantIds.some((id) => id !== auth.currentTenantId);
   const visibleMembership = (x: { tenantId: string }) =>
@@ -136,7 +136,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
       {item.tenantAdministratorsList.filter(visibleMembership).map((item) => (
         <ActionRow key={item.id} actions={tenantAdministratorActionMap.get(item.id)!}>
           <div className="grow gap-2 align-baseline flex flex-wrap justify-between text-sm py-1">
-            <span className="font-bold">{`Správce ${showClubs ? item.tenantName : ''}`}</span>
+            <span className="font-bold">{`Správce ${showTenants ? item.tenantName : ''}`}</span>
             {auth.isAdmin && <span>{formatOpenDateRange(item)}</span>}
           </div>
         </ActionRow>
@@ -145,7 +145,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
       {item.tenantTrainersList.filter(visibleMembership).map((item) => (
         <ActionRow key={item.id} actions={tenantTrainerActionMap.get(item.id)!}>
           <div className="grow gap-x-2 align-baseline flex flex-wrap justify-between text-sm py-1">
-            <span className="font-bold">{`Trenér ${showClubs ? item.tenantName : ''}`}</span>
+            <span className="font-bold">{`Trenér ${showTenants ? item.tenantName : ''}`}</span>
             {auth.isAdmin && (
               <>
                 <div>
@@ -169,7 +169,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
       {item.tenantMembershipsList.filter(visibleMembership).map((item) => (
         <ActionRow key={item.id} actions={tenantMembershipActionMap.get(item.id)!}>
           <div className="grow gap-x-2 align-baseline flex flex-wrap justify-between text-sm py-1">
-            <span className="font-bold">{`Člen ${showClubs ? item.tenantName : ''}`}</span>
+            <span className="font-bold">{`Člen ${showTenants ? item.tenantName : ''}`}</span>
             {auth.isAdmin && <span>{formatOpenDateRange(item)}</span>}
           </div>
         </ActionRow>

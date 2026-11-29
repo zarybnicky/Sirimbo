@@ -1,4 +1,4 @@
-import { TenantDocument, type TenantFeature, UpdateTenantDocument } from '@/graphql/Tenant';
+import { type TenantFeature, UpdateTenantDocument, TenantFormOptionsDocument } from '@/graphql/Tenant';
 import { useAuth } from '@/lib/auth';
 import { CheckboxElement } from '@/ui/fields/checkbox';
 import { checkboxInputCls } from '@/ui/style';
@@ -31,7 +31,9 @@ const Form = z.object({
   czDic: z.string(),
   origins: z
     .string()
-    .refine((x) => x.split(',').every((host) => z.regexes.hostname.test(host.trim()))),
+    .refine((x) =>
+      !x.trim() || x.split(',').every((host) => z.regexes.hostname.test(host.trim())),
+    ),
   address: z
     .object({
       street: z.string().nullish(),
@@ -48,7 +50,7 @@ const Form = z.object({
 export function TenantForm({ tenantId }: { tenantId: string }) {
   const auth = useAuth();
   const [query] = useQuery({
-    query: TenantDocument,
+    query: TenantFormOptionsDocument,
     variables: { tenantId },
   });
   const { onSuccess } = useFormResult();
@@ -60,7 +62,7 @@ export function TenantForm({ tenantId }: { tenantId: string }) {
     values: tenant
       ? {
           ...tenant,
-          features: tenant.features.filter((feature) => feature !== null),
+          features: tenant.features.filter((x) => x !== null),
           cstsId: tenant.cstsId?.toString() ?? null,
           origins: tenant.origins.join(', '),
         }
@@ -80,16 +82,16 @@ export function TenantForm({ tenantId }: { tenantId: string }) {
         id: tenantId,
         patch: {
           ...details,
-          ...(auth.isSystemAdmin && {
-            features,
-            origins: origins
-              .split(',')
-              .map((host) => host.trim().toLowerCase().replace(/\.$/, '')),
-          }),
           cstsId: values.cstsId ? Number(values.cstsId) : null,
           address: Object.values(values.address ?? {}).some(Boolean)
             ? values.address
             : null,
+          ...(auth.isSystemAdmin && {
+            features,
+            origins: origins.trim()
+              ? origins.split(',').map((host) => host.trim().toLowerCase().replace(/\.$/, ''))
+              : [],
+          }),
         },
       },
     });

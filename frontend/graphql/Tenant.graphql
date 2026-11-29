@@ -46,20 +46,7 @@ query Tenants {
   }
 }
 
-query Tenant($tenantId: BigInt!) {
-  tenant(id: $tenantId) {
-    ...Tenant
-  }
-  clubs: federationClubs(first: 300, orderBy: NAME_ASC) {
-    nodes {
-      id
-      externalId
-      name
-    }
-  }
-}
-
-query Club($showInLists: Boolean) {
+query Tenant($showInLists: Boolean) {
   tenant: getCurrentTenant {
     ...Tenant
     tenantAdministratorsList(condition: { status: ACTIVE }, orderBy: SINCE_ASC) {
@@ -74,12 +61,11 @@ query Club($showInLists: Boolean) {
   }
 }
 
-query TenantFormOptions {
-  tenant: getCurrentTenant {
-    id
-    cstsId
+query TenantFormOptions($tenantId: BigInt!) {
+  tenant(id: $tenantId) {
+    ...Tenant
   }
-  clubs: federationClubs(first: 300, condition: { federation: "csts" }, orderBy: NAME_ASC) {
+  clubs: federationClubs(first: 300, orderBy: NAME_ASC) {
     nodes {
       id
       externalId

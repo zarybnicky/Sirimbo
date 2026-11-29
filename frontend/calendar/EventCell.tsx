@@ -11,7 +11,7 @@ import { EventConflictsBadge } from '@/calendar/EventConflictsBadge';
 import { Cake } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 
-type EventCellProps = {
+type CalendarCellProps = {
   style?: React.CSSProperties;
   className?: string;
   event: CalendarEvent;
@@ -19,19 +19,19 @@ type EventCellProps = {
   continuesAfter: boolean;
 };
 
-function EventCell({ event, ...props }: EventCellProps) {
-  if (event.kind === 'birthday') return <BirthdayEventCell event={event} {...props} />;
-  if (event.kind === 'competition') return <CompetitionEventCell event={event} {...props} />;
-  return <ClubEventCell event={event} {...props} />;
+export default function CalendarCell({ event, ...props }: CalendarCellProps) {
+  if (event.kind === 'birthday') return <BirthdayCell event={event} {...props} />;
+  if (event.kind === 'competition') return <CompetitionCell event={event} {...props} />;
+  return <EventCell event={event} {...props} />;
 }
 
-function BirthdayEventCell({
+function BirthdayCell({
   style,
   className,
   event,
   continuesPrior,
   continuesAfter,
-}: EventCellProps & { event: Extract<CalendarEvent, { kind: 'birthday' }> }) {
+}: CalendarCellProps & { event: Extract<CalendarEvent, { kind: 'birthday' }> }) {
   return (
     <div
       style={style}
@@ -53,13 +53,13 @@ function BirthdayEventCell({
   );
 }
 
-function CompetitionEventCell({
+function CompetitionCell({
   style,
   className,
   event,
   continuesPrior,
   continuesAfter,
-}: EventCellProps & { event: Extract<CalendarEvent, { kind: 'competition' }> }) {
+}: CalendarCellProps & { event: Extract<CalendarEvent, { kind: 'competition' }> }) {
   return (
     <div
       style={style}
@@ -81,13 +81,13 @@ function CompetitionEventCell({
   );
 }
 
-function ClubEventCell({
+function EventCell({
   style,
   className,
   event,
   continuesPrior,
   continuesAfter,
-}: EventCellProps & { event: Extract<CalendarEvent, { kind: 'event' }> }) {
+}: CalendarCellProps & { event: Extract<CalendarEvent, { kind: 'event' }> }) {
   const auth = useAuth();
   const { instance } = event;
   const canEdit = auth.canManageEvent(instance);
@@ -185,5 +185,3 @@ function ClubEventCell({
     </Popover>
   );
 }
-
-export default EventCell;

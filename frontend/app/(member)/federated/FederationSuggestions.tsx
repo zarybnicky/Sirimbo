@@ -28,6 +28,7 @@ import { Check, Undo2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogTrigger } from '@/ui/dialog';
 import { CreateCoupleForm } from '@/ui/forms/CreateCoupleForm';
 import { CreatePersonDialog } from '@/ui/CreatePersonDialog';
+import { useAuth } from '@/lib/auth';
 
 export function MissingFederationCouples() {
   const [active, setActive] = useState(true);
@@ -143,8 +144,7 @@ function CoupleSuggestion({
           )}
           {(candidate.latestResultAt || candidate.latestEntryAt) && (
             <span>
-              Poslední soutěž:{' '}
-              {formatDateOnly(candidate.latestResultAt)}
+              Poslední soutěž: {formatDateOnly(candidate.latestResultAt)}
               {candidate.latestEntryAt &&
               candidate.latestEntryAt > new Date().toISOString()
                 ? ' (+ budoucí)'
@@ -205,7 +205,11 @@ function CoupleSuggestion({
 }
 
 export function MissingFederationMembers() {
-  const [tenant] = useQuery({ query: TenantFormOptionsDocument });
+  const auth = useAuth();
+  const [tenant] = useQuery({
+    query: TenantFormOptionsDocument,
+    variables: { tenantId: auth.currentTenantId },
+  });
   const club = tenant.data?.clubs?.nodes.find(
     (c) => c.externalId === tenant.data?.tenant?.cstsId?.toString(),
   );
