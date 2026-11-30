@@ -64,23 +64,27 @@ export function Cohorts() {
                 className={cardCls({ className: 'group break-inside-avoid pl-6' })}
               >
                 <div className="mb-2 flex items-start justify-between gap-3">
-                  <h5 className="text-xl underline">
-                    <EntityLink type="cohort" entity={item} />
-                  </h5>
+                  <div className="flex min-w-0 items-center gap-3">
+                    {item.image && (
+                      <div className="relative size-20 shrink-0 overflow-hidden rounded-full">
+                        <Image
+                          src={item.image.url}
+                          alt=""
+                          fill
+                          sizes="80px"
+                          className="object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h5 className="text-xl underline">
+                        <EntityLink type="cohort" entity={item} />
+                      </h5>
+                      <h6 className="font-bold">{item.location}</h6>
+                    </div>
+                  </div>
                   <ActionGroup actions={cohortActionMap.get(item.id)!} />
                 </div>
-                <h6 className="font-bold mb-2">{item.location}</h6>
-                {item.image && (
-                  <div className="relative mb-3 aspect-video overflow-hidden rounded-md">
-                    <Image
-                      src={item.image.url}
-                      alt=""
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover"
-                    />
-                  </div>
-                )}
 
                 <RichTextView
                   value={item.description
