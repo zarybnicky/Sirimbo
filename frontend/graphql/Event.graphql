@@ -786,3 +786,10 @@ mutation UpdateEventSavedSearch($id: BigInt!, $patch: EventSavedSearchPatch!) {
     }
   }
 }
+
+query EventDailySummary($start: Datetime!, $end: Datetime!, $filter: CalendarFilterInput, $savedSearch: BigInt, $timezone: String!) {
+  eventDailySummary(startRange: $start, endRange: $end, calendarFilter: $filter, savedSearch: $savedSearch, summaryTimezone: $timezone) {
+    days { day eventType count }
+    spans { id name eventType startDate endDate }
+  }
+}

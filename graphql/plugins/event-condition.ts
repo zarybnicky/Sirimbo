@@ -16,6 +16,8 @@ const calendarConditions: Record<string, string> = {
   'FederationEvent.participationsList': 'CompetitionParticipationCondition',
   'FederationEvent.officialAssignmentsList': 'OfficialAssignmentCondition',
   'Event.registrationsList': 'EventRegistrationCondition',
+  'Query.eventTrainerSummaryList': 'EventSearchConditionInput',
+  'Query.eventDailySummary': 'EventSearchConditionInput',
   'Query.eventFacetsList': 'EventSearchConditionInput',
   'Query.eventConflictsList': 'EventSearchConditionInput',
 };
@@ -76,6 +78,7 @@ const savedSearchPlugin = wrapPlans(
             only_mine: filter.onlyMine,
             relevant_only: filter.relevantOnly,
             can_register: filter.canRegister,
+            with_competitions: filter.withCompetitions,
           };
         }
         if (filter == null) return [native];
@@ -138,11 +141,20 @@ const savedSearchPlugin = wrapPlans(
     ));
 
     if (conditionType === 'EventSearchConditionInput') {
-      const resource = build.input.pgRegistry.pgResources[fieldName === 'eventConflictsList' ? 'event_conflicts' : 'event_facets']!;
+      const resources: Record<string, string> = {
+        eventConflictsList: 'event_conflicts',
+        eventFacetsList: 'event_facets',
+        eventTrainerSummaryList: 'event_trainer_summary',
+        eventDailySummary: 'event_daily_summary',
+      };
+      const resource = build.input.pgRegistry.pgResources[resources[fieldName]!]!;
       return resource.execute([
         { step: args.getRaw('startRange'), pgCodec: TYPES.timestamptz },
         { step: args.getRaw('endRange'), pgCodec: TYPES.timestamptz },
         { step: $condition, pgCodec: resource.parameters![2]!.codec },
+        ...(fieldName === 'eventDailySummary'
+          ? [{ name: 'summary_timezone', step: args.getRaw('summaryTimezone'), pgCodec: TYPES.text }]
+          : []),
       ]);
     }
     const $field = plan();

@@ -46,7 +46,19 @@ query Tenants {
   }
 }
 
-query Tenant($showInLists: Boolean) {
+query Tenant($showInLists: Boolean, $start: Datetime, $end: Datetime, $withTrainerSummary: Boolean! = false) {
+  eventTrainerSummaryList(startRange: $start, endRange: $end) @include(if: $withTrainerSummary) {
+    personId
+    groupCount
+    lessonCount
+    attendance {
+      personId
+      filledEvents
+      partiallyFilledEvents
+      unfilledEvents
+      person { id name }
+    }
+  }
   tenant: getCurrentTenant {
     ...Tenant
     tenantAdministratorsList(condition: { status: ACTIVE }, orderBy: SINCE_ASC) {

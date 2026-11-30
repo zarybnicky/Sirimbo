@@ -4825,6 +4825,15 @@ export type EventApproxPriceRecord = {
   currency: Maybe<Scalars['String']['output']>;
 };
 
+export type EventCalendarSpan = {
+  __typename?: 'EventCalendarSpan';
+  endDate: Scalars['Date']['output'];
+  eventType: Scalars['String']['output'];
+  id: Scalars['String']['output'];
+  name: Maybe<Scalars['String']['output']>;
+  startDate: Scalars['Date']['output'];
+};
+
 export type EventCapacityUnit =
   | 'PEOPLE'
   | 'REGISTRATIONS';
@@ -4907,6 +4916,19 @@ export type EventConflict = {
   secondEventName: Maybe<Scalars['String']['output']>;
   secondSince: Maybe<Scalars['Datetime']['output']>;
   secondUntil: Maybe<Scalars['Datetime']['output']>;
+};
+
+export type EventDailyCount = {
+  __typename?: 'EventDailyCount';
+  count: Scalars['Int']['output'];
+  day: Scalars['Date']['output'];
+  eventType: Scalars['String']['output'];
+};
+
+export type EventDailySummaryResult = {
+  __typename?: 'EventDailySummaryResult';
+  days: Array<EventDailyCount>;
+  spans: Array<EventCalendarSpan>;
 };
 
 /** An input for mutations affecting `EventDetailsInputRecord` */
@@ -5564,6 +5586,14 @@ export type EventTrainerInputRecordInput = {
 export type EventTrainerPersonIdCondition =
   { eq: Scalars['BigInt']['input']; eqIn?: never; }
   |  { eq?: never; eqIn: Array<InputMaybe<Scalars['BigInt']['input']>>; };
+
+export type EventTrainerSummaryRecord = {
+  __typename?: 'EventTrainerSummaryRecord';
+  attendance: Maybe<TrainerGroupAttendanceCompletion>;
+  groupCount: Maybe<Scalars['Int']['output']>;
+  lessonCount: Maybe<Scalars['Int']['output']>;
+  personId: Maybe<Scalars['BigInt']['output']>;
+};
 
 /** Methods to use when ordering `EventTrainer`. */
 export type EventTrainersOrderBy =
@@ -9889,6 +9919,7 @@ export type Query = {
   /** Get a single `Event`. */
   event: Maybe<Event>;
   eventConflictsList: Maybe<Array<EventConflict>>;
+  eventDailySummary: Maybe<EventDailySummaryResult>;
   eventFacetsList: Maybe<Array<EventFacetsRecord>>;
   /** Get a single `EventRegistration`. */
   eventRegistration: Maybe<EventRegistration>;
@@ -9902,6 +9933,7 @@ export type Query = {
   eventSavedSearchesList: Maybe<Array<EventSavedSearch>>;
   /** Get a single `EventSeries`. */
   eventSeries: Maybe<EventSeries>;
+  eventTrainerSummaryList: Maybe<Array<EventTrainerSummaryRecord>>;
   /** Reads a set of `Event`. */
   eventsList: Maybe<Array<Event>>;
   /** Get a single `Federation`. */
@@ -10483,6 +10515,17 @@ export type QueryEventConflictsListArgs = {
 
 
 /** The root query type which gives access points into the data universe. */
+export type QueryEventDailySummaryArgs = {
+  calendarFilter?: InputMaybe<CalendarFilterInput>;
+  condition?: InputMaybe<EventSearchConditionInput>;
+  endRange?: InputMaybe<Scalars['Datetime']['input']>;
+  savedSearch?: InputMaybe<Scalars['BigInt']['input']>;
+  startRange?: InputMaybe<Scalars['Datetime']['input']>;
+  summaryTimezone?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+/** The root query type which gives access points into the data universe. */
 export type QueryEventFacetsListArgs = {
   calendarFilter?: InputMaybe<CalendarFilterInput>;
   condition?: InputMaybe<EventSearchConditionInput>;
@@ -10539,6 +10582,18 @@ export type QueryEventSavedSearchesListArgs = {
 /** The root query type which gives access points into the data universe. */
 export type QueryEventSeriesArgs = {
   id: Scalars['BigInt']['input'];
+};
+
+
+/** The root query type which gives access points into the data universe. */
+export type QueryEventTrainerSummaryListArgs = {
+  calendarFilter?: InputMaybe<CalendarFilterInput>;
+  condition?: InputMaybe<EventSearchConditionInput>;
+  endRange?: InputMaybe<Scalars['Datetime']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  savedSearch?: InputMaybe<Scalars['BigInt']['input']>;
+  startRange?: InputMaybe<Scalars['Datetime']['input']>;
 };
 
 
@@ -13997,7 +14052,10 @@ export type GraphCacheKeysConfig = {
   DeleteUserProxyPayload?: (data: WithTypename<DeleteUserProxyPayload>) => null | string,
   Event?: (data: WithTypename<Event>) => null | string,
   EventApproxPriceRecord?: (data: WithTypename<EventApproxPriceRecord>) => null | string,
+  EventCalendarSpan?: (data: WithTypename<EventCalendarSpan>) => null | string,
   EventConflict?: (data: WithTypename<EventConflict>) => null | string,
+  EventDailyCount?: (data: WithTypename<EventDailyCount>) => null | string,
+  EventDailySummaryResult?: (data: WithTypename<EventDailySummaryResult>) => null | string,
   EventEdge?: (data: WithTypename<EventEdge>) => null | string,
   EventFacetsRecord?: (data: WithTypename<EventFacetsRecord>) => null | string,
   EventLessonRequest?: (data: WithTypename<EventLessonRequest>) => null | string,
@@ -14014,6 +14072,7 @@ export type GraphCacheKeysConfig = {
   EventStat?: (data: WithTypename<EventStat>) => null | string,
   EventTargetCohort?: (data: WithTypename<EventTargetCohort>) => null | string,
   EventTrainer?: (data: WithTypename<EventTrainer>) => null | string,
+  EventTrainerSummaryRecord?: (data: WithTypename<EventTrainerSummaryRecord>) => null | string,
   Federation?: (data: WithTypename<Federation>) => null | string,
   FederationClub?: (data: WithTypename<FederationClub>) => null | string,
   FederationClubConnection?: (data: WithTypename<FederationClubConnection>) => null | string,
@@ -14225,6 +14284,7 @@ export type GraphCacheResolvers = {
     dancesList?: GraphCacheResolver<WithTypename<Query>, QueryDancesListArgs, Array<WithTypename<Dance> | string>>,
     event?: GraphCacheResolver<WithTypename<Query>, QueryEventArgs, WithTypename<Event> | string>,
     eventConflictsList?: GraphCacheResolver<WithTypename<Query>, QueryEventConflictsListArgs, Array<WithTypename<EventConflict> | string>>,
+    eventDailySummary?: GraphCacheResolver<WithTypename<Query>, QueryEventDailySummaryArgs, WithTypename<EventDailySummaryResult> | string>,
     eventFacetsList?: GraphCacheResolver<WithTypename<Query>, QueryEventFacetsListArgs, Array<WithTypename<EventFacetsRecord> | string>>,
     eventRegistration?: GraphCacheResolver<WithTypename<Query>, QueryEventRegistrationArgs, WithTypename<EventRegistration> | string>,
     eventRegistrations?: GraphCacheResolver<WithTypename<Query>, QueryEventRegistrationsArgs, WithTypename<EventRegistrationConnection> | string>,
@@ -14232,6 +14292,7 @@ export type GraphCacheResolvers = {
     eventSavedSearch?: GraphCacheResolver<WithTypename<Query>, QueryEventSavedSearchArgs, WithTypename<EventSavedSearch> | string>,
     eventSavedSearchesList?: GraphCacheResolver<WithTypename<Query>, QueryEventSavedSearchesListArgs, Array<WithTypename<EventSavedSearch> | string>>,
     eventSeries?: GraphCacheResolver<WithTypename<Query>, QueryEventSeriesArgs, WithTypename<EventSeries> | string>,
+    eventTrainerSummaryList?: GraphCacheResolver<WithTypename<Query>, QueryEventTrainerSummaryListArgs, Array<WithTypename<EventTrainerSummaryRecord> | string>>,
     eventsList?: GraphCacheResolver<WithTypename<Query>, QueryEventsListArgs, Array<WithTypename<Event> | string>>,
     federation?: GraphCacheResolver<WithTypename<Query>, QueryFederationArgs, WithTypename<Federation> | string>,
     federationClub?: GraphCacheResolver<WithTypename<Query>, QueryFederationClubArgs, WithTypename<FederationClub> | string>,
@@ -15255,6 +15316,13 @@ export type GraphCacheResolvers = {
     amount?: GraphCacheResolver<WithTypename<EventApproxPriceRecord>, Record<string, never>, Scalars['BigFloat']['output'] | string>,
     currency?: GraphCacheResolver<WithTypename<EventApproxPriceRecord>, Record<string, never>, Scalars['String']['output'] | string>
   },
+  EventCalendarSpan?: {
+    endDate?: GraphCacheResolver<WithTypename<EventCalendarSpan>, Record<string, never>, Scalars['Date']['output'] | string>,
+    eventType?: GraphCacheResolver<WithTypename<EventCalendarSpan>, Record<string, never>, Scalars['String']['output'] | string>,
+    id?: GraphCacheResolver<WithTypename<EventCalendarSpan>, Record<string, never>, Scalars['String']['output'] | string>,
+    name?: GraphCacheResolver<WithTypename<EventCalendarSpan>, Record<string, never>, Scalars['String']['output'] | string>,
+    startDate?: GraphCacheResolver<WithTypename<EventCalendarSpan>, Record<string, never>, Scalars['Date']['output'] | string>
+  },
   EventConflict?: {
     firstEvent?: GraphCacheResolver<WithTypename<EventConflict>, Record<string, never>, WithTypename<Event> | string>,
     firstEventId?: GraphCacheResolver<WithTypename<EventConflict>, Record<string, never>, Scalars['BigInt']['output'] | string>,
@@ -15270,6 +15338,15 @@ export type GraphCacheResolvers = {
     secondEventName?: GraphCacheResolver<WithTypename<EventConflict>, Record<string, never>, Scalars['String']['output'] | string>,
     secondSince?: GraphCacheResolver<WithTypename<EventConflict>, Record<string, never>, Scalars['Datetime']['output'] | string>,
     secondUntil?: GraphCacheResolver<WithTypename<EventConflict>, Record<string, never>, Scalars['Datetime']['output'] | string>
+  },
+  EventDailyCount?: {
+    count?: GraphCacheResolver<WithTypename<EventDailyCount>, Record<string, never>, Scalars['Int']['output'] | string>,
+    day?: GraphCacheResolver<WithTypename<EventDailyCount>, Record<string, never>, Scalars['Date']['output'] | string>,
+    eventType?: GraphCacheResolver<WithTypename<EventDailyCount>, Record<string, never>, Scalars['String']['output'] | string>
+  },
+  EventDailySummaryResult?: {
+    days?: GraphCacheResolver<WithTypename<EventDailySummaryResult>, Record<string, never>, Array<WithTypename<EventDailyCount> | string>>,
+    spans?: GraphCacheResolver<WithTypename<EventDailySummaryResult>, Record<string, never>, Array<WithTypename<EventCalendarSpan> | string>>
   },
   EventEdge?: {
     cursor?: GraphCacheResolver<WithTypename<EventEdge>, Record<string, never>, Scalars['Cursor']['output'] | string>,
@@ -15411,6 +15488,12 @@ export type GraphCacheResolvers = {
     tenantId?: GraphCacheResolver<WithTypename<EventTrainer>, Record<string, never>, Scalars['BigInt']['output'] | string>,
     tenantTrainer?: GraphCacheResolver<WithTypename<EventTrainer>, Record<string, never>, WithTypename<TenantTrainer> | string>,
     updatedAt?: GraphCacheResolver<WithTypename<EventTrainer>, Record<string, never>, Scalars['Datetime']['output'] | string>
+  },
+  EventTrainerSummaryRecord?: {
+    attendance?: GraphCacheResolver<WithTypename<EventTrainerSummaryRecord>, Record<string, never>, WithTypename<TrainerGroupAttendanceCompletion> | string>,
+    groupCount?: GraphCacheResolver<WithTypename<EventTrainerSummaryRecord>, Record<string, never>, Scalars['Int']['output'] | string>,
+    lessonCount?: GraphCacheResolver<WithTypename<EventTrainerSummaryRecord>, Record<string, never>, Scalars['Int']['output'] | string>,
+    personId?: GraphCacheResolver<WithTypename<EventTrainerSummaryRecord>, Record<string, never>, Scalars['BigInt']['output'] | string>
   },
   Federation?: {
     clubs?: GraphCacheResolver<WithTypename<Federation>, FederationClubsArgs, WithTypename<FederationClubConnection> | string>,
@@ -16744,6 +16827,7 @@ export type GraphCacheUpdaters = {
     dancesList?: GraphCacheUpdateResolver<{ dancesList: Maybe<Array<WithTypename<Dance>>> }, QueryDancesListArgs>,
     event?: GraphCacheUpdateResolver<{ event: Maybe<WithTypename<Event>> }, QueryEventArgs>,
     eventConflictsList?: GraphCacheUpdateResolver<{ eventConflictsList: Maybe<Array<WithTypename<EventConflict>>> }, QueryEventConflictsListArgs>,
+    eventDailySummary?: GraphCacheUpdateResolver<{ eventDailySummary: Maybe<WithTypename<EventDailySummaryResult>> }, QueryEventDailySummaryArgs>,
     eventFacetsList?: GraphCacheUpdateResolver<{ eventFacetsList: Maybe<Array<WithTypename<EventFacetsRecord>>> }, QueryEventFacetsListArgs>,
     eventRegistration?: GraphCacheUpdateResolver<{ eventRegistration: Maybe<WithTypename<EventRegistration>> }, QueryEventRegistrationArgs>,
     eventRegistrations?: GraphCacheUpdateResolver<{ eventRegistrations: Maybe<WithTypename<EventRegistrationConnection>> }, QueryEventRegistrationsArgs>,
@@ -16751,6 +16835,7 @@ export type GraphCacheUpdaters = {
     eventSavedSearch?: GraphCacheUpdateResolver<{ eventSavedSearch: Maybe<WithTypename<EventSavedSearch>> }, QueryEventSavedSearchArgs>,
     eventSavedSearchesList?: GraphCacheUpdateResolver<{ eventSavedSearchesList: Maybe<Array<WithTypename<EventSavedSearch>>> }, QueryEventSavedSearchesListArgs>,
     eventSeries?: GraphCacheUpdateResolver<{ eventSeries: Maybe<WithTypename<EventSeries>> }, QueryEventSeriesArgs>,
+    eventTrainerSummaryList?: GraphCacheUpdateResolver<{ eventTrainerSummaryList: Maybe<Array<WithTypename<EventTrainerSummaryRecord>>> }, QueryEventTrainerSummaryListArgs>,
     eventsList?: GraphCacheUpdateResolver<{ eventsList: Maybe<Array<WithTypename<Event>>> }, QueryEventsListArgs>,
     federation?: GraphCacheUpdateResolver<{ federation: Maybe<WithTypename<Federation>> }, QueryFederationArgs>,
     federationClub?: GraphCacheUpdateResolver<{ federationClub: Maybe<WithTypename<FederationClub>> }, QueryFederationClubArgs>,
@@ -17859,6 +17944,13 @@ export type GraphCacheUpdaters = {
     amount?: GraphCacheUpdateResolver<Maybe<WithTypename<EventApproxPriceRecord>>, Record<string, never>>,
     currency?: GraphCacheUpdateResolver<Maybe<WithTypename<EventApproxPriceRecord>>, Record<string, never>>
   },
+  EventCalendarSpan?: {
+    endDate?: GraphCacheUpdateResolver<Maybe<WithTypename<EventCalendarSpan>>, Record<string, never>>,
+    eventType?: GraphCacheUpdateResolver<Maybe<WithTypename<EventCalendarSpan>>, Record<string, never>>,
+    id?: GraphCacheUpdateResolver<Maybe<WithTypename<EventCalendarSpan>>, Record<string, never>>,
+    name?: GraphCacheUpdateResolver<Maybe<WithTypename<EventCalendarSpan>>, Record<string, never>>,
+    startDate?: GraphCacheUpdateResolver<Maybe<WithTypename<EventCalendarSpan>>, Record<string, never>>
+  },
   EventConflict?: {
     firstEvent?: GraphCacheUpdateResolver<Maybe<WithTypename<EventConflict>>, Record<string, never>>,
     firstEventId?: GraphCacheUpdateResolver<Maybe<WithTypename<EventConflict>>, Record<string, never>>,
@@ -17874,6 +17966,15 @@ export type GraphCacheUpdaters = {
     secondEventName?: GraphCacheUpdateResolver<Maybe<WithTypename<EventConflict>>, Record<string, never>>,
     secondSince?: GraphCacheUpdateResolver<Maybe<WithTypename<EventConflict>>, Record<string, never>>,
     secondUntil?: GraphCacheUpdateResolver<Maybe<WithTypename<EventConflict>>, Record<string, never>>
+  },
+  EventDailyCount?: {
+    count?: GraphCacheUpdateResolver<Maybe<WithTypename<EventDailyCount>>, Record<string, never>>,
+    day?: GraphCacheUpdateResolver<Maybe<WithTypename<EventDailyCount>>, Record<string, never>>,
+    eventType?: GraphCacheUpdateResolver<Maybe<WithTypename<EventDailyCount>>, Record<string, never>>
+  },
+  EventDailySummaryResult?: {
+    days?: GraphCacheUpdateResolver<Maybe<WithTypename<EventDailySummaryResult>>, Record<string, never>>,
+    spans?: GraphCacheUpdateResolver<Maybe<WithTypename<EventDailySummaryResult>>, Record<string, never>>
   },
   EventEdge?: {
     cursor?: GraphCacheUpdateResolver<Maybe<WithTypename<EventEdge>>, Record<string, never>>,
@@ -18015,6 +18116,12 @@ export type GraphCacheUpdaters = {
     tenantId?: GraphCacheUpdateResolver<Maybe<WithTypename<EventTrainer>>, Record<string, never>>,
     tenantTrainer?: GraphCacheUpdateResolver<Maybe<WithTypename<EventTrainer>>, Record<string, never>>,
     updatedAt?: GraphCacheUpdateResolver<Maybe<WithTypename<EventTrainer>>, Record<string, never>>
+  },
+  EventTrainerSummaryRecord?: {
+    attendance?: GraphCacheUpdateResolver<Maybe<WithTypename<EventTrainerSummaryRecord>>, Record<string, never>>,
+    groupCount?: GraphCacheUpdateResolver<Maybe<WithTypename<EventTrainerSummaryRecord>>, Record<string, never>>,
+    lessonCount?: GraphCacheUpdateResolver<Maybe<WithTypename<EventTrainerSummaryRecord>>, Record<string, never>>,
+    personId?: GraphCacheUpdateResolver<Maybe<WithTypename<EventTrainerSummaryRecord>>, Record<string, never>>
   },
   Federation?: {
     clubs?: GraphCacheUpdateResolver<Maybe<WithTypename<Federation>>, FederationClubsArgs>,

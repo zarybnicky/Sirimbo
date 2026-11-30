@@ -5978,6 +5978,14 @@ type EventApproxPriceRecord {
   currency: String
 }
 
+type EventCalendarSpan {
+  endDate: Date!
+  eventType: String!
+  id: String!
+  name: String
+  startDate: Date!
+}
+
 enum EventCapacityUnit {
   PEOPLE
   REGISTRATIONS
@@ -6090,6 +6098,17 @@ type EventConflict {
   secondEventName: String
   secondSince: Datetime
   secondUntil: Datetime
+}
+
+type EventDailyCount {
+  count: Int!
+  day: Date!
+  eventType: String!
+}
+
+type EventDailySummaryResult {
+  days: [EventDailyCount!]!
+  spans: [EventCalendarSpan!]!
 }
 
 """An input for mutations affecting `EventDetailsInputRecord`"""
@@ -6865,6 +6884,13 @@ input EventTrainerInputRecordInput {
 input EventTrainerPersonIdCondition @oneOf {
   eq: BigInt
   eqIn: [BigInt]
+}
+
+type EventTrainerSummaryRecord {
+  attendance: TrainerGroupAttendanceCompletion
+  groupCount: Int
+  lessonCount: Int
+  personId: BigInt
 }
 
 """Methods to use when ordering `EventTrainer`."""
@@ -13055,6 +13081,19 @@ type Query {
     savedSearch: BigInt
     startRange: Datetime
   ): [EventConflict!]
+  eventDailySummary(
+    """Apply calendar selectors in addition to the native condition."""
+    calendarFilter: CalendarFilterInput
+    condition: EventSearchConditionInput
+    endRange: Datetime
+
+    """
+    Apply one of your saved searches within the current tenant, replacing calendarFilter.
+    """
+    savedSearch: BigInt
+    startRange: Datetime
+    summaryTimezone: String
+  ): EventDailySummaryResult
   eventFacetsList(
     """Apply calendar selectors in addition to the native condition."""
     calendarFilter: CalendarFilterInput
@@ -13145,6 +13184,24 @@ type Query {
 
   """Get a single `EventSeries`."""
   eventSeries(id: BigInt!): EventSeries
+  eventTrainerSummaryList(
+    """Apply calendar selectors in addition to the native condition."""
+    calendarFilter: CalendarFilterInput
+    condition: EventSearchConditionInput
+    endRange: Datetime
+
+    """Only read the first `n` values of the set."""
+    first: Int
+
+    """Skip the first `n` values."""
+    offset: Int
+
+    """
+    Apply one of your saved searches within the current tenant, replacing calendarFilter.
+    """
+    savedSearch: BigInt
+    startRange: Datetime
+  ): [EventTrainerSummaryRecord!]
 
   """Reads a set of `Event`."""
   eventsList(

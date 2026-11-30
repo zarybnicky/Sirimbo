@@ -1,5 +1,9 @@
 'use client';
 
+import { useState } from 'react';
+import { OverviewCalendar } from '@/calendar/OverviewCalendar';
+import { PeriodPicker, getPeriodRange, type PeriodValue } from '@/ui/PeriodPicker';
+import { TrainerActivity } from './TrainerActivity';
 import { MembershipApplicationsDocument } from '@/graphql/MembershipApplication';
 import { TenantDocument } from '@/graphql/Tenant';
 import { useActionMap, useActions } from '@/lib/actions';
@@ -27,10 +31,19 @@ import { useQuery } from 'urql';
 
 export function Tenant() {
   const auth = useAuth();
-  const [{ data }] = useQuery({
+  const [period, setPeriod] = useState<PeriodValue>(() => ({
+    unit: 'month',
+    date: new Date(),
+  }));
+  const range = getPeriodRange(period.unit, period.date);
+
+  const [{ data, fetching, error }] = useQuery({
     query: TenantDocument,
     variables: {
       showInLists: auth.isAdmin ? undefined : true,
+      start: range?.since.toISOString(),
+      end: range?.until.toISOString(),
+      withTrainerSummary: auth.isAdmin,
     },
   });
   const [{ data: applications }] = useQuery({
@@ -77,6 +90,22 @@ export function Tenant() {
           </DialogContent>
         </Dialog>
       ))}
+
+      {auth.isAdmin && (
+        <section className="my-4 space-y-3" aria-busy={fetching}>
+          <h2 className="text-lg font-bold">Aktivita trenérů</h2>
+          <PeriodPicker name="trainer-period" value={period} onChange={setPeriod} />
+          {error && (
+            <p role="alert" className="text-danger-11">
+              {error.message}
+            </p>
+          )}
+          <div className="flex flex-wrap items-start gap-6">
+            <TrainerActivity data={data} />
+            <OverviewCalendar initialMonth={period.date} />
+          </div>
+        </section>
+      )}
 
       <Collapsible.Root>
         <h2>

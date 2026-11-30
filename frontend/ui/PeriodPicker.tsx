@@ -97,39 +97,55 @@ export function PeriodPicker({
       onChange={(unit) => onChange({ ...value, unit })}
     >
       {range && (
-        <div className="flex basis-full flex-wrap items-center gap-2 lg:ml-auto lg:basis-auto">
-          <button
-            type="button"
-            className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
-            onClick={() => onChange(movePeriod(value, -1))}
-          >
-            <ChevronLeft aria-hidden />
-          </button>
-          <span className="text-xs font-medium tabular-nums text-neutral-12">
-            {value.unit === 'schoolyear'
-              ? `${range.since.getFullYear()}/${range.until.getFullYear()}`
-              : value.unit === 'month'
-                ? capitalize(monthFormatter.format(range.since))
-                : fullDateFormatter
-                    .formatRange(range.since, addDays(range.until, -1))
-                    .replaceAll(/\s+/g, ' ')}
-          </span>
-          <button
-            type="button"
-            className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
-            onClick={() => onChange(movePeriod(value, 1))}
-          >
-            <ChevronRight aria-hidden />
-          </button>
-          <button
-            type="button"
-            className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
-            onClick={() => onChange({ ...value, date: new Date() })}
-          >
-            Dnes
-          </button>
+        <div className="basis-full lg:ml-auto lg:basis-auto">
+          <PeriodNavigation value={value} onChange={onChange} />
         </div>
       )}
     </FacetRadioGroup>
+  );
+}
+
+export function PeriodNavigation({
+  value,
+  onChange,
+}: {
+  value: PeriodValue;
+  onChange: (value: PeriodValue) => void;
+}) {
+  const range = getPeriodRange(value.unit, value.date);
+  if (!range) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
+        onClick={() => onChange(movePeriod(value, -1))}
+      >
+        <ChevronLeft aria-hidden />
+      </button>
+      <span className="text-xs font-medium tabular-nums text-neutral-12">
+        {value.unit === 'schoolyear'
+          ? `${range.since.getFullYear()}/${range.until.getFullYear()}`
+          : value.unit === 'month'
+            ? capitalize(monthFormatter.format(range.since))
+            : fullDateFormatter
+                .formatRange(range.since, addDays(range.until, -1))
+                .replaceAll(/\s+/g, ' ')}
+      </span>
+      <button
+        type="button"
+        className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
+        onClick={() => onChange(movePeriod(value, 1))}
+      >
+        <ChevronRight aria-hidden />
+      </button>
+      <button
+        type="button"
+        className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
+        onClick={() => onChange({ ...value, date: new Date() })}
+      >
+        Dnes
+      </button>
+    </div>
   );
 }

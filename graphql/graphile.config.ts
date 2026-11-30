@@ -48,6 +48,7 @@ const preset: GraphileConfig.Preset = {
       Event: { managerPersonIds: '[!]!' },
       FederationEventFacet: { years: '[!]!' },
       EventFacetsRecord: { facet: '!' },
+      EventDailySummaryResult: { days: '[!]!', spans: '[!]!' },
       PersonFacetsRecord: { facet: '!' },
       PaymentFacetsRecord: { facet: '!' },
       TransactionFacetsRecord: { facet: '!' },

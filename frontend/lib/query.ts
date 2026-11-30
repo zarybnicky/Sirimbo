@@ -278,6 +278,9 @@ const cacheConfig: Partial<GraphCacheConfig> = {
         cache.invalidate({ __typename: 'Announcement', id: args.input.id });
       },
 
+      updateAttendance(_result, _args, cache) {
+        invalidateQueryFields(cache, ['eventTrainerSummaryList', 'trainerGroupAttendanceCompletionList']);
+      },
       setEventRegistration(_result, args, cache, _info) {
         if (args.input.eventId) {
           cache.invalidate({
@@ -285,7 +288,7 @@ const cacheConfig: Partial<GraphCacheConfig> = {
             id: args.input.eventId,
           });
         }
-        invalidateQueryFields(cache, ['eventFacetsList']);
+        invalidateQueryFields(cache, ['eventFacetsList', 'eventTrainerSummaryList', 'eventDailySummary']);
       },
       setEventSharing(_result, args, cache, _info) {
         if (args.input.id) {
@@ -296,7 +299,7 @@ const cacheConfig: Partial<GraphCacheConfig> = {
         for (const event of result.updateEventSeries?.eventSeries?.eventsList ?? []) {
           cache.invalidate({ __typename: 'Event', id: event.id });
         }
-        invalidateQueryFields(cache, ['eventOverlaps', 'eventFacetsList']);
+        invalidateQueryFields(cache, ['eventOverlaps', 'eventFacetsList', 'eventTrainerSummaryList', 'eventDailySummary']);
       },
 
       createCouple(_result, args, cache, _info) {
@@ -398,16 +401,16 @@ const cacheConfig: Partial<GraphCacheConfig> = {
 
       deleteEvent(_result, args, cache, _info) {
         cache.invalidate({ __typename: 'Event', id: args.input.id });
-        invalidateQueryFields(cache, ['eventsList', 'eventOverlaps', 'eventFacetsList']);
+        invalidateQueryFields(cache, ['eventsList', 'eventOverlaps', 'eventFacetsList', 'eventTrainerSummaryList', 'eventDailySummary']);
       },
       updateEvent(result, _args, cache, _info) {
         const id = result.updateEvent?.event?.id;
         if (id) cache.invalidate({ __typename: 'Event', id });
-        invalidateQueryFields(cache, ['eventOverlaps', 'eventFacetsList']);
+        invalidateQueryFields(cache, ['eventOverlaps', 'eventFacetsList', 'eventTrainerSummaryList', 'eventDailySummary']);
       },
       moveEvent(_result, _args, cache, info) {
         if (info.optimistic) return;
-        invalidateQueryFields(cache, ['eventOverlaps', 'eventFacetsList']);
+        invalidateQueryFields(cache, ['eventOverlaps', 'eventFacetsList', 'eventTrainerSummaryList', 'eventDailySummary']);
       },
 
       createPerson(_result, _args, cache, _info) {
@@ -430,7 +433,7 @@ const cacheConfig: Partial<GraphCacheConfig> = {
           invalidateQueryFields(cache, ['eventsList']);
         if (args.input.details?.parentId)
           cache.invalidate({ __typename: 'Event', id: args.input.details.parentId }, 'childEventsList');
-        invalidateQueryFields(cache, ['eventOverlaps', 'eventFacetsList']);
+        invalidateQueryFields(cache, ['eventOverlaps', 'eventFacetsList', 'eventTrainerSummaryList', 'eventDailySummary']);
       },
 
       createPersonInvitation(_result, args, cache, _info) {
