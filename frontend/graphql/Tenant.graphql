@@ -46,27 +46,32 @@ query Tenants {
   }
 }
 
-query Tenant($showInLists: Boolean, $start: Datetime, $end: Datetime, $withTrainerSummary: Boolean! = false) {
-  eventTrainerSummaryList(startRange: $start, endRange: $end) @include(if: $withTrainerSummary) {
+query TrainerActivity($start: Datetime, $end: Datetime) {
+  eventTrainerSummaryList(startRange: $start, endRange: $end) @_required {
     personId
     groupCount
     lessonCount
     attendance {
       personId
+      totalEvents
       filledEvents
       partiallyFilledEvents
       unfilledEvents
-      person { id name }
+      person { ...PersonBasic }
     }
   }
   tenant: getCurrentTenant {
-    ...Tenant
-    tenantAdministratorsList(condition: { status: ACTIVE }, orderBy: SINCE_ASC) {
-      ...TenantAdministrator
-    }
-    tenantTrainersList(condition: { status: ACTIVE }, orderBy: SINCE_ASC) {
+    id
+    tenantTrainersList(condition: { status: ACTIVE }, orderBy: SINCE_ASC) @_required {
       ...TenantTrainer
+      person { ...PersonBasic }
     }
+  }
+}
+
+query Tenant($showInLists: Boolean) {
+  tenant: getCurrentTenant {
+    ...Tenant
     locationsList(condition: { showInLists: $showInLists }, orderBy: [SHOW_IN_LISTS_DESC, ORDERING_ASC, NAME_ASC, PRIMARY_KEY_ASC]) {
       ...LocationSummary
     }

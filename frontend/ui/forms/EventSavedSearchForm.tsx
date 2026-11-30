@@ -222,14 +222,14 @@ export function EventSavedSearchForm({
         control={control}
         name="condition.locationIds"
         label="Místa"
-        emptyText="Bez omezení místa"
+        emptyText="Jakékoli místo"
         options={options.locations}
       />
       <SelectionElement
         control={control}
         name="condition.cohortId"
         label="Tréninková skupina"
-        emptyText="Bez omezení skupiny"
+        emptyText="Jakákoli skupina"
         options={options.cohorts}
       />
 

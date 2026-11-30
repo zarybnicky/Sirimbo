@@ -82,7 +82,7 @@ export const buttonGroupCls = tv({
 });
 
 export const badgeCls = tv({
-  base: 'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] uppercase',
+  base: 'inline-flex items-center rounded-full px-2 py-0.5 text-xs',
   variants: {
     variant: {
       neutral:

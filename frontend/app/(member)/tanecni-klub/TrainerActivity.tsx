@@ -1,127 +1,205 @@
-import type { TenantQuery } from '@/graphql/Tenant';
-import { EntityLink } from '@/ui/EntityLink';
-import { badgeCls } from '@/ui/style';
+'use client';
 
-export function TrainerActivity({ data }: { data: TenantQuery }) {
-  const rows = (data.eventTrainerSummaryList ?? []).toSorted(
-    (a, b) =>
-      (b?.groupCount ?? 0) +
-      (b?.lessonCount ?? 0) -
-      (a?.groupCount ?? 0) -
-      (a?.lessonCount ?? 0),
+import { useState } from 'react';
+import { useQuery } from 'urql';
+import { PeriodPicker, getPeriodRange, type PeriodValue } from '@/ui/PeriodPicker';
+import { useActionMap } from '@/lib/actions';
+import { personActions } from '@/lib/actions/person';
+import { tenantTrainerActions } from '@/lib/actions/tenantTrainer';
+import { ActionRow } from '@/ui/ActionRow';
+import { TrainerActivityDocument } from '@/graphql/Tenant';
+import { EntityLink } from '@/ui/EntityLink';
+import { badgeCls, buttonCls } from '@/ui/style';
+
+export function TrainerActivity() {
+  const [showInactive, setShowInactive] = useState(false);
+  const [period, setPeriod] = useState<PeriodValue>(() => ({
+    unit: 'month',
+    date: new Date(),
+  }));
+  const range = getPeriodRange(period.unit, period.date);
+
+  const [{ data, error }] = useQuery({
+    query: TrainerActivityDocument,
+    variables: {
+      start: range?.since.toISOString(),
+      end: range?.until.toISOString(),
+    },
+  });
+  const trainers = data?.tenant?.tenantTrainersList ?? [];
+  const trainersByPerson = new Map(
+    trainers.map((trainer) => [trainer.person?.id, trainer]),
   );
-  const max = Math.max(
-    1,
-    ...rows.map((row) => (row?.groupCount ?? 0) + (row?.lessonCount ?? 0)),
+  const rows = (data?.eventTrainerSummaryList ?? []).flatMap((row) => {
+    const person = row?.attendance?.person;
+    return row && person
+      ? {
+          person,
+          trainer: trainersByPerson.get(person.id),
+          total: (row.groupCount ?? 0) + (row.lessonCount ?? 0),
+          groupCount: row.groupCount ?? 0,
+          lessonCount: row.lessonCount ?? 0,
+          attendance: row.attendance,
+        }
+      : [];
+  });
+  if (showInactive) {
+    const activeIds = new Set(rows.map((row) => row.person.id));
+    for (const trainer of trainers) {
+      if (trainer.person && !activeIds.has(trainer.person.id)) {
+        rows.push({
+          person: trainer.person,
+          trainer,
+          total: 0,
+          groupCount: 0,
+          lessonCount: 0,
+          attendance: null,
+        });
+      }
+    }
+  }
+  rows.sort((a, b) => b.total - a.total);
+  const personActionMap = useActionMap(
+    personActions,
+    rows.map((row) => row.person),
   );
+  const trainerActionMap = useActionMap(tenantTrainerActions, trainers);
+  const max = rows[0]?.total ?? 0;
   return (
-    <div className="min-w-0 flex-1 space-y-3">
-      {rows.map((row) => {
-        const person = row?.attendance?.person;
-        if (!row || !person) return null;
-        const groups = row.groupCount ?? 0;
-        const lessons = row.lessonCount ?? 0;
-        const attendance = row.attendance!;
-        const attendanceTotal = Math.max(
-          1,
-          attendance.filledEvents +
-            attendance.partiallyFilledEvents +
-            attendance.unfilledEvents,
-        );
-        const external = data.tenant?.tenantTrainersList.some(
-          (trainer) => trainer.person?.id === person.id && trainer.isExternal,
-        );
-        return (
-          <div
-            key={person.id}
-            className="grid grid-cols-[minmax(7rem,1fr)_minmax(0,2fr)] items-center gap-3 text-sm"
-          >
-            <div className="min-w-0">
-              <EntityLink type="person" entity={person} />
-              {external && (
-                <span className={badgeCls({ className: 'ml-2' })}>Externí</span>
-              )}
-            </div>
-            <div className="min-w-0 space-y-1">
-              <div
-                className="@container/activity relative h-5 text-xs tabular-nums"
-                style={{ width: `${((groups + lessons) / max) * 100}%` }}
+    <section className="@container/trainers my-3 min-w-0 space-y-1">
+      <h2 className="text-lg font-bold">Trenéři</h2>
+      <PeriodPicker value={period} onChange={setPeriod}>
+        <button
+          type="button"
+          aria-pressed={showInactive}
+          className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
+          onClick={() => setShowInactive((value) => !value)}
+        >
+          Zobrazit všechny
+        </button>
+      </PeriodPicker>
+      {error && (
+        <p className="text-danger-11">
+          {error.message}
+        </p>
+      )}
+
+      <div className="grid gap-y-2 @min-[40rem]/trainers:grid-cols-[max-content_minmax(0,1fr)_minmax(0,1fr)] @min-[40rem]/trainers:gap-x-6">
+        <div className="hidden text-xs font-medium text-neutral-11 @min-[40rem]/trainers:col-start-2 @min-[40rem]/trainers:block">
+          Společné / Lekce
+        </div>
+        <div className="hidden text-xs font-medium text-neutral-11 @min-[40rem]/trainers:col-start-3 @min-[40rem]/trainers:block">
+          Docházka
+        </div>
+        {rows.map(
+          ({
+            person,
+            trainer,
+            total,
+            groupCount: groups,
+            lessonCount: lessons,
+            attendance,
+          }) => (
+            <div
+              key={person.id}
+              className="col-span-full grid grid-cols-1 items-center gap-1 text-sm @min-[40rem]/trainers:grid-cols-subgrid @min-[40rem]/trainers:gap-x-6"
+            >
+              <ActionRow
+                className="min-w-0 mb-0"
+                actions={[
+                  ...(personActionMap.get(person.id) ?? []),
+                  ...(trainer ? (trainerActionMap.get(trainer.id) ?? []) : []),
+                ]}
               >
-                <div className="flex h-full overflow-hidden rounded">
-                  {groups > 0 && (
-                    <span
-                      className="min-w-0 shrink-0 overflow-hidden text-neutral-12"
-                      style={{
-                        width: `${(groups / (groups + lessons)) * 100}%`,
-                        backgroundColor: 'hsl(352, 86%, 61%)',
-                      }}
-                      title={`Skupiny: ${groups}`}
-                    >
-                      <span className="block truncate px-1 leading-5 @max-[6rem]/activity:invisible">
-                        {groups}
-                      </span>
-                    </span>
-                  )}
-                  {lessons > 0 && (
-                    <span
-                      className="min-w-0 shrink-0 overflow-hidden text-neutral-12"
-                      style={{
-                        width: `${(lessons / (groups + lessons)) * 100}%`,
-                        backgroundColor: '#00B9DE',
-                      }}
-                      title={`Lekce: ${lessons}`}
-                    >
-                      <span className="block truncate px-1 leading-5 @max-[6rem]/activity:invisible">
-                        {lessons}
-                      </span>
-                    </span>
-                  )}
-                </div>
-                <span
-                  className="absolute top-0 left-full ml-2 whitespace-nowrap leading-5 @min-[6rem]/activity:hidden"
-                  title={`Skupiny: ${groups}, lekce: ${lessons}`}
-                >
-                  {groups} / {lessons}
-                </span>
-              </div>
-              {groups > 0 && (
-                <div className="flex h-5 overflow-hidden rounded text-xs tabular-nums">
-                  {[
-                    {
-                      count: attendance.unfilledEvents,
-                      color: 'bg-danger-9 text-danger-12',
-                      label: 'Chybí',
-                    },
-                    {
-                      count: attendance.partiallyFilledEvents,
-                      color: 'bg-danger-5 text-danger-12',
-                      label: 'Částečně',
-                    },
-                    {
-                      count: attendance.filledEvents,
-                      color: 'bg-green-9 text-green-12',
-                      label: 'Vyplněno',
-                    },
-                  ]
-                    .filter((segment) => segment.count > 0)
-                    .map((segment) => (
-                      <span
-                        key={segment.label}
-                        className={`min-w-0 shrink-0 overflow-hidden ${segment.color}`}
-                        style={{ width: `${(segment.count / attendanceTotal) * 100}%` }}
-                        title={`${segment.label}: ${segment.count}`}
-                      >
-                        <span className="block truncate px-1 leading-5">
-                          {Math.round((segment.count / attendanceTotal) * 100)}%
+                <EntityLink type="person" entity={person} />
+                {trainer?.isExternal && <span className={badgeCls()}>Externí</span>}
+              </ActionRow>
+              <div className="min-w-0">
+                {total > 0 && (
+                  <div
+                    className="@container/activity relative h-5 text-xs tabular-nums"
+                    style={{ width: `${(total / max) * 100}%` }}
+                  >
+                    <div className="flex h-full overflow-hidden rounded">
+                      {groups > 0 && (
+                        <span
+                          className="min-w-0 shrink-0 overflow-hidden text-neutral-12"
+                          style={{
+                            width: `${(groups / total) * 100}%`,
+                            backgroundColor: 'hsl(352, 86%, 61%)',
+                          }}
+                          title={`Společné: ${groups}`}
+                        >
+                          <span className={`block truncate px-1 leading-5 tracking-tight ${groups && lessons ? '@max-[6rem]/activity:invisible' : '@max-[1.75rem]/activity:invisible'}`}>
+                            {groups}
+                          </span>
                         </span>
-                      </span>
-                    ))}
-                </div>
-              )}
+                      )}
+                      {lessons > 0 && (
+                        <span
+                          className="min-w-0 shrink-0 overflow-hidden text-neutral-12"
+                          style={{
+                            width: `${(lessons / total) * 100}%`,
+                            backgroundColor: '#00B9DE',
+                          }}
+                          title={`Lekce: ${lessons}`}
+                        >
+                          <span className={`block truncate px-1 leading-5 tracking-tight ${groups && lessons ? '@max-[6rem]/activity:invisible' : '@max-[1.75rem]/activity:invisible'}`}>
+                            {lessons}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                    <span
+                      className={`absolute top-0 left-full ml-2 whitespace-nowrap leading-5 ${groups && lessons ? '@min-[6rem]/activity:hidden' : '@min-[1.75rem]/activity:hidden'}`}
+                    >
+                      {groups} / {lessons}
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 empty:hidden">
+                {attendance && attendance.totalEvents > 0 && (
+                  <div className="flex h-5 overflow-hidden rounded text-xs tabular-nums">
+                    {[
+                      {
+                        count: attendance.unfilledEvents,
+                        color: 'bg-danger-9 text-danger-12',
+                        label: 'Chybí',
+                      },
+                      {
+                        count: attendance.partiallyFilledEvents,
+                        color: 'bg-danger-5 text-danger-12',
+                        label: 'Částečně',
+                      },
+                      {
+                        count: attendance.filledEvents,
+                        color: 'bg-green-9 text-green-12',
+                        label: 'Vyplněno',
+                      },
+                    ]
+                      .filter((segment) => segment.count > 0)
+                      .map((segment) => (
+                        <span
+                          key={segment.label}
+                          className={`min-w-0 shrink-0 overflow-hidden ${segment.color}`}
+                          style={{
+                            width: `${(segment.count / attendance.totalEvents) * 100}%`,
+                          }}
+                          title={`${segment.label}: ${segment.count}`}
+                        >
+                          <span className="block truncate px-1 leading-5 tracking-tight">
+                            {Math.round((segment.count / attendance.totalEvents) * 100)}%
+                          </span>
+                        </span>
+                      ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        );
-      })}
-    </div>
+          ),
+        )}
+      </div>
+    </section>
   );
 }

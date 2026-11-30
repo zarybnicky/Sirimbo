@@ -12,8 +12,8 @@ export function FacetRadioGroup<Value extends string>({
   inline = false,
   children,
 }: {
-  name: string;
-  label: string;
+  name?: string;
+  label?: string;
   value: Value;
   defaultValue?: Value;
   options: readonly { value: Value; label: string; count?: number; className?: string }[];
@@ -23,11 +23,13 @@ export function FacetRadioGroup<Value extends string>({
 }) {
   const fieldset = (
     <fieldset className="min-w-0">
-      <legend
-        className={cn('text-xs font-medium text-neutral-11', inline ? 'sr-only' : 'mb-1')}
+      {label && (
+        <legend
+          className={cn('text-xs font-medium text-neutral-11', inline ? 'sr-only' : 'mb-1')}
       >
-        {label}
-      </legend>
+          {label}
+        </legend>
+      )}
       <div className="flex min-w-0 flex-wrap gap-1">
         {options.map((option) => (
           <label
@@ -76,9 +78,11 @@ export function FacetRadioGroup<Value extends string>({
   );
   return inline ? (
     <div className="col-span-full grid w-full min-w-0 grid-cols-subgrid gap-y-1">
-      <span aria-hidden className="text-xs font-medium text-neutral-11 sm:pt-1.5">
-        {label}
-      </span>
+      {label && (
+        <span aria-hidden className="text-xs font-medium text-neutral-11 sm:pt-1.5">
+          {label}
+        </span>
+      )}
       {fieldset}
     </div>
   ) : (

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { addDays, addMonths } from 'date-fns';
 import { FacetRadioGroup } from '@/ui/FacetRadioGroup';
@@ -75,19 +76,20 @@ export function PeriodPicker({
   onChange,
   include12Months = false,
   includeAll = false,
+  children,
 }: {
-  name: string;
+  name?: string;
   value: PeriodValue;
   onChange: (value: PeriodValue) => void;
   include12Months?: boolean;
   includeAll?: boolean;
+  children?: ReactNode;
 }) {
   const range = getPeriodRange(value.unit, value.date);
   return (
     <FacetRadioGroup
       inline
       name={name}
-      label="Období"
       value={value.unit}
       options={periodOptions.filter(
         (option) =>
@@ -96,6 +98,7 @@ export function PeriodPicker({
       )}
       onChange={(unit) => onChange({ ...value, unit })}
     >
+      {children}
       {range && (
         <div className="basis-full lg:ml-auto lg:basis-auto">
           <PeriodNavigation value={value} onChange={onChange} />

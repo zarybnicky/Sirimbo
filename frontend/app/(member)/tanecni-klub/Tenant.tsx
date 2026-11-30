@@ -1,49 +1,32 @@
 'use client';
 
-import { useState } from 'react';
-import { OverviewCalendar } from '@/calendar/OverviewCalendar';
-import { PeriodPicker, getPeriodRange, type PeriodValue } from '@/ui/PeriodPicker';
 import { TrainerActivity } from './TrainerActivity';
 import { MembershipApplicationsDocument } from '@/graphql/MembershipApplication';
 import { TenantDocument } from '@/graphql/Tenant';
 import { useActionMap, useActions } from '@/lib/actions';
 import { locationActions } from '@/lib/actions/location';
 import { tenantActions } from '@/lib/actions/tenant';
-import { tenantAdministratorActions } from '@/lib/actions/tenantAdministrator';
-import { tenantTrainerActions } from '@/lib/actions/tenantTrainer';
 import { useAuth } from '@/lib/auth';
-import { keyIsNonNull } from '@/lib/truthyFilter.ts';
 import { ActionRow } from '@/ui/ActionRow';
 import { DefinitionList } from '@/ui/DefinitionList';
 import { Dialog, DialogContent, DialogTrigger } from '@/ui/dialog';
-import { EntityLink } from '@/ui/EntityLink.tsx';
-import { formatAddress, moneyFormatter, numericFullFormatter } from '@/ui/format';
+import { formatAddress, numericFullFormatter } from '@/ui/format';
 import { LocationForm } from '@/ui/forms/LocationForm';
 import { MembershipApplicationForm } from '@/ui/forms/MembershipApplicationForm';
 import Image from '@/ui/Image';
 import { PageHeader } from '@/ui/PageHeader';
 import { RichTextView } from '@/ui/RichTextView';
 import { badgeCls } from '@/ui/style';
-import * as Collapsible from '@radix-ui/react-collapsible';
-import { ChevronLeft, PinIcon } from 'lucide-react';
+import { PinIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useQuery } from 'urql';
 
 export function Tenant() {
   const auth = useAuth();
-  const [period, setPeriod] = useState<PeriodValue>(() => ({
-    unit: 'month',
-    date: new Date(),
-  }));
-  const range = getPeriodRange(period.unit, period.date);
-
-  const [{ data, fetching, error }] = useQuery({
+  const [{ data }] = useQuery({
     query: TenantDocument,
     variables: {
       showInLists: auth.isAdmin ? undefined : true,
-      start: range?.since.toISOString(),
-      end: range?.until.toISOString(),
-      withTrainerSummary: auth.isAdmin,
     },
   });
   const [{ data: applications }] = useQuery({
@@ -52,14 +35,6 @@ export function Tenant() {
     pause: !auth.isAdmin,
   });
   const actions = useActions(tenantActions, data?.tenant ?? null);
-  const administratorActionMap = useActionMap(
-    tenantAdministratorActions,
-    data?.tenant?.tenantAdministratorsList || [],
-  );
-  const trainerActionMap = useActionMap(
-    tenantTrainerActions,
-    data?.tenant?.tenantTrainersList ?? [],
-  );
   const locationActionMap = useActionMap(
     locationActions,
     data?.tenant?.locationsList ?? [],
@@ -91,79 +66,7 @@ export function Tenant() {
         </Dialog>
       ))}
 
-      {auth.isAdmin && (
-        <section className="my-4 space-y-3" aria-busy={fetching}>
-          <h2 className="text-lg font-bold">Aktivita trenérů</h2>
-          <PeriodPicker name="trainer-period" value={period} onChange={setPeriod} />
-          {error && (
-            <p role="alert" className="text-danger-11">
-              {error.message}
-            </p>
-          )}
-          <div className="flex flex-wrap items-start gap-6">
-            <TrainerActivity data={data} />
-            <OverviewCalendar initialMonth={period.date} />
-          </div>
-        </section>
-      )}
-
-      <Collapsible.Root>
-        <h2>
-          <Collapsible.Trigger className="flex w-full items-center justify-between gap-2 rounded py-3 text-left text-lg font-bold hover:bg-neutral-2 focus-visible:outline-2 focus-visible:outline-accent-9 [&[data-state=open]>svg]:-rotate-90">
-            <span>Trenéři ({tenant.tenantTrainersList.length})</span>
-            <ChevronLeft className="size-6 shrink-0 text-neutral-12 transition-transform" />
-          </Collapsible.Trigger>
-        </h2>
-        <Collapsible.Content className="pb-2">
-          {tenant.tenantTrainersList.filter(keyIsNonNull('person')).map((item) => (
-            <ActionRow key={item.id} actions={trainerActionMap.get(item.id)!}>
-              <div className="grow gap-3 align-baseline flex flex-wrap justify-between text-sm">
-                <EntityLink
-                  type="person"
-                  entity={item.person}
-                  className="font-bold text-sm py-1"
-                />
-                {auth.isAdmin && (
-                  <div className="self-end">
-                    {moneyFormatter.format({
-                      amount: item.memberPrice45MinAmount,
-                      currency: item.currency,
-                    }) || '-'}{' '}
-                    {item.guestPrice45MinAmount &&
-                    item.memberPrice45MinAmount !== item.guestPrice45MinAmount
-                      ? `(${moneyFormatter.format({ amount: item.guestPrice45MinAmount, currency: item.currency })})`
-                      : ''}
-                    {' / 45min'}
-                  </div>
-                )}
-              </div>
-            </ActionRow>
-          ))}
-        </Collapsible.Content>
-      </Collapsible.Root>
-      {auth.isAdmin && (
-        <Collapsible.Root>
-          <h2>
-            <Collapsible.Trigger className="flex w-full items-center justify-between gap-2 rounded py-3 text-left text-lg font-bold hover:bg-neutral-2 focus-visible:outline-2 focus-visible:outline-accent-9 [&[data-state=open]>svg]:-rotate-90">
-              <span>Správci ({tenant.tenantAdministratorsList.length})</span>
-              <ChevronLeft className="size-6 shrink-0 text-neutral-12 transition-transform" />
-            </Collapsible.Trigger>
-          </h2>
-          <Collapsible.Content className="pb-2">
-            {tenant.tenantAdministratorsList
-              .filter(keyIsNonNull('person'))
-              .map((item) => (
-                <ActionRow key={item.id} actions={administratorActionMap.get(item.id)!}>
-                  <EntityLink
-                    type="person"
-                    entity={item.person}
-                    className="font-bold text-sm py-1"
-                  />
-                </ActionRow>
-              ))}
-          </Collapsible.Content>
-        </Collapsible.Root>
-      )}
+      {auth.isAdmin && <TrainerActivity />}
 
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4">
         <h2 className="mb-2 text-lg font-bold">Místa</h2>
