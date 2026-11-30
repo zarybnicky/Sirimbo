@@ -66,7 +66,7 @@ export function Tenant() {
         </Dialog>
       ))}
 
-      {auth.isAdmin && <TrainerActivity />}
+      {auth.isTrainer && <TrainerActivity />}
 
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-4">
         <h2 className="mb-2 text-lg font-bold">Místa</h2>

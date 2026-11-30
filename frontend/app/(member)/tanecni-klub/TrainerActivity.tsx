@@ -14,7 +14,7 @@ import { badgeCls, buttonCls } from '@/ui/style';
 export function TrainerActivity() {
   const [showInactive, setShowInactive] = useState(false);
   const [period, setPeriod] = useState<PeriodValue>(() => ({
-    unit: 'month',
+    unit: 'schoolyear',
     date: new Date(),
   }));
   const range = getPeriodRange(period.unit, period.date);

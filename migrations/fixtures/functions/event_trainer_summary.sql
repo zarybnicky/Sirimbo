@@ -56,7 +56,6 @@ language sql stable as $$
               and (condition).cohort_id = any(r.current_cohort_ids)
           ))
       ))
-
   )
   select trainer.person_id,
     count(*) filter (where e.type = 'group')::integer,
@@ -77,5 +76,6 @@ language sql stable as $$
   where e.id in (select id from selected) and e.type in ('group', 'lesson')
   group by trainer.person_id;
 $$;
+
 comment on function event_trainer_summary is '@behavior +list -connection';
 grant execute on function event_trainer_summary to anonymous;

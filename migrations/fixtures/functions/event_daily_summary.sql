@@ -1,3 +1,17 @@
+do $$
+begin
+  if to_regtype('public.event_daily_count') is null then
+    create type event_daily_count as (day date, event_type text, count integer);
+  end if;
+  if to_regtype('public.event_calendar_span') is null then
+    create type event_calendar_span as (id text, name text, event_type text, start_date date, end_date date);
+  end if;
+  if to_regtype('public.event_daily_summary_result') is null then
+    create type event_daily_summary_result as (days event_daily_count[], spans event_calendar_span[]);
+  end if;
+end;
+$$;
+
 comment on column event_calendar_span.id is '@notNull';
 comment on column event_calendar_span.event_type is '@notNull';
 comment on column event_calendar_span.start_date is '@notNull';
