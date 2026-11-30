@@ -279,7 +279,7 @@ const cacheConfig: Partial<GraphCacheConfig> = {
       },
 
       updateAttendance(_result, _args, cache) {
-        invalidateQueryFields(cache, ['eventTrainerSummaryList', 'trainerGroupAttendanceCompletionList']);
+        invalidateQueryFields(cache, ['eventTrainerSummaryList']);
       },
       setEventRegistration(_result, args, cache, _info) {
         if (args.input.eventId) {

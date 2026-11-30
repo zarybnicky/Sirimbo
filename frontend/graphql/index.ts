@@ -10030,7 +10030,6 @@ export type Query = {
   tenantTrainer: Maybe<TenantTrainer>;
   /** Reads a set of `Tenant`. */
   tenantsList: Maybe<Array<Tenant>>;
-  trainerGroupAttendanceCompletionList: Maybe<Array<TrainerGroupAttendanceCompletion>>;
   /** Get a single `Transaction`. */
   transaction: Maybe<Transaction>;
   transactionFacetsList: Maybe<Array<TransactionFacetsRecord>>;
@@ -11009,15 +11008,6 @@ export type QueryTenantsListArgs = {
   first?: InputMaybe<Scalars['Int']['input']>;
   offset?: InputMaybe<Scalars['Int']['input']>;
   orderBy?: InputMaybe<Array<TenantsOrderBy>>;
-};
-
-
-/** The root query type which gives access points into the data universe. */
-export type QueryTrainerGroupAttendanceCompletionListArgs = {
-  first?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
-  since?: InputMaybe<Scalars['Datetime']['input']>;
-  until?: InputMaybe<Scalars['Datetime']['input']>;
 };
 
 
@@ -14346,7 +14336,6 @@ export type GraphCacheResolvers = {
     tenantSetting?: GraphCacheResolver<WithTypename<Query>, QueryTenantSettingArgs, WithTypename<TenantSetting> | string>,
     tenantTrainer?: GraphCacheResolver<WithTypename<Query>, QueryTenantTrainerArgs, WithTypename<TenantTrainer> | string>,
     tenantsList?: GraphCacheResolver<WithTypename<Query>, QueryTenantsListArgs, Array<WithTypename<Tenant> | string>>,
-    trainerGroupAttendanceCompletionList?: GraphCacheResolver<WithTypename<Query>, QueryTrainerGroupAttendanceCompletionListArgs, Array<WithTypename<TrainerGroupAttendanceCompletion> | string>>,
     transaction?: GraphCacheResolver<WithTypename<Query>, QueryTransactionArgs, WithTypename<Transaction> | string>,
     transactionFacetsList?: GraphCacheResolver<WithTypename<Query>, QueryTransactionFacetsListArgs, Array<WithTypename<TransactionFacetsRecord> | string>>,
     transactions?: GraphCacheResolver<WithTypename<Query>, QueryTransactionsArgs, WithTypename<TransactionConnection> | string>,
@@ -16889,7 +16878,6 @@ export type GraphCacheUpdaters = {
     tenantSetting?: GraphCacheUpdateResolver<{ tenantSetting: Maybe<WithTypename<TenantSetting>> }, QueryTenantSettingArgs>,
     tenantTrainer?: GraphCacheUpdateResolver<{ tenantTrainer: Maybe<WithTypename<TenantTrainer>> }, QueryTenantTrainerArgs>,
     tenantsList?: GraphCacheUpdateResolver<{ tenantsList: Maybe<Array<WithTypename<Tenant>>> }, QueryTenantsListArgs>,
-    trainerGroupAttendanceCompletionList?: GraphCacheUpdateResolver<{ trainerGroupAttendanceCompletionList: Maybe<Array<WithTypename<TrainerGroupAttendanceCompletion>>> }, QueryTrainerGroupAttendanceCompletionListArgs>,
     transaction?: GraphCacheUpdateResolver<{ transaction: Maybe<WithTypename<Transaction>> }, QueryTransactionArgs>,
     transactionFacetsList?: GraphCacheUpdateResolver<{ transactionFacetsList: Maybe<Array<WithTypename<TransactionFacetsRecord>>> }, QueryTransactionFacetsListArgs>,
     transactions?: GraphCacheUpdateResolver<{ transactions: Maybe<WithTypename<TransactionConnection>> }, QueryTransactionsArgs>,

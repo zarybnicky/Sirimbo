@@ -13723,15 +13723,6 @@ type Query {
     """The method to use when ordering `Tenant`."""
     orderBy: [TenantsOrderBy!]
   ): [Tenant!]
-  trainerGroupAttendanceCompletionList(
-    """Only read the first `n` values of the set."""
-    first: Int
-
-    """Skip the first `n` values."""
-    offset: Int
-    since: Datetime
-    until: Datetime
-  ): [TrainerGroupAttendanceCompletion!]
 
   """Get a single `Transaction`."""
   transaction(id: BigInt!): Transaction
