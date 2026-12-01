@@ -1,6 +1,7 @@
 import { LocationDocument } from '@/graphql/Location';
 import { executeGraphql } from '@/lib/server/graphql';
 import { Layout } from '@/ui/Layout';
+import { stripHtml } from '@/lib/stripHtml';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
@@ -26,8 +27,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const result = await getLocation(id);
   if (!result?.data?.location) notFound();
 
+  const location = result.data.location;
+  const title = location.longName || location.name;
+  const description = stripHtml(location.description) || undefined;
+  const canonicalPath = `/lokality/${location.id}`;
+
   return {
-    title: result.data.location.longName || result.data.location.name,
+    title,
+    description,
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      title,
+      description,
+      url: canonicalPath,
+      ...(location.coverImage ? { images: [{ url: location.coverImage.url, alt: title }] } : {}),
+    },
+    twitter: {
+      title,
+      description,
+      ...(location.coverImage ? { card: 'summary_large_image', images: [{ url: location.coverImage.url, alt: title }] }
+        : {}),
+    },
     robots: { index: false, follow: false },
   };
 }

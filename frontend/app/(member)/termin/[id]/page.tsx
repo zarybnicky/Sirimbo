@@ -2,7 +2,7 @@ import { EventWithAttendanceDocument } from '@/graphql/Event';
 import { executeGraphql } from '@/lib/server/graphql';
 import { stripHtml } from '@/lib/stripHtml';
 import { getRequestContext } from '@/lib/server/tenant';
-import type { Metadata } from 'next';
+import type { Metadata, ResolvingMetadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { EventView } from './EventView.tsx';
@@ -32,11 +32,29 @@ async function resolvePage(props: PageProps) {
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { id, hasShareToken, event } = await resolvePage(props);
+  const title = event?.name?.trim() || `Termín ${id}`;
+  const description = stripHtml(event?.summary) || undefined;
+  const canonicalPath = `/termin/${id}`;
 
   return {
-    title: event?.name?.trim() || `Termín ${id}`,
-    description: stripHtml(event?.summary) || undefined,
-    alternates: { canonical: `/termin/${id}` },
+    title,
+    description,
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      title,
+      description,
+      url: canonicalPath,
+      ...(event?.coverImage
+        ? { images: [{ url: event.coverImage.url, alt: title }] }
+        : {}),
+    },
+    twitter: {
+      title,
+      description,
+      ...(event?.coverImage
+        ? { card: 'summary_large_image', images: [{ url: event.coverImage.url, alt: title }] }
+        : {}),
+    },
     robots: hasShareToken || !event ? { index: false, follow: false } : undefined,
   };
 }

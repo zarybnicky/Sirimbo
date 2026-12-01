@@ -24,11 +24,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cohort = await getCohort(id);
   if (!cohort) notFound();
 
+  const description = stripHtml(cohort.description) || cohort.name;
+  const canonicalPath = `/treninkove-skupiny/${cohort.id}/${slugify(cohort.name)}`;
+
   return {
     title: cohort.name,
-    description: stripHtml(cohort.description) || cohort.name,
+    description,
     alternates: {
-      canonical: `/treninkove-skupiny/${cohort.id}/${slugify(cohort.name)}`,
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      ...inherited.openGraph,
+      title: cohort.name,
+      description,
+      url: canonicalPath,
+      ...(cohort.image ? { images: [{ url: cohort.image.url, alt: cohort.name }] } : {}),
+    },
+    twitter: {
+      ...inherited.twitter,
+      title: cohort.name,
+      description,
+      ...(cohort.image
+        ? {
+            card: 'summary_large_image',
+            images: [{ url: cohort.image.url, alt: cohort.name }],
+          }
+        : {}),
     },
     robots:
       cohort.isVisible && !cohort.isArchived
