@@ -8,7 +8,7 @@ export function ActionRow<Id extends string = string>({
   children,
   className,
 }: {
-  actions: ResolvedAction<Id>[];
+  actions: ResolvedAction<Id>[] | undefined;
   children: React.ReactNode;
   className?: string;
 }) {

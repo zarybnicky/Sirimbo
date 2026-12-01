@@ -1,3 +1,5 @@
+import { formatEventDisciplines } from '@/lib/disciplines';
+import type { TrainingDiscipline } from '@/graphql';
 import {
   AddressDomain,
   EventType,
@@ -152,6 +154,8 @@ export const formatEventName = (
     | {
         name: string | null;
         type: EventType | null;
+        disciplines?: readonly (TrainingDiscipline | null)[];
+        targetCohortsList?: readonly { cohort: { name: string } | null }[];
         registrations: {
           nodes: MaybeRegistration[] | null;
         } | null;
@@ -170,6 +174,15 @@ export const formatEventName = (
 ) => {
   if (!event) return;
   if (event.name) return event.name;
+
+  if (event.type === 'GROUP') {
+    const cohorts = event.targetCohortsList?.flatMap((x) => x.cohort?.name ?? []) ?? [];
+    if (cohorts.length > 0) {
+      const cohortName = listFormatter.format(cohorts);
+      return [cohortName, formatEventDisciplines(event.disciplines ?? [])]
+        .filter(Boolean).join(' ');
+    }
+  }
 
   const registrations = event.registrations?.nodes;
   const type = formatEventType(event.type);

@@ -401,6 +401,7 @@ query EventFormOptions(
       cohortsList(orderBy: ORDERING_ASC) {
         id
         name
+        colorRgb
         isArchived
         cohortMembershipsList {
           id

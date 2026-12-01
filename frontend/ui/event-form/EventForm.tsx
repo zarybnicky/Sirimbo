@@ -106,6 +106,7 @@ export function EventForm(input: EventFormProps) {
   const [
     type,
     disciplines,
+    cohortIds,
     instances,
     isPublic,
     trainers,
@@ -118,6 +119,7 @@ export function EventForm(input: EventFormProps) {
     name: [
       'type',
       'disciplines',
+      'cohortIds',
       'instances',
       'isPublic',
       'trainers',
@@ -162,7 +164,11 @@ export function EventForm(input: EventFormProps) {
       stats: { total: 0, unknown: 0, attended: 0, notExcused: 0 },
       location: data?.tenant?.locationsList?.find((x) => x.id === locationId) ?? null,
       locationText: locationId === 'other' ? (locationText ?? '') : '',
-      targetCohortsList: [],
+      targetCohortsList: (cohortIds ?? []).map((cohortId) => ({
+        id: `preview:${cohortId}`,
+        cohortId,
+        cohort: data?.tenant?.cohortsList?.find((x) => x.id === cohortId) ?? null,
+      })),
       eventTrainersList: (trainers ?? []).map(({ personId }) => ({
         id: personId,
         personId,
@@ -183,6 +189,7 @@ export function EventForm(input: EventFormProps) {
     }),
     [
       event?.id,
+      cohortIds,
       disciplines,
       name,
       type,

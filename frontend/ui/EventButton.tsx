@@ -50,7 +50,10 @@ export function EventButton({
   let name = formatEventName(event, perspective);
   if (perspective === 'trainer' && name === 'Lekce') name = event.registrationInfo.canRegister ? 'Volná' : '-';
 
-  const disciplines = formatEventDisciplines(event.disciplines);
+  const disciplines = event.disciplines.length === 0 || event.name?.includes('STT') || event.name?.includes('LAT') ||
+    /(?:^|[^\p{L}\p{N}])kondi/iu.test(event.name ?? '')
+    ? ''
+    : formatEventDisciplines(event.disciplines);
   if (disciplines && event.type === 'GROUP') name += ` (${disciplines})`;
 
   return (

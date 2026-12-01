@@ -7,7 +7,6 @@ import { atomWithStorage } from 'jotai/utils';
 import { useQuery } from 'urql';
 import { PeriodPicker, getPeriodRange, type PeriodValue } from '@/ui/PeriodPicker';
 import { useActionMap } from '@/lib/actions';
-import { personActions } from '@/lib/actions/person';
 import { tenantTrainerActions } from '@/lib/actions/tenantTrainer';
 import { ActionRow } from '@/ui/ActionRow';
 import { TrainerActivityDocument } from '@/graphql/Tenant';
@@ -69,10 +68,6 @@ export function TrainerActivity() {
     }
   }
   rows.sort((a, b) => b.total - a.total);
-  const personActionMap = useActionMap(
-    personActions,
-    rows.map((row) => row.person),
-  );
   const trainerActionMap = useActionMap(tenantTrainerActions, trainers);
   const max = rows[0]?.total ?? 0;
   return (
@@ -124,17 +119,13 @@ export function TrainerActivity() {
             >
               <ActionRow
                 className="min-w-0 mb-0"
-                actions={[
-                  ...(personActionMap.get(person.id) ?? []),
-                  ...(trainer ? (trainerActionMap.get(trainer.id) ?? []) : []),
-                ]}
+                actions={trainer ? trainerActionMap.get(trainer.id) : undefined}
               >
                 <span className="min-w-0">
                   <EntityLink type="person" entity={person} />
                   {trainer && trainer.disciplines.length > 0 && (
-                    <span className="text-xs text-neutral-11">
-                      {' '}
-                      ({formatTrainerDisciplines(trainer.disciplines)})
+                    <span className="text-xs text-neutral-11 pl-1.5">
+                      {formatTrainerDisciplines(trainer.disciplines)}
                     </span>
                   )}
                   {auth.isAdmin && trainer && (

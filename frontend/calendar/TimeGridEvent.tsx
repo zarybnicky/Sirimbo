@@ -75,7 +75,10 @@ function TimeGridEvent({
   let title = formatEventName(event.instance) || '-';
   if (title === 'Lekce') title = event.instance.registrationInfo.canRegister ? 'Volná' : '-';
 
-  const disciplines = formatEventDisciplines(event.instance.disciplines);
+  const disciplines = event.instance.disciplines.length === 0 || event.instance.name?.includes('STT') || event.instance.name?.includes('LAT') ||
+    /(?:^|[^\p{L}\p{N}])kondi/iu.test(event.instance.name ?? '')
+    ? ''
+    : formatEventDisciplines(event.instance.disciplines);
   if (disciplines && event.instance.type === 'GROUP') title += ` (${disciplines})`;
 
   let label =
