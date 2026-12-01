@@ -1,7 +1,9 @@
+import { disciplineSchema } from '@/lib/disciplines';
 import type { Control } from 'react-hook-form';
 import { z } from 'zod';
 
 export const EventFormSchema = z.object({
+  disciplines: z.array(disciplineSchema).prefault([]),
   name: z.string().prefault(''),
   type: z.enum(['CAMP', 'LESSON', 'RESERVATION', 'HOLIDAY', 'GROUP']).prefault('LESSON'),
   locationId: z.string().prefault('none'),

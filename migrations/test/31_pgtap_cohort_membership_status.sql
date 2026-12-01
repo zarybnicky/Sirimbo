@@ -77,7 +77,7 @@ SELECT public.save_events(
   details => ROW(
     instance.parent_id, instance.name, instance.type,
     instance.location_id, instance.location_text,
-    instance.capacity, instance.capacity_unit,
+    instance.capacity, instance.capacity_unit, instance.disciplines,
     instance.is_visible, instance.is_public, instance.has_public_details,
     true, instance.registration_period
   )::public.event_details_input,
@@ -407,7 +407,7 @@ SELECT id
 FROM public.save_events(
   details => ROW(
     9900001, 'Scheduled lesson copy', 'lesson'::event_type,
-    null::bigint, 'Scheduled lesson', 2, 'registrations'::event_capacity_unit,
+    null::bigint, 'Scheduled lesson', 2, 'registrations'::event_capacity_unit, '{}',
     false, true, false, true, '(,)'::tstzrange
   )::public.event_details_input,
   events => ARRAY[
@@ -487,7 +487,7 @@ SELECT series_id, count(*) instance_count
 FROM public.save_events(
   details => ROW(
     null::bigint, 'Created series', 'lesson'::event_type,
-    null::bigint, '', 2, 'people'::event_capacity_unit,
+    null::bigint, '', 2, 'people'::event_capacity_unit, '{}',
     null, null, null, null, null
   )::public.event_details_input,
   events => ARRAY[
@@ -676,7 +676,7 @@ SELECT public.save_events(
   details => ROW(
     instance.parent_id, 'Scheduled lesson renamed', instance.type,
     instance.location_id, instance.location_text,
-    4, 'registrations'::event_capacity_unit,
+    4, 'registrations'::event_capacity_unit, '{}',
     instance.is_visible, instance.is_public, instance.has_public_details,
     true, null
   )::public.event_details_input,
@@ -783,7 +783,7 @@ SELECT public.save_events(
   details => ROW(
     instance.parent_id, instance.name, instance.type,
     instance.location_id, instance.location_text,
-    instance.capacity, instance.capacity_unit,
+    instance.capacity, instance.capacity_unit, instance.disciplines,
     instance.is_visible, instance.is_public, instance.has_public_details,
     instance.enable_notes, instance.registration_period
   )::public.event_details_input,

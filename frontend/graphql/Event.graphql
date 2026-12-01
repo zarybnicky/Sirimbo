@@ -16,6 +16,7 @@ fragment Event on Event {
     id
     name
   }
+  disciplines
   isVisible
   isPublic
   hasPublicDetails

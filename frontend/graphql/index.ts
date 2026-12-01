@@ -4703,6 +4703,7 @@ export type Event = {
   coverImageId: Maybe<Scalars['BigInt']['output']>;
   createdAt: Scalars['Datetime']['output'];
   description: Maybe<Scalars['String']['output']>;
+  disciplines: Array<Maybe<TrainingDiscipline>>;
   enableNotes: Maybe<Scalars['Boolean']['output']>;
   /** Reads and enables pagination through a set of `EventTrainer`. */
   eventTrainersList: Array<EventTrainer>;
@@ -4935,6 +4936,7 @@ export type EventDailySummaryResult = {
 export type EventDetailsInputRecordInput = {
   capacity?: InputMaybe<Scalars['Int']['input']>;
   capacityUnit?: InputMaybe<EventCapacityUnit>;
+  disciplines?: InputMaybe<Array<InputMaybe<TrainingDiscipline>>>;
   enableNotes?: InputMaybe<Scalars['Boolean']['input']>;
   hasPublicDetails?: InputMaybe<Scalars['Boolean']['input']>;
   isPublic?: InputMaybe<Scalars['Boolean']['input']>;
@@ -5049,6 +5051,7 @@ export type EventPatch = {
   coverImageId?: InputMaybe<Scalars['BigInt']['input']>;
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  disciplines?: InputMaybe<Array<InputMaybe<TrainingDiscipline>>>;
   enableNotes?: InputMaybe<Scalars['Boolean']['input']>;
   filesLegacy?: InputMaybe<Scalars['String']['input']>;
   hasPublicDetails?: InputMaybe<Scalars['Boolean']['input']>;
@@ -12629,6 +12632,7 @@ export type TenantTrainer = {
   createdAt: Scalars['Datetime']['output'];
   currency: Maybe<Scalars['String']['output']>;
   description: Scalars['String']['output'];
+  disciplines: Array<Maybe<TrainingDiscipline>>;
   guestPayout45Min: Maybe<Price>;
   guestPayout45MinAmount: Maybe<Scalars['BigFloat']['output']>;
   guestPrice45Min: Maybe<Price>;
@@ -12720,6 +12724,7 @@ export type TenantTrainerInput = {
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   currency?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  disciplines?: InputMaybe<Array<InputMaybe<TrainingDiscipline>>>;
   guestPayout45Min?: InputMaybe<PriceInput>;
   guestPayout45MinAmount?: InputMaybe<Scalars['BigFloat']['input']>;
   guestPrice45Min?: InputMaybe<PriceInput>;
@@ -12744,6 +12749,7 @@ export type TenantTrainerPatch = {
   createdAt?: InputMaybe<Scalars['Datetime']['input']>;
   currency?: InputMaybe<Scalars['String']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
+  disciplines?: InputMaybe<Array<InputMaybe<TrainingDiscipline>>>;
   guestPayout45Min?: InputMaybe<PriceInput>;
   guestPayout45MinAmount?: InputMaybe<Scalars['BigFloat']['input']>;
   guestPrice45Min?: InputMaybe<PriceInput>;
@@ -12841,6 +12847,11 @@ export type TrainerGroupAttendanceCompletion = {
   totalEvents: Scalars['Int']['output'];
   unfilledEvents: Scalars['Int']['output'];
 };
+
+export type TrainingDiscipline =
+  | 'CONDITIONING'
+  | 'LATIN'
+  | 'STANDARD';
 
 export type Transaction = {
   __typename?: 'Transaction';
@@ -15265,6 +15276,7 @@ export type GraphCacheResolvers = {
     coverImageId?: GraphCacheResolver<WithTypename<Event>, Record<string, never>, Scalars['BigInt']['output'] | string>,
     createdAt?: GraphCacheResolver<WithTypename<Event>, Record<string, never>, Scalars['Datetime']['output'] | string>,
     description?: GraphCacheResolver<WithTypename<Event>, Record<string, never>, Scalars['String']['output'] | string>,
+    disciplines?: GraphCacheResolver<WithTypename<Event>, Record<string, never>, Array<TrainingDiscipline | string>>,
     enableNotes?: GraphCacheResolver<WithTypename<Event>, Record<string, never>, Scalars['Boolean']['output'] | string>,
     eventTrainersList?: GraphCacheResolver<WithTypename<Event>, EventEventTrainersListArgs, Array<WithTypename<EventTrainer> | string>>,
     filesLegacy?: GraphCacheResolver<WithTypename<Event>, Record<string, never>, Scalars['String']['output'] | string>,
@@ -16448,6 +16460,7 @@ export type GraphCacheResolvers = {
     createdAt?: GraphCacheResolver<WithTypename<TenantTrainer>, Record<string, never>, Scalars['Datetime']['output'] | string>,
     currency?: GraphCacheResolver<WithTypename<TenantTrainer>, Record<string, never>, Scalars['String']['output'] | string>,
     description?: GraphCacheResolver<WithTypename<TenantTrainer>, Record<string, never>, Scalars['String']['output'] | string>,
+    disciplines?: GraphCacheResolver<WithTypename<TenantTrainer>, Record<string, never>, Array<TrainingDiscipline | string>>,
     guestPayout45Min?: GraphCacheResolver<WithTypename<TenantTrainer>, Record<string, never>, WithTypename<Price> | string>,
     guestPayout45MinAmount?: GraphCacheResolver<WithTypename<TenantTrainer>, Record<string, never>, Scalars['BigFloat']['output'] | string>,
     guestPrice45Min?: GraphCacheResolver<WithTypename<TenantTrainer>, Record<string, never>, WithTypename<Price> | string>,
@@ -17892,6 +17905,7 @@ export type GraphCacheUpdaters = {
     coverImageId?: GraphCacheUpdateResolver<Maybe<WithTypename<Event>>, Record<string, never>>,
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<Event>>, Record<string, never>>,
     description?: GraphCacheUpdateResolver<Maybe<WithTypename<Event>>, Record<string, never>>,
+    disciplines?: GraphCacheUpdateResolver<Maybe<WithTypename<Event>>, Record<string, never>>,
     enableNotes?: GraphCacheUpdateResolver<Maybe<WithTypename<Event>>, Record<string, never>>,
     eventTrainersList?: GraphCacheUpdateResolver<Maybe<WithTypename<Event>>, EventEventTrainersListArgs>,
     filesLegacy?: GraphCacheUpdateResolver<Maybe<WithTypename<Event>>, Record<string, never>>,
@@ -19075,6 +19089,7 @@ export type GraphCacheUpdaters = {
     createdAt?: GraphCacheUpdateResolver<Maybe<WithTypename<TenantTrainer>>, Record<string, never>>,
     currency?: GraphCacheUpdateResolver<Maybe<WithTypename<TenantTrainer>>, Record<string, never>>,
     description?: GraphCacheUpdateResolver<Maybe<WithTypename<TenantTrainer>>, Record<string, never>>,
+    disciplines?: GraphCacheUpdateResolver<Maybe<WithTypename<TenantTrainer>>, Record<string, never>>,
     guestPayout45Min?: GraphCacheUpdateResolver<Maybe<WithTypename<TenantTrainer>>, Record<string, never>>,
     guestPayout45MinAmount?: GraphCacheUpdateResolver<Maybe<WithTypename<TenantTrainer>>, Record<string, never>>,
     guestPrice45Min?: GraphCacheUpdateResolver<Maybe<WithTypename<TenantTrainer>>, Record<string, never>>,

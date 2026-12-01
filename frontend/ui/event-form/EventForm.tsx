@@ -10,6 +10,7 @@ import { keyIsNonNull } from '@/lib/truthyFilter';
 import { Checkbox, CheckboxElement } from '@/ui/fields/checkbox';
 import { ComboboxButton } from '@/ui/fields/Combobox';
 import { RadioButtonGroupElement } from '@/ui/fields/RadioButtonGroupElement';
+import { EventDisciplinesField } from './DisciplinesField';
 import { TextFieldElement } from '@/ui/fields/text';
 import { FormError, useFormResult } from '@/ui/form';
 import { formatEventName, formatEventType, shortTimeFormatter } from '@/ui/format';
@@ -103,6 +104,7 @@ export function EventForm(input: EventFormProps) {
   });
   const [
     type,
+    disciplines,
     instances,
     isPublic,
     trainers,
@@ -114,6 +116,7 @@ export function EventForm(input: EventFormProps) {
     control,
     name: [
       'type',
+      'disciplines',
       'instances',
       'isPublic',
       'trainers',
@@ -134,6 +137,7 @@ export function EventForm(input: EventFormProps) {
       capacity: 0,
       capacityUnit: 'REGISTRATIONS',
       shareToken: null,
+      disciplines: disciplines ?? [],
       enableNotes: false,
       seriesId: null,
       parentId: parentId ?? null,
@@ -178,6 +182,7 @@ export function EventForm(input: EventFormProps) {
     }),
     [
       event?.id,
+      disciplines,
       name,
       type,
       parentId,
@@ -296,6 +301,7 @@ export function EventForm(input: EventFormProps) {
           parentId,
           name: isSplitting ? null : values.name.trim() || null,
           type: values.type,
+          disciplines: values.disciplines,
           locationId: !['none', 'other'].includes(values.locationId)
             ? values.locationId
             : null,
@@ -393,18 +399,26 @@ export function EventForm(input: EventFormProps) {
         </>
       ) : (
         <>
-          <RadioButtonGroupElement
-            control={control}
-            name="type"
-            options={
-              event?.type === 'RESERVATION'
-                ? [
-                    ...eventTypeOptions,
-                    { id: 'RESERVATION', label: formatEventType('RESERVATION') },
-                  ]
-                : eventTypeOptions
-            }
-          />
+          <div className="flex flex-wrap items-start gap-2">
+            <RadioButtonGroupElement
+              control={control}
+              name="type"
+              options={
+                event?.type === 'RESERVATION'
+                  ? [
+                      ...eventTypeOptions,
+                      { id: 'RESERVATION', label: formatEventType('RESERVATION') },
+                    ]
+                  : eventTypeOptions
+              }
+            />
+            <EventDisciplinesField
+              control={control}
+              setValue={setValue}
+              mode={mode}
+              trainerOptions={data?.tenant?.tenantTrainersList}
+            />
+          </div>
           <TextFieldElement
             control={control}
             name="name"

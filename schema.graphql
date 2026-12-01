@@ -5802,6 +5802,7 @@ type Event {
   coverImageId: BigInt
   createdAt: Datetime!
   description: String
+  disciplines: [TrainingDiscipline]!
   enableNotes: Boolean
 
   """Reads and enables pagination through a set of `EventTrainer`."""
@@ -6115,6 +6116,7 @@ type EventDailySummaryResult {
 input EventDetailsInputRecordInput {
   capacity: Int
   capacityUnit: EventCapacityUnit
+  disciplines: [TrainingDiscipline]
   enableNotes: Boolean
   hasPublicDetails: Boolean
   isPublic: Boolean
@@ -6243,6 +6245,7 @@ input EventPatch {
   coverImageId: BigInt
   createdAt: Datetime
   description: String
+  disciplines: [TrainingDiscipline]
   enableNotes: Boolean
   filesLegacy: String
   hasPublicDetails: Boolean
@@ -15897,6 +15900,7 @@ type TenantTrainer {
   createdAt: Datetime!
   currency: String
   description: String!
+  disciplines: [TrainingDiscipline]!
   guestPayout45Min: Price
   guestPayout45MinAmount: BigFloat
   guestPrice45Min: Price
@@ -16009,6 +16013,7 @@ input TenantTrainerInput {
   createdAt: Datetime
   currency: String
   description: String
+  disciplines: [TrainingDiscipline]
   guestPayout45Min: PriceInput
   guestPayout45MinAmount: BigFloat
   guestPrice45Min: PriceInput
@@ -16035,6 +16040,7 @@ input TenantTrainerPatch {
   createdAt: Datetime
   currency: String
   description: String
+  disciplines: [TrainingDiscipline]
   guestPayout45Min: PriceInput
   guestPayout45MinAmount: BigFloat
   guestPrice45Min: PriceInput
@@ -16140,6 +16146,12 @@ type TrainerGroupAttendanceCompletion {
   totalAttendances: Int!
   totalEvents: Int!
   unfilledEvents: Int!
+}
+
+enum TrainingDiscipline {
+  CONDITIONING
+  LATIN
+  STANDARD
 }
 
 type Transaction {

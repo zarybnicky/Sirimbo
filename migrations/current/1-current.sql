@@ -23,3 +23,24 @@ drop function if exists public.trainer_group_attendance_completion(timestamptz, 
 
 --!include functions/event_trainer_summary.sql
 --!include functions/event_daily_summary.sql
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public' and t.typname = 'training_discipline'
+  ) then
+    create type training_discipline as enum ('standard', 'latin', 'conditioning');
+  end if;
+end
+$$;
+
+alter table tenant_trainer
+  add column if not exists disciplines training_discipline[] not null
+  default '{}'::training_discipline[];
+alter table event
+  add column if not exists disciplines training_discipline[] not null
+  default '{}'::training_discipline[];
+
+--!include functions/save_events.sql

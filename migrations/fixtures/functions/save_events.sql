@@ -1,5 +1,5 @@
-drop function save_events;
-drop type event_details_input;
+drop function if exists save_events;
+drop type if exists event_details_input;
 drop type event_input;
 drop type event_registration_input;
 
@@ -26,6 +26,7 @@ create type event_details_input as (
   location_text text,
   capacity integer,
   capacity_unit event_capacity_unit,
+  disciplines training_discipline[],
   is_visible boolean,
   is_public boolean,
   has_public_details boolean,
@@ -173,6 +174,7 @@ begin
         location_text,
         capacity,
         capacity_unit,
+        disciplines,
         is_visible,
         is_public,
         has_public_details,
@@ -193,6 +195,7 @@ begin
         coalesce((details).location_text, ''),
         (details).capacity,
         (details).capacity_unit,
+        coalesce((details).disciplines, '{}'::training_discipline[]),
         v_is_visible,
         v_is_public,
         v_has_public_details,
@@ -214,6 +217,7 @@ begin
           location_text = coalesce((details).location_text, ''),
           capacity = (details).capacity,
           capacity_unit = (details).capacity_unit,
+          disciplines = coalesce((details).disciplines, '{}'::training_discipline[]),
           is_visible = v_is_visible,
           is_public = v_is_public,
           has_public_details = v_has_public_details,

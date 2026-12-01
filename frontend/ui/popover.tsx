@@ -35,8 +35,12 @@ export const PopoverContent = React.forwardRef<
   React.ComponentRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & {
     portalClassName?: string;
+    showClose?: boolean;
   }
->(function PopoverContent({ className, portalClassName, children, ...props }, ref) {
+>(function PopoverContent(
+  { className, portalClassName, children, showClose = true, ...props },
+  ref,
+) {
   return (
     <PopoverPortal className={portalClassName}>
       <PopoverPrimitive.Content
@@ -51,10 +55,12 @@ export const PopoverContent = React.forwardRef<
       >
         {/* <PopoverPrimitive.Arrow className="fill-current text-white" /> */}
         {children}
-        <PopoverPrimitive.Close className="absolute right-3 top-3 rounded-xs opacity-70 ring-offset-neutral-7 transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-accent-7 focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent-5 data-[state=open]:text-white">
-          <X className="size-4" />
-          <span className="sr-only">Zavřít</span>
-        </PopoverPrimitive.Close>
+        {showClose && (
+          <PopoverPrimitive.Close className="absolute right-3 top-3 rounded-xs opacity-70 ring-offset-neutral-7 transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-accent-7 focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent-5 data-[state=open]:text-white">
+            <X className="size-4" />
+            <span className="sr-only">Zavřít</span>
+          </PopoverPrimitive.Close>
+        )}
       </PopoverPrimitive.Content>
     </PopoverPortal>
   );

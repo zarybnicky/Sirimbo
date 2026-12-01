@@ -141,6 +141,7 @@ export function editEventDefaults(
     ]),
   );
   return {
+    disciplines: event.disciplines.filter((x) => x !== null),
     name: event.name ?? '',
     type: event.type ?? 'LESSON',
     locationId: event.locationText ? 'other' : (event.location?.id ?? 'none'),

@@ -17,6 +17,7 @@ fragment Couple on Couple {
 
 fragment TenantTrainerOption on TenantTrainer {
   id
+  disciplines
   person {
     id
     name

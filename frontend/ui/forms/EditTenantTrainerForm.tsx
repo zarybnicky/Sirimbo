@@ -1,3 +1,5 @@
+import { disciplineSchema, disciplineOptions } from '@/lib/disciplines';
+import { FacetFilter } from '@/ui/FacetFilter';
 import { DialogTitle } from '@/ui/dialog';
 import {
   TenantTrainerDocument,
@@ -10,10 +12,11 @@ import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useMutation, useQuery } from 'urql';
 import { z } from 'zod';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 const Form = z.object({
+  disciplines: z.array(disciplineSchema).prefault([]),
   since: z.date().nullish().prefault(null),
   until: z.date().nullish().prefault(null),
   memberPrice: z.number().optional().nullish().prefault(null),
@@ -39,6 +42,7 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
     resolver: zodResolver(Form),
     values: item
       ? {
+          disciplines: item.disciplines.filter((x) => x !== null),
           since: item.since ? new Date(item.since) : null,
           until: item.until ? new Date(item.until) : null,
           memberPrice: Number.parseFloat(item.memberPrice45MinAmount || '0') || null,
@@ -62,6 +66,7 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
     const result = await update({
       id,
       patch: {
+        disciplines: values.disciplines,
         since: values.since ? values.since.toISOString() : null,
         until: values.until ? values.until.toISOString() : null,
         memberPrice45Min: values.memberPrice
@@ -92,9 +97,7 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
       <DialogTitle>Upravit trenéra</DialogTitle>
       <FormError error={result.error || query.error} />
-      {!query.fetching && !query.error && !item && (
-        <p>Záznam nebyl nalezen.</p>
-      )}
+      {!query.fetching && !query.error && !item && <p>Záznam nebyl nalezen.</p>}
 
       <div className="prose prose-accent">
         <h4>
@@ -102,6 +105,19 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
         </h4>
       </div>
 
+      <Controller
+        control={control}
+        name="disciplines"
+        render={({ field }) => (
+          <FacetFilter
+            inline
+            label="Disciplíny"
+            value={field.value ?? []}
+            options={disciplineOptions}
+            onChange={field.onChange}
+          />
+        )}
+      />
       <DatePickerElement control={control} name="since" label="Trenér od" clearable />
       <DatePickerElement control={control} name="until" label="Trenér do" clearable />
       <div className="grid lg:grid-cols-2 gap-2">
