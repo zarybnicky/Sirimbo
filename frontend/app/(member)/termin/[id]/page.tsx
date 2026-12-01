@@ -2,7 +2,7 @@ import { EventWithAttendanceDocument } from '@/graphql/Event';
 import { executeGraphql } from '@/lib/server/graphql';
 import { stripHtml } from '@/lib/stripHtml';
 import { getRequestContext } from '@/lib/server/tenant';
-import type { Metadata, ResolvingMetadata } from 'next';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { EventView } from './EventView.tsx';

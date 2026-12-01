@@ -34,14 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: canonicalPath,
     },
     openGraph: {
-      ...inherited.openGraph,
       title: cohort.name,
       description,
       url: canonicalPath,
       ...(cohort.image ? { images: [{ url: cohort.image.url, alt: cohort.name }] } : {}),
     },
     twitter: {
-      ...inherited.twitter,
       title: cohort.name,
       description,
       ...(cohort.image
