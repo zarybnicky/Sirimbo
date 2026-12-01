@@ -2,6 +2,8 @@
 
 import { formatTrainerDisciplines } from '@/lib/disciplines';
 import { useState } from 'react';
+import { useAtom } from 'jotai';
+import { atomWithStorage } from 'jotai/utils';
 import { useQuery } from 'urql';
 import { PeriodPicker, getPeriodRange, type PeriodValue } from '@/ui/PeriodPicker';
 import { useActionMap } from '@/lib/actions';
@@ -11,9 +13,16 @@ import { ActionRow } from '@/ui/ActionRow';
 import { TrainerActivityDocument } from '@/graphql/Tenant';
 import { EntityLink } from '@/ui/EntityLink';
 import { badgeCls, buttonCls } from '@/ui/style';
+import { moneyFormatter } from '@/ui/format';
+import { useAuth } from '@/lib/auth';
+
+const showInactiveAtom = atomWithStorage('trainerActivityShowInactive', false);
+const showAttendanceAtom = atomWithStorage('trainerActivityShowAttendance', false);
 
 export function TrainerActivity() {
-  const [showInactive, setShowInactive] = useState(false);
+  const auth = useAuth();
+  const [showInactive, setShowInactive] = useAtom(showInactiveAtom);
+  const [showAttendance, setShowAttendance] = useAtom(showAttendanceAtom);
   const [period, setPeriod] = useState<PeriodValue>(() => ({
     unit: 'schoolyear',
     date: new Date(),
@@ -73,25 +82,33 @@ export function TrainerActivity() {
         <button
           type="button"
           aria-pressed={showInactive}
-          className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
+          className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm', className: 'ml-3' })}
           onClick={() => setShowInactive((value) => !value)}
         >
           Zobrazit všechny
         </button>
+        <button
+          type="button"
+          aria-pressed={showAttendance}
+          className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
+          onClick={() => setShowAttendance((value) => !value)}
+        >
+          Zobrazit docházku
+        </button>
       </PeriodPicker>
-      {error && (
-        <p className="text-danger-11">
-          {error.message}
-        </p>
-      )}
+      {error && <p className="text-danger-11">{error.message}</p>}
 
-      <div className="grid gap-y-2 @min-[40rem]/trainers:grid-cols-[max-content_minmax(0,1fr)_minmax(0,1fr)] @min-[40rem]/trainers:gap-x-6">
+      <div
+        className={`grid gap-y-2 @min-[40rem]/trainers:gap-x-6 ${showAttendance ? '@min-[40rem]/trainers:grid-cols-[max-content_minmax(0,1fr)_minmax(0,1fr)]' : '@min-[40rem]/trainers:grid-cols-[max-content_minmax(0,1fr)]'}`}
+      >
         <div className="hidden text-xs font-medium text-neutral-11 @min-[40rem]/trainers:col-start-2 @min-[40rem]/trainers:block">
           Společné / Lekce
         </div>
-        <div className="hidden text-xs font-medium text-neutral-11 @min-[40rem]/trainers:col-start-3 @min-[40rem]/trainers:block">
-          Docházka
-        </div>
+        {showAttendance && (
+          <div className="hidden text-xs font-medium text-neutral-11 @min-[40rem]/trainers:col-start-3 @min-[40rem]/trainers:block">
+            Docházka
+          </div>
+        )}
         {rows.map(
           ({
             person,
@@ -116,7 +133,21 @@ export function TrainerActivity() {
                   <EntityLink type="person" entity={person} />
                   {trainer && trainer.disciplines.length > 0 && (
                     <span className="text-xs text-neutral-11">
-                      {' '}({formatTrainerDisciplines(trainer.disciplines)})
+                      {' '}
+                      ({formatTrainerDisciplines(trainer.disciplines)})
+                    </span>
+                  )}
+                  {auth.isAdmin && trainer && (
+                    <span className="block text-xs text-neutral-11 tabular-nums">
+                      {moneyFormatter.format({
+                        amount: trainer.memberPrice45MinAmount,
+                        currency: trainer.currency,
+                      }) || '-'}{' '}
+                      {trainer.guestPrice45MinAmount &&
+                      trainer.memberPrice45MinAmount !== trainer.guestPrice45MinAmount
+                        ? `(${moneyFormatter.format({ amount: trainer.guestPrice45MinAmount, currency: trainer.currency })})`
+                        : ''}
+                      {' / 45min'}
                     </span>
                   )}
                 </span>
@@ -134,11 +165,13 @@ export function TrainerActivity() {
                           className="min-w-0 shrink-0 overflow-hidden text-neutral-12"
                           style={{
                             width: `${(groups / total) * 100}%`,
-                            backgroundColor: 'hsl(352, 86%, 61%)',
+                            backgroundColor: 'hsl(352, 70%, 75%)',
                           }}
                           title={`Společné: ${groups}`}
                         >
-                          <span className={`block truncate px-1 leading-5 tracking-tight ${groups && lessons ? '@max-[6rem]/activity:invisible' : '@max-[1.75rem]/activity:invisible'}`}>
+                          <span
+                            className={`block truncate px-1 leading-5 tracking-tight ${groups && lessons ? '@max-[6rem]/activity:invisible' : '@max-[1.75rem]/activity:invisible'}`}
+                          >
                             {groups}
                           </span>
                         </span>
@@ -148,11 +181,13 @@ export function TrainerActivity() {
                           className="min-w-0 shrink-0 overflow-hidden text-neutral-12"
                           style={{
                             width: `${(lessons / total) * 100}%`,
-                            backgroundColor: '#00B9DE',
+                            backgroundColor: 'hsl(190, 70%, 68%)',
                           }}
                           title={`Lekce: ${lessons}`}
                         >
-                          <span className={`block truncate px-1 leading-5 tracking-tight ${groups && lessons ? '@max-[6rem]/activity:invisible' : '@max-[1.75rem]/activity:invisible'}`}>
+                          <span
+                            className={`block truncate px-1 leading-5 tracking-tight ${groups && lessons ? '@max-[6rem]/activity:invisible' : '@max-[1.75rem]/activity:invisible'}`}
+                          >
                             {lessons}
                           </span>
                         </span>
@@ -166,44 +201,47 @@ export function TrainerActivity() {
                   </div>
                 )}
               </div>
-              <div className="min-w-0 empty:hidden">
-                {attendance && attendance.totalEvents > 0 && (
-                  <div className="flex h-5 overflow-hidden rounded text-xs tabular-nums">
-                    {[
-                      {
-                        count: attendance.unfilledEvents,
-                        color: 'bg-danger-9 text-danger-12',
-                        label: 'Chybí',
-                      },
-                      {
-                        count: attendance.partiallyFilledEvents,
-                        color: 'bg-danger-5 text-danger-12',
-                        label: 'Částečně',
-                      },
-                      {
-                        count: attendance.filledEvents,
-                        color: 'bg-green-9 text-green-12',
-                        label: 'Vyplněno',
-                      },
-                    ]
-                      .filter((segment) => segment.count > 0)
-                      .map((segment) => (
-                        <span
-                          key={segment.label}
-                          className={`min-w-0 shrink-0 overflow-hidden ${segment.color}`}
-                          style={{
-                            width: `${(segment.count / attendance.totalEvents) * 100}%`,
-                          }}
-                          title={`${segment.label}: ${segment.count}`}
-                        >
-                          <span className="block truncate px-1 leading-5 tracking-tight">
-                            {Math.round((segment.count / attendance.totalEvents) * 100)}%
+              {showAttendance && (
+                <div className="min-w-0 empty:hidden">
+                  {attendance && attendance.totalEvents > 0 && (
+                    <div className="flex h-5 overflow-hidden rounded text-xs tabular-nums">
+                      {[
+                        {
+                          count: attendance.unfilledEvents,
+                          color: 'bg-danger-7 text-danger-12',
+                          label: 'Chybí',
+                        },
+                        {
+                          count: attendance.partiallyFilledEvents,
+                          color: 'bg-danger-4 text-danger-12',
+                          label: 'Částečně',
+                        },
+                        {
+                          count: attendance.filledEvents,
+                          color: 'bg-green-7 text-green-12',
+                          label: 'Vyplněno',
+                        },
+                      ]
+                        .filter((segment) => segment.count > 0)
+                        .map((segment) => (
+                          <span
+                            key={segment.label}
+                            className={`min-w-0 shrink-0 overflow-hidden ${segment.color}`}
+                            style={{
+                              width: `${(segment.count / attendance.totalEvents) * 100}%`,
+                            }}
+                            title={`${segment.label}: ${segment.count}`}
+                          >
+                            <span className="block truncate px-1 leading-5 tracking-tight">
+                              {Math.round((segment.count / attendance.totalEvents) * 100)}
+                              %
+                            </span>
                           </span>
-                        </span>
-                      ))}
-                  </div>
-                )}
-              </div>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           ),
         )}
