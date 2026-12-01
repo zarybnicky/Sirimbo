@@ -11,7 +11,7 @@ export const disciplineOptions: { value: TrainingDiscipline; label: string }[] =
 export function formatEventDisciplines(values: readonly (TrainingDiscipline | null)[]) {
   return values
     .flatMap((value) => disciplineOptions.find((x) => x.value === value)?.label ?? [])
-    .join('-');
+    .join('/');
 }
 
 export function formatTrainerDisciplines(values: readonly (TrainingDiscipline | null)[]) {

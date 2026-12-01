@@ -16,7 +16,9 @@ interface Props {
 
 export function AnnouncementCard({ item, mode = 'preview' }: Props) {
   const [expanded, setExpanded] = React.useState(false);
-  const open = React.useCallback(() => setExpanded(true), []);
+  const open = React.useCallback((event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.currentTarget.contains(event.target as Node)) setExpanded(true);
+  }, []);
   const actions = useActions(announcementActions, item);
   const isTitleOnly = mode === 'titleOnly';
   const isEmpty = !item.body.trim();

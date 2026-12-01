@@ -147,7 +147,9 @@ export function ActionGroup<Id extends string = string>({
   return (
     <div
       className={cn('inline-flex items-center gap-2', className)}
-      onClick={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        if (e.currentTarget.contains(e.target as Node)) e.stopPropagation();
+      }}
     >
       {primaryActions.map((a) =>
         'href' in a ? (
