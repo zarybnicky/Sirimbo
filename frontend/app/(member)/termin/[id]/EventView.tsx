@@ -1,6 +1,6 @@
 'use client';
 
-import { formatEventDisciplines } from '@/lib/disciplines';
+import { formatDisciplines } from '@/lib/disciplines';
 import { CampSchedule } from '@/calendar/CampSchedule';
 import { CampLessonsTable } from '@/calendar/CampLessonsTable';
 import { CampTrainersTable } from '@/calendar/CampTrainersTable';
@@ -74,9 +74,9 @@ export function EventView({
     auth.canManageEvent(event) || (auth.isLoggedIn && numRegistrations > 0);
 
   const subtitleParts = [
-    formatEventDisciplines(event.disciplines),
     event.isCancelled && 'Zrušeno',
     dateTimeFormatter.formatRange(new Date(event.since), new Date(event.until)),
+    formatDisciplines(event.disciplines),
     (event.location?.name || event.locationText) && (
       <EntityLink type="event-location" entity={event} />
     ),

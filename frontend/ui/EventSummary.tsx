@@ -1,4 +1,4 @@
-import { formatEventDisciplines } from '@/lib/disciplines';
+import { formatDisciplines } from '@/lib/disciplines';
 import { DotSeparated } from '@/ui/DotSeparated';
 import { EventWithTrainerFragment } from '@/graphql/Event';
 import {
@@ -52,7 +52,7 @@ export function EventSummary({ event }: { event: EventWithTrainerFragment }) {
         ) : (
           formatEventType(event.type)
         )}
-        {formatEventDisciplines(event.disciplines)}
+        {formatDisciplines(event.disciplines)}
         {event.parent && (
           <EntityLink type="event" entity={event.parent} className="text-xs" />
         )}

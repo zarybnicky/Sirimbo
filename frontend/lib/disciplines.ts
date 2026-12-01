@@ -8,15 +8,8 @@ export const disciplineOptions: { value: TrainingDiscipline; label: string }[] =
   { value: 'CONDITIONING', label: 'Kondi' },
 ];
 
-export function formatEventDisciplines(values: readonly (TrainingDiscipline | null)[]) {
+export function formatDisciplines(values: readonly (TrainingDiscipline | null)[]) {
   return values
     .flatMap((value) => disciplineOptions.find((x) => x.value === value)?.label ?? [])
-    .join('/');
-}
-
-export function formatTrainerDisciplines(values: readonly (TrainingDiscipline | null)[]) {
-  return disciplineOptions
-    .filter((x) => values.includes(x.value))
-    .map((x) => x.label)
     .join('/');
 }

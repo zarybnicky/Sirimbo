@@ -1,6 +1,6 @@
 'use client';
 
-import { formatEventDisciplines, formatTrainerDisciplines } from '@/lib/disciplines';
+import { formatDisciplines } from '@/lib/disciplines';
 import { GlobalSearchDocument, type GlobalSearchQuery } from '@/graphql/Search';
 import { useAuth } from '@/lib/auth';
 import { DanceCouple, useMemberMenu } from '@/lib/use-menu';
@@ -306,7 +306,7 @@ function getSearchResultSummary(
         person.roles.includes('TRAINER') &&
           [
             'Trenér',
-            formatTrainerDisciplines(
+            formatDisciplines(
               person.tenantTrainersList
                 .filter((x) => x.tenantId === tenantId)
                 .flatMap((x) => x.disciplines),
@@ -367,9 +367,9 @@ function getSearchResultSummary(
     return {
       ...getEntityLink('event', event),
       detail: [
-        formatEventDisciplines(event.disciplines),
         event.isCancelled && 'Zrušeno',
         dateTimeFormatter.formatRange(new Date(event.since), new Date(event.until)),
+        formatDisciplines(event.disciplines),
         event.location?.name || event.locationText,
       ]
         .filter(Boolean)

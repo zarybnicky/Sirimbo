@@ -1,4 +1,4 @@
-import { formatTrainerDisciplines } from '@/lib/disciplines';
+import { formatDisciplines } from '@/lib/disciplines';
 import { ListItem } from '@/ui/ListItem';
 import { UserRound } from 'lucide-react';
 import { TextField } from '@/ui/fields/text';
@@ -91,7 +91,7 @@ export function PersonList() {
               item.roles.includes('TRAINER')
                 ? [
                     'Trenér',
-                    formatTrainerDisciplines(
+                    formatDisciplines(
                       item.tenantTrainersList
                         .filter((x) => x.tenantId === auth.currentTenantId)
                         .flatMap((x) => x.disciplines),

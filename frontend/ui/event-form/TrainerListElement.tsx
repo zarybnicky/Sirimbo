@@ -1,4 +1,4 @@
-import { formatTrainerDisciplines } from '@/lib/disciplines';
+import { formatDisciplines } from '@/lib/disciplines';
 import type { TrainingDiscipline } from '@/graphql';
 import { SelectionList } from '@/ui/fields/SelectionList';
 import { TextFieldElement } from '@/ui/fields/text';
@@ -32,7 +32,7 @@ export function TrainerListElement({
       label="Trenéři"
       addLabel="Trenér"
       options={trainers.map((trainer) => {
-        const disciplines = formatTrainerDisciplines(trainer.disciplines);
+        const disciplines = formatDisciplines(trainer.disciplines);
         return {
           ...trainer,
           label: disciplines ? `${trainer.label} (${disciplines})` : trainer.label,

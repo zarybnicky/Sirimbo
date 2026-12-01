@@ -1,4 +1,4 @@
-import { formatEventDisciplines } from '@/lib/disciplines';
+import { formatDisciplines } from '@/lib/disciplines';
 import type { TrainingDiscipline } from '@/graphql';
 import {
   AddressDomain,
@@ -179,7 +179,7 @@ export const formatEventName = (
     const cohorts = event.targetCohortsList?.flatMap((x) => x.cohort?.name ?? []) ?? [];
     if (cohorts.length > 0) {
       const cohortName = listFormatter.format(cohorts);
-      return [cohortName, formatEventDisciplines(event.disciplines ?? [])]
+      return [cohortName, formatDisciplines(event.disciplines ?? [])]
         .filter(Boolean).join(' ');
     }
   }

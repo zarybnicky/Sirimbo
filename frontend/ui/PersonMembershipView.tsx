@@ -1,4 +1,4 @@
-import { formatTrainerDisciplines } from '@/lib/disciplines';
+import { formatDisciplines } from '@/lib/disciplines';
 import { DotSeparated } from '@/ui/DotSeparated';
 import { memo, useMemo } from 'react';
 import type { PersonMembershipsQuery } from '@/graphql/Person';
@@ -148,7 +148,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
             <span className="font-bold">
               {[
                 'Trenér',
-                formatTrainerDisciplines(item.disciplines),
+                formatDisciplines(item.disciplines),
                 showTenants ? item.tenantName : '',
               ]
                 .filter(Boolean)

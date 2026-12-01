@@ -1,6 +1,6 @@
 'use client';
 
-import { formatEventDisciplines } from '@/lib/disciplines';
+import { formatDisciplines } from '@/lib/disciplines';
 import { DotSeparated } from '@/ui/DotSeparated';
 
 import { EventSeriesDocument, UpdateEventSeriesDocument, type EventSeriesQuery } from '@/graphql/Event';
@@ -57,7 +57,7 @@ function eventDetails(event: SeriesEvent): Detail[] {
       ? {
           name: 'Disciplína',
           key: event.disciplines.join(','),
-          label: formatEventDisciplines(event.disciplines),
+          label: formatDisciplines(event.disciplines),
           missing: '',
         }
       : null,

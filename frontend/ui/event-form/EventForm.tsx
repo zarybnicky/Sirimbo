@@ -412,10 +412,10 @@ export function EventForm(input: EventFormProps) {
               control={control}
               name="type"
               options={
-                event?.type === 'RESERVATION'
+                event?.type === 'RESERVATION' || event?.type === 'HOLIDAY'
                   ? [
                       ...eventTypeOptions,
-                      { id: 'RESERVATION', label: formatEventType('RESERVATION') },
+                      { id: event.type, label: formatEventType(event.type) },
                     ]
                   : eventTypeOptions
               }

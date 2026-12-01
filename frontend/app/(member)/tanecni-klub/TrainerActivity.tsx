@@ -1,6 +1,6 @@
 'use client';
 
-import { formatTrainerDisciplines } from '@/lib/disciplines';
+import { formatDisciplines } from '@/lib/disciplines';
 import { useState } from 'react';
 import { useAtom } from 'jotai';
 import { atomWithStorage } from 'jotai/utils';
@@ -36,9 +36,7 @@ export function TrainerActivity() {
     },
   });
   const trainers = data?.tenant?.tenantTrainersList ?? [];
-  const trainersByPerson = new Map(
-    trainers.map((trainer) => [trainer.person?.id, trainer]),
-  );
+  const trainersByPerson = new Map(trainers.map((x) => [x.personId, x]));
   const rows = (data?.eventTrainerSummaryList ?? []).flatMap((row) => {
     const person = row?.attendance?.person;
     return row && person
@@ -125,7 +123,7 @@ export function TrainerActivity() {
                   <EntityLink type="person" entity={person} />
                   {trainer && trainer.disciplines.length > 0 && (
                     <span className="text-xs text-neutral-11 pl-1.5">
-                      {formatTrainerDisciplines(trainer.disciplines)}
+                      {formatDisciplines(trainer.disciplines)}
                     </span>
                   )}
                   {auth.isAdmin && trainer && (
