@@ -1,3 +1,4 @@
+import { formatEventDisciplines } from '@/lib/disciplines';
 import type { EventWithTrainerFragment } from '@/graphql/Event';
 import { EventSummary } from '@/ui/EventSummary';
 import { cn } from '@/lib/cn';
@@ -48,6 +49,9 @@ export function EventButton({
 
   let name = formatEventName(event, perspective);
   if (perspective === 'trainer' && name === 'Lekce') name = event.registrationInfo.canRegister ? 'Volná' : '-';
+
+  const disciplines = formatEventDisciplines(event.disciplines);
+  if (disciplines && event.type === 'GROUP') name += ` (${disciplines})`;
 
   return (
     <div

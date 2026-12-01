@@ -1,5 +1,6 @@
 'use client';
 
+import { formatTrainerDisciplines } from '@/lib/disciplines';
 import { useState } from 'react';
 import { useQuery } from 'urql';
 import { PeriodPicker, getPeriodRange, type PeriodValue } from '@/ui/PeriodPicker';
@@ -111,7 +112,14 @@ export function TrainerActivity() {
                   ...(trainer ? (trainerActionMap.get(trainer.id) ?? []) : []),
                 ]}
               >
-                <EntityLink type="person" entity={person} />
+                <span className="min-w-0">
+                  <EntityLink type="person" entity={person} />
+                  {trainer && trainer.disciplines.length > 0 && (
+                    <span className="text-xs text-neutral-11">
+                      {' '}({formatTrainerDisciplines(trainer.disciplines)})
+                    </span>
+                  )}
+                </span>
                 {trainer?.isExternal && <span className={badgeCls()}>Externí</span>}
               </ActionRow>
               <div className="min-w-0">

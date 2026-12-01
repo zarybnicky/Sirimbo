@@ -1,5 +1,6 @@
 'use client';
 
+import { formatEventDisciplines } from '@/lib/disciplines';
 import { DotSeparated } from '@/ui/DotSeparated';
 
 import { EventSeriesDocument, UpdateEventSeriesDocument, type EventSeriesQuery } from '@/graphql/Event';
@@ -52,6 +53,14 @@ function eventDetails(event: SeriesEvent): Detail[] {
 
   return [
     { name: 'Čas', key: time, label: time },
+    event.disciplines.length > 0
+      ? {
+          name: 'Disciplína',
+          key: event.disciplines.join(','),
+          label: formatEventDisciplines(event.disciplines),
+          missing: '',
+        }
+      : null,
     event.type
       ? { name: 'Typ', key: event.type, label: formatEventType(event.type) }
       : null,

@@ -63,9 +63,10 @@ export function EventForm(input: EventFormProps) {
     () =>
       (data?.tenant?.tenantTrainersList ?? [])
         .filter(keyIsNonNull('person'))
-        .map(({ person }) => ({
+        .map(({ person, disciplines }) => ({
           id: person.id,
           label: person.name,
+          disciplines,
           hidden: !auth.isAdmin && !auth.isMyPerson(person.id),
           disabled:
             !!parent && !parent.eventTrainersList.some((x) => x.personId === person.id),

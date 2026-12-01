@@ -1,3 +1,4 @@
+import { formatEventDisciplines } from '@/lib/disciplines';
 import React, { useCallback } from 'react';
 import type { TimeSlotMetrics } from './TimeSlotMetrics';
 import type { CalendarClubEvent, DragDirection } from './types';
@@ -73,6 +74,9 @@ function TimeGridEvent({
 
   let title = formatEventName(event.instance) || '-';
   if (title === 'Lekce') title = event.instance.registrationInfo.canRegister ? 'Volná' : '-';
+
+  const disciplines = formatEventDisciplines(event.instance.disciplines);
+  if (disciplines && event.instance.type === 'GROUP') title += ` (${disciplines})`;
 
   let label =
     startsBeforeDay && startsAfterDay

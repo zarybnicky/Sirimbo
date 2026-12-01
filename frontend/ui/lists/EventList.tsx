@@ -1,5 +1,6 @@
 'use client';
 
+import { formatEventDisciplines } from '@/lib/disciplines';
 import { EventListDocument } from '@/graphql/Event';
 import { useAuth } from '@/lib/auth';
 import { useFuzzySearch } from '@/lib/useFuzzySearch';
@@ -42,6 +43,7 @@ function EventListPage({ search }: { search: string }) {
       date: event.since,
       subtitle: [
         fullDateFormatter.formatRange(new Date(event.since), new Date(event.until)),
+        formatEventDisciplines(event.disciplines),
         event.location?.name,
         event.locationText,
         (event.capacity ?? 0) > 0

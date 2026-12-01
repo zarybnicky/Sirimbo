@@ -201,6 +201,11 @@ query PersonList(
   people(condition: $condition) {
     nodes {
       ...Person
+      tenantTrainersList(condition: { status: ACTIVE }) {
+        id
+        tenantId
+        disciplines
+      }
       lastActivity @include(if: $withActivity) {
         webAt
         cardEntryAt

@@ -1,3 +1,4 @@
+import { formatTrainerDisciplines } from '@/lib/disciplines';
 import { DotSeparated } from '@/ui/DotSeparated';
 import { memo, useMemo } from 'react';
 import type { PersonMembershipsQuery } from '@/graphql/Person';
@@ -33,8 +34,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
   const auth = useAuth();
   const { enableStarletImport } = useTenantConfig();
   const showTenants =
-    auth.isSystemAdmin ||
-    auth.adminTenantIds.some((id) => id !== auth.currentTenantId);
+    auth.isSystemAdmin || auth.adminTenantIds.some((id) => id !== auth.currentTenantId);
   const visibleMembership = (x: { tenantId: string }) =>
     x.tenantId === auth.currentTenantId || auth.canManageTenant(x);
   const actions = useActions(personActions, item);
@@ -145,7 +145,15 @@ export const PersonMembershipView = memo(function PersonMembershipView({
       {item.tenantTrainersList.filter(visibleMembership).map((item) => (
         <ActionRow key={item.id} actions={tenantTrainerActionMap.get(item.id)!}>
           <div className="grow gap-x-2 align-baseline flex flex-wrap justify-between text-sm py-1">
-            <span className="font-bold">{`Trenér ${showTenants ? item.tenantName : ''}`}</span>
+            <span className="font-bold">
+              {[
+                'Trenér',
+                formatTrainerDisciplines(item.disciplines),
+                showTenants ? item.tenantName : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            </span>
             {auth.isAdmin && (
               <>
                 <div>

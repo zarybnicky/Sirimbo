@@ -1,5 +1,6 @@
 'use client';
 
+import { formatEventDisciplines, formatTrainerDisciplines } from '@/lib/disciplines';
 import { GlobalSearchDocument, type GlobalSearchQuery } from '@/graphql/Search';
 import { useAuth } from '@/lib/auth';
 import { DanceCouple, useMemberMenu } from '@/lib/use-menu';
@@ -247,7 +248,7 @@ function SearchContents({ mobile = false }: { mobile?: boolean }) {
             className="**:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:py-2 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:text-neutral-11"
           >
             {results.map((result) => {
-              const summary = getSearchResultSummary(result);
+              const summary = getSearchResultSummary(result, auth.currentTenantId);
               if (!summary) return null;
               const { title, href, detail, icon: Icon } = summary;
               return (
@@ -291,7 +292,10 @@ function SearchContents({ mobile = false }: { mobile?: boolean }) {
   );
 }
 
-function getSearchResultSummary(result: GlobalSearchQuery['globalSearchList'][number]) {
+function getSearchResultSummary(
+  result: GlobalSearchQuery['globalSearchList'][number],
+  tenantId: string,
+) {
   if (result.person) {
     const person = result.person;
     return {
@@ -299,7 +303,17 @@ function getSearchResultSummary(result: GlobalSearchQuery['globalSearchList'][nu
       icon: UserRound,
       detail: [
         person.roles.includes('ADMINISTRATOR') && 'Správce',
-        person.roles.includes('TRAINER') && 'Trenér',
+        person.roles.includes('TRAINER') &&
+          [
+            'Trenér',
+            formatTrainerDisciplines(
+              person.tenantTrainersList
+                .filter((x) => x.tenantId === tenantId)
+                .flatMap((x) => x.disciplines),
+            ),
+          ]
+            .filter(Boolean)
+            .join(' '),
         person.roles.includes('MEMBER') && 'Člen',
         person.roles.length === 0 && 'Externí',
         formatAgeGroup(person.ageGroup),
@@ -353,6 +367,7 @@ function getSearchResultSummary(result: GlobalSearchQuery['globalSearchList'][nu
     return {
       ...getEntityLink('event', event),
       detail: [
+        formatEventDisciplines(event.disciplines),
         event.isCancelled && 'Zrušeno',
         dateTimeFormatter.formatRange(new Date(event.since), new Date(event.until)),
         event.location?.name || event.locationText,

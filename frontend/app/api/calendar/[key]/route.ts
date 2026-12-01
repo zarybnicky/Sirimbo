@@ -1,3 +1,4 @@
+import { formatEventDisciplines } from '@/lib/disciplines';
 import { federationCalendarDays } from '@/calendar/competitions';
 import { savedSearchName } from '@/calendar/savedSearchName';
 import { CalendarDataDocument, type CalendarDataQuery } from '@/graphql/Event';
@@ -82,6 +83,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
           lastModified: new Date(event.updatedAt!),
           summary: `${event.isCancelled ? 'Zrušeno: ' : ''}${formatEventName(event, viewer, viewer === 'neutral')}`,
           description: [
+            event.disciplines.length > 0 && `Náplň: ${formatEventDisciplines(event.disciplines)}`,
             trainers && `Trenéři: ${trainers}`,
             cohorts && `Tréninkové skupiny: ${cohorts}`,
             participants && `Účastníci: ${participants}`,

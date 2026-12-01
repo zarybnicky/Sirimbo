@@ -5,6 +5,11 @@ query GlobalSearch($search: String!) {
       id
       name
       roles
+      tenantTrainersList(condition: { status: ACTIVE }) {
+        id
+        tenantId
+        disciplines
+      }
       ageGroup
       cohortMembershipsList(condition: { status: ACTIVE }) {
         id
@@ -36,6 +41,7 @@ query GlobalSearch($search: String!) {
       id
       name
       type
+      disciplines
       since
       until
       isCancelled

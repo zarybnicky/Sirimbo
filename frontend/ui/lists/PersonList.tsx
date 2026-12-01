@@ -1,3 +1,4 @@
+import { formatTrainerDisciplines } from '@/lib/disciplines';
 import { ListItem } from '@/ui/ListItem';
 import { UserRound } from 'lucide-react';
 import { TextField } from '@/ui/fields/text';
@@ -87,7 +88,18 @@ export function PersonList() {
             subtitle={[
               item.yearOfBirth,
               item.roles.includes('ADMINISTRATOR') ? 'Správce' : '',
-              item.roles.includes('TRAINER') ? 'Trenér' : '',
+              item.roles.includes('TRAINER')
+                ? [
+                    'Trenér',
+                    formatTrainerDisciplines(
+                      item.tenantTrainersList
+                        .filter((x) => x.tenantId === auth.currentTenantId)
+                        .flatMap((x) => x.disciplines),
+                    ),
+                  ]
+                    .filter(Boolean)
+                    .join(' ')
+                : '',
               item.roles.includes('MEMBER') ? 'Člen' : '',
               ...(item.couplesList ?? []).flatMap((x) =>
                 [x.man, x.woman]

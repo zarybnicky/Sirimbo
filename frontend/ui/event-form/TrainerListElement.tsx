@@ -1,14 +1,16 @@
+import { formatTrainerDisciplines } from '@/lib/disciplines';
+import type { TrainingDiscipline } from '@/graphql';
 import { SelectionList } from '@/ui/fields/SelectionList';
 import { TextFieldElement } from '@/ui/fields/text';
 import { Checkbox } from '@/ui/fields/checkbox';
 import { useController, useFieldArray, useWatch } from 'react-hook-form';
 import type { EventFormControl } from '@/ui/event-form/types';
-import React from 'react';
 import { EventOverlapWarning } from '@/ui/event-form/useEventOverlaps.tsx';
 
 export type EventTrainerOption = {
   id: string;
   label: string;
+  disciplines: readonly (TrainingDiscipline | null)[];
   hidden: boolean;
   disabled: boolean;
 };
@@ -29,7 +31,13 @@ export function TrainerListElement({
     <SelectionList
       label="Trenéři"
       addLabel="Trenér"
-      options={trainers}
+      options={trainers.map((trainer) => {
+        const disciplines = formatTrainerDisciplines(trainer.disciplines);
+        return {
+          ...trainer,
+          label: disciplines ? `${trainer.label} (${disciplines})` : trainer.label,
+        };
+      })}
       value={fields.map((x) => x.personId)}
       onAdd={(personId) => append({ personId, lessonsOffered: 0 })}
       onRemove={remove}
