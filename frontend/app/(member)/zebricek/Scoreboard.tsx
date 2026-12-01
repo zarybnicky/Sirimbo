@@ -56,11 +56,8 @@ export function Scoreboard() {
     <>
       <PageHeader title="Žebříček aktivity">
         <Popover>
-          <PopoverTrigger
-            title="Jak se počítá skóre"
-            className={buttonCls({ variant: 'outline', size: 'icon' })}
-          >
-            <InfoIcon aria-hidden />
+          <PopoverTrigger className={buttonCls({ variant: 'outline', size: 'icon' })}>
+            <InfoIcon />
           </PopoverTrigger>
           <PopoverContent
             align="end"

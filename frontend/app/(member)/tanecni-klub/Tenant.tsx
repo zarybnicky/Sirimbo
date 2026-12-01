@@ -15,9 +15,10 @@ import { LocationForm } from '@/ui/forms/LocationForm';
 import { MembershipApplicationForm } from '@/ui/forms/MembershipApplicationForm';
 import Image from '@/ui/Image';
 import { PageHeader } from '@/ui/PageHeader';
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import { RichTextView } from '@/ui/RichTextView';
-import { badgeCls } from '@/ui/style';
-import { PinIcon } from 'lucide-react';
+import { badgeCls, buttonCls } from '@/ui/style';
+import { InfoIcon, PinIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useQuery } from 'urql';
 
@@ -45,7 +46,44 @@ export function Tenant() {
 
   return (
     <>
-      <PageHeader title={tenant.name} actions={actions} />
+      <PageHeader title={tenant.name} actions={actions}>
+        {auth.isAdmin && (
+          <Popover>
+            <PopoverTrigger className={buttonCls({ variant: 'outline', size: 'icon' })}>
+              <InfoIcon />
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              side="bottom"
+              sideOffset={6}
+              className="max-w-[calc(100vw-2rem)]"
+            >
+              <DefinitionList
+                items={{
+                  ID: tenant.id,
+                  Vytvořeno: tenant.createdAt
+                    ? numericFullFormatter.format(new Date(tenant.createdAt))
+                    : '—',
+                  Členové: tenant.memberships.totalCount,
+                  Trenéři: tenant.trainers.totalCount,
+                  Správci: tenant.administrators.totalCount,
+                  'Bankovní účet': tenant.bankAccount,
+                  'ČSTS ID': tenant.cstsId,
+                  Domény: tenant.origins.join(', '),
+                  IČO: tenant.czIco,
+                  DIČ: tenant.czDic,
+                  Adresa: formatAddress(tenant.address),
+                  Nastavení: auth.isSystemAdmin && (
+                    <pre className="overflow-auto whitespace-pre-wrap wrap-anywhere">
+                      {JSON.stringify(tenant.tenantSetting?.settings ?? {}, null, 2)}
+                    </pre>
+                  ),
+                }}
+              />
+            </PopoverContent>
+          </Popover>
+        )}
+      </PageHeader>
 
       <h2 className="mt-3 mb-1 text-lg font-bold">O klubu</h2>
       {tenant.description?.trim() ? (
@@ -59,7 +97,10 @@ export function Tenant() {
       )}
       {applications?.membershipApplicationsList?.map((item) => (
         <Dialog key={item.id}>
-          <DialogTrigger.Edit className="justify-start" text={`${item.firstName} ${item.lastName}`} />
+          <DialogTrigger.Edit
+            className="justify-start"
+            text={`${item.firstName} ${item.lastName}`}
+          />
           <DialogContent>
             <MembershipApplicationForm data={item} />
           </DialogContent>
@@ -111,34 +152,6 @@ export function Tenant() {
           </Link>
         </ActionRow>
       ))}
-
-      {auth.isAdmin && (
-        <>
-          <h2 className="mt-2 text-lg font-bold">Detaily</h2>
-          <DefinitionList
-            items={{
-              ID: tenant.id,
-              Vytvořeno: tenant.createdAt
-                ? numericFullFormatter.format(new Date(tenant.createdAt))
-                : '—',
-              Členové: tenant.memberships.totalCount,
-              Trenéři: tenant.trainers.totalCount,
-              Správci: tenant.administrators.totalCount,
-              'Bankovní účet': tenant.bankAccount,
-              'ČSTS ID': tenant.cstsId,
-              Domény: tenant.origins.join(', '),
-              IČO: tenant.czIco,
-              DIČ: tenant.czDic,
-              Adresa: formatAddress(tenant.address),
-              Nastavení: auth.isSystemAdmin && (
-                <pre className="overflow-auto whitespace-pre-wrap wrap-anywhere">
-                  {JSON.stringify(tenant.tenantSetting?.settings ?? {}, null, 2)}
-                </pre>
-              ),
-            }}
-          />
-        </>
-      )}
     </>
   );
 }
