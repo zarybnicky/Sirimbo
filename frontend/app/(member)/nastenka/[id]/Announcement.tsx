@@ -9,12 +9,9 @@ import { RichTextView } from '@/ui/RichTextView';
 import { FileAttachments } from '@/ui/FileAttachments';
 import { announcementActions } from '@/lib/actions/announcement';
 import { useActions } from '@/lib/actions';
-import { useRouter } from 'next/navigation';
-import { FormResultContext } from '@/ui/form';
 import { useListHref } from '@/ui/ListItem';
 
 export function Announcement({ id, edit = false }: { id: string; edit?: boolean }) {
-  const router = useRouter();
   const [query] = useQuery({
     query: AnnouncementDocument,
     variables: { id },
@@ -27,7 +24,6 @@ export function Announcement({ id, edit = false }: { id: string; edit?: boolean 
   const pageTitle = loading
     ? 'Načítám příspěvek…'
     : data?.title || 'Příspěvek nebyl nalezen';
-  const exitEditing = () => router.replace(`/nastenka/${id}`);
 
   return (
     <>
@@ -50,11 +46,7 @@ export function Announcement({ id, edit = false }: { id: string; edit?: boolean 
           Příspěvek je nedostupný nebo už neexistuje.
         </p>
       ) : editing ? (
-        <FormResultContext.Provider
-          value={{ onSuccess: exitEditing, onCancel: exitEditing }}
-        >
-          <AnnouncementForm id={data.id} data={data} />
-        </FormResultContext.Provider>
+        <AnnouncementForm id={data.id} data={data} />
       ) : (
         <>
           <RichTextView className="max-w-none" value={data.body} />

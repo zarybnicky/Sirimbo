@@ -43,6 +43,7 @@ export function ListItem({
     .map((name) => [...(name ?? '')][0] ?? '')
     .join('')
     .toUpperCase();
+  const uniqueColors = [...new Set(colors)];
 
   return (
     <Link
@@ -61,7 +62,7 @@ export function ListItem({
     >
       {(imageUrl || initials || icon) && (
         <span
-          aria-hidden="true"
+          aria-hidden
           className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-neutral-3 text-neutral-10"
         >
           {imageUrl ? (
@@ -92,13 +93,10 @@ export function ListItem({
           </div>
         )}
       </div>
-      {colors?.length ? (
-        <div
-          aria-hidden="true"
-          className="absolute inset-y-0 left-0 flex w-3 flex-col overflow-hidden rounded-l-lg shadow-xs"
-        >
-          {colors.map((color, index) => (
-            <div key={`${color}-${index}`} className="min-h-0 flex-1" style={{ backgroundColor: color }} />
+      {uniqueColors?.length ? (
+        <div className="absolute inset-y-0 left-0 flex w-3 flex-col overflow-hidden rounded-l-lg shadow-xs">
+          {uniqueColors.map((color) => (
+            <div key={color} className="min-h-0 flex-1" style={{ backgroundColor: color }} />
           ))}
         </div>
       ) : null}

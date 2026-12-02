@@ -348,11 +348,11 @@ export const PeopleAccessOverview = React.memo(function PeopleAccessOverview({
         columns={[
           'Osoba',
           <span key="web" className="flex items-center gap-1.5">
-            <KeyRound className="size-3.5" aria-hidden="true" /> Web
+            <KeyRound className="size-3.5" aria-hidden /> Web
           </span>,
           enableStarletImport && (
             <span key="card" className="flex items-center gap-1.5">
-              <CreditCard className="size-3.5" aria-hidden="true" /> Karta
+              <CreditCard className="size-3.5" aria-hidden /> Karta
             </span>
           ),
           <span key="actions" className="sr-only">
@@ -449,8 +449,8 @@ const PersonAccessRow = React.memo(function PersonAccessRow({
         />
       </th>
       <td className="text-xs text-neutral-11 max-sm:col-start-1 max-sm:row-start-2 max-sm:min-w-0">
-        <div className="flex min-w-0 items-center gap-1.5" title={`${accountCount} účtů`}>
-          <KeyRound className="size-3.5 shrink-0 text-accent-11" aria-hidden="true" />
+        <div className="flex min-w-0 items-center gap-1.5">
+          <KeyRound className="size-3.5 shrink-0 text-accent-11" aria-hidden />
           <span
             className={cn(
               'tabular-nums',
@@ -467,7 +467,7 @@ const PersonAccessRow = React.memo(function PersonAccessRow({
                 activityClassName(webStatus),
               )}
             >
-              <Clock3 className="size-3 shrink-0" aria-hidden="true" />
+              <Clock3 className="size-3 shrink-0" aria-hidden />
               {lastWebActivity ? (
                 <time
                   className="truncate tabular-nums leading-tight"
@@ -500,11 +500,8 @@ const PersonAccessRow = React.memo(function PersonAccessRow({
       </td>
       {showCredentials && (
         <td className="text-xs text-neutral-11 max-sm:col-start-2 max-sm:row-start-2">
-          <div
-            className="flex min-w-0 items-center gap-1.5"
-            title={`${cardCount} aktivních karet`}
-          >
-            <CreditCard className="size-3.5 shrink-0 text-accent-11" aria-hidden="true" />
+          <div className="flex min-w-0 items-center gap-1.5">
+            <CreditCard className="size-3.5 shrink-0 text-accent-11" aria-hidden />
             <span
               className={cn(
                 'tabular-nums',
@@ -520,7 +517,7 @@ const PersonAccessRow = React.memo(function PersonAccessRow({
                   activityClassName(cardStatus),
                 )}
               >
-                <Clock3 className="ml-1 size-3 shrink-0" aria-hidden="true" />
+                <Clock3 className="ml-1 size-3 shrink-0" aria-hidden />
                 {lastCardActivity ? (
                   <time
                     className="truncate tabular-nums leading-tight"

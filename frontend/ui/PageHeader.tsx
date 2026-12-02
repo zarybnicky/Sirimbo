@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { typographyCls } from '@/ui/style';
 import Link, { LinkProps } from 'next/link';
@@ -41,7 +43,7 @@ export function PageHeader<Id extends string = string>({
               href={parent.href}
               className="flex items-center gap-1.5 lg:hidden wrap-anywhere underline decoration-current/50 hover:decoration-current hover:text-neutral-12"
             >
-              <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0" />
+              <ArrowLeft aria-hidden className="size-3.5 shrink-0" />
               <span className="truncate" title={parent.title}>
                 {parent.title}
               </span>
@@ -55,7 +57,7 @@ export function PageHeader<Id extends string = string>({
                 >
                   {i > 0 && (
                     <ChevronRight
-                      aria-hidden="true"
+                      aria-hidden
                       className="size-3 shrink-0 self-center text-neutral-9"
                     />
                   )}
@@ -70,7 +72,7 @@ export function PageHeader<Id extends string = string>({
               ))}
               <li className="inline-flex min-w-0 max-w-64 items-baseline gap-1.5">
                 <ChevronRight
-                  aria-hidden="true"
+                  aria-hidden
                   className="size-3 shrink-0 self-center text-neutral-9"
                 />
                 <span aria-current="page" className="truncate" title={breadcrumbLabel}>

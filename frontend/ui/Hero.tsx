@@ -152,7 +152,7 @@ export function Hero({
               {x.inset && (
                 <>
                   <Image
-                    aria-hidden="true"
+                    aria-hidden
                     className="scale-125 object-cover opacity-70 blur-3xl saturate-150 contrast-110"
                     src={x.img}
                     alt=""
@@ -160,7 +160,7 @@ export function Hero({
                     sizes="100vw"
                   />
                   <div
-                    aria-hidden="true"
+                    aria-hidden
                     className="absolute inset-0 bg-[radial-gradient(ellipse_72%_95%_at_50%_110%,rgb(255_255_255/0.28),transparent_58%),linear-gradient(90deg,rgb(0_0_0/0.62),transparent_28%_72%,rgb(0_0_0/0.62)),linear-gradient(180deg,rgb(0_0_0/0.36),transparent_34%,rgb(0_0_0/0.58))]"
                   />
                 </>
@@ -208,7 +208,7 @@ export function Hero({
             <button
               key={x.id}
               type="button"
-              aria-current={i === activeIndex ? 'true' : undefined}
+              aria-current={i === activeIndex ? true : undefined}
               onClick={() => scrollToIndex(i)}
               className={cn(
                 'h-2.25 w-12.5 bg-neutral-5 transition hover:bg-neutral-7 focus:outline-hidden focus:ring-2 focus:ring-accent-7',

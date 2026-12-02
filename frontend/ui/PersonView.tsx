@@ -185,7 +185,7 @@ export const PersonView = React.memo(function PersonView({
               rel="noreferrer"
               className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-neutral-5 bg-neutral-2 px-2.5 py-1 text-sm text-neutral-12 hover:border-accent-7 hover:bg-accent-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-8"
             >
-              <Icon className="size-4 shrink-0" aria-hidden="true" />
+              <Icon className="size-4 shrink-0" aria-hidden />
               <span>{text}</span>
             </a>
           ))}

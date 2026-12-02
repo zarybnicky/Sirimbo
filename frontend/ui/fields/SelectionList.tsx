@@ -47,10 +47,9 @@ export function SelectionList({
   const available = options.filter((x) => !x.hidden && !value.includes(x.id));
   return (
     <fieldset className="grid min-w-0 gap-1" onBlur={onBlur}>
-      <legend className="sr-only">{label}</legend>
       {!hideAdd && (
         <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1">
-          <b aria-hidden>{label}</b>
+          <b>{label}</b>
           <ComboboxButton
             align="end"
             side="top"
@@ -75,22 +74,19 @@ export function SelectionList({
       {value.length === 0 && emptyText && (
         <p className="text-sm text-neutral-11">{emptyText}</p>
       )}
-      {value.map((id, index) => {
-        const name = options.find((x) => x.id === id)?.label;
-        return (
-          <div key={id} className="flex flex-wrap items-center gap-2">
-            <span className="grow">{name}</span>
-            {renderItem?.(id, index)}
-            <button
-              type="button"
-              className={buttonCls({ size: 'sm', variant: 'outline' })}
-              onClick={() => onRemove(index)}
-            >
-              <X />
-            </button>
-          </div>
-        );
-      })}
+      {value.map((id, index) => (
+        <div key={id} className="flex flex-wrap items-center gap-2">
+          <span className="grow">{options.find((x) => x.id === id)?.label}</span>
+          {renderItem?.(id, index)}
+          <button
+            type="button"
+            className={buttonCls({ size: 'sm', variant: 'outline' })}
+            onClick={() => onRemove(index)}
+          >
+            <X />
+          </button>
+        </div>
+      ))}
       <FieldHelper error={error} helperText={helperText} />
     </fieldset>
   );

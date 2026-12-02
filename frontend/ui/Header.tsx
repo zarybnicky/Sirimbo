@@ -50,7 +50,7 @@ export function Header({ homeHref, isOpen, setIsOpen, showTopMenu }: Props) {
               aria-controls="app-navigation"
               aria-expanded={isOpen}
             >
-              <MenuIcon aria-hidden="true" />
+              <MenuIcon aria-hidden />
             </button>
 
             <div className="grow flex items-center">
@@ -65,7 +65,7 @@ export function Header({ homeHref, isOpen, setIsOpen, showTopMenu }: Props) {
                 variant: 'none',
               })}
             >
-              <Search aria-hidden="true" />
+              <Search aria-hidden />
             </DialogTrigger.Plain>
           </div>
         </GlobalSearch>

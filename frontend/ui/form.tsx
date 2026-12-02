@@ -36,17 +36,17 @@ export type FieldHelperProps = {
 export function FieldErrorIcon() {
   return (
     <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-      <AlertCircle className="size-5 text-danger-11" aria-hidden="true" />
+      <AlertCircle className="size-5 text-danger-11" aria-hidden />
     </div>
   );
 }
 
 export function FieldHelper({ error, helperText }: FieldHelperProps) {
-  const parsedHelperText = !error ? helperText : error.message;
-  if (!parsedHelperText) return null;
+  const text = error?.message ?? helperText;
+  if (!text) return null;
   return (
     <p className={cn('mt-2 text-sm', error ? 'text-danger-11' : 'text-neutral-10')}>
-      {parsedHelperText}
+      {text}
     </p>
   );
 }
@@ -59,9 +59,7 @@ export function FormError({
   default?: React.ReactNode;
 }) {
   const error = e instanceof Error ? e.message : e;
-  if (!error) {
-    return null;
-  }
+  if (!error) return null;
   const translated = typeof error === 'string' ? getErrorMessage(error) : undefined;
 
   return (

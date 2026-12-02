@@ -192,15 +192,11 @@ function CompetitionLabel({
         'text-accent-11',
         (cancelled || entry.competition.status === 'CANCELLED') && 'line-through',
       )}
-      title={cancelled ? 'Zrušená přihláška' : undefined}
     >
       {entryLabel(entry, true)}
     </CompetitionLink>
   ) : (
-    <span
-      className={cancelled ? 'line-through' : undefined}
-      title={cancelled ? 'Zrušená přihláška' : undefined}
-    >
+    <span className={cancelled ? 'line-through' : undefined}>
       {entryLabel(entry, false)}
     </span>
   );
@@ -314,14 +310,12 @@ export function CompetitionLink({
   competitionId,
   children,
   className,
-  title,
 }: {
   federation?: string | null;
   eventId?: string | null;
   competitionId?: string | null;
   children: React.ReactNode;
   className?: string;
-  title?: string;
 }) {
   if (!federation || !eventId) return <>{children}</>;
 
@@ -330,7 +324,6 @@ export function CompetitionLink({
       href={`/federated/${federation}/${eventId}${competitionId ? `/${competitionId}` : ''}`}
       prefetch={false}
       className={cn('underline hover:text-accent-11', className)}
-      title={title}
     >
       {children}
     </Link>

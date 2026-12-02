@@ -156,7 +156,7 @@ function ContactCard({
               className="flex w-fit max-w-full items-center gap-3 hover:text-accent-11 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-9"
               href={`tel:+420${phone.replaceAll(' ', '')}`}
             >
-              <Phone aria-hidden="true" className="size-4 shrink-0 text-accent-10" />
+              <Phone aria-hidden className="size-4 shrink-0 text-accent-10" />
               {phone}
             </a>
           )}
@@ -165,7 +165,7 @@ function ContactCard({
               className="flex max-w-full items-center gap-3 hover:text-accent-11 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-9"
               href={`mailto:${email}`}
             >
-              <Mail aria-hidden="true" className="size-4 shrink-0 text-accent-10" />
+              <Mail aria-hidden className="size-4 shrink-0 text-accent-10" />
               <span className="min-w-0 wrap-break-word">{email}</span>
             </a>
           )}
@@ -174,8 +174,8 @@ function ContactCard({
 
       {responsibilities.length > 0 && (
         <ul className="mt-4 list-disc space-y-1 pl-5 text-sm leading-snug text-neutral-12 marker:text-accent-9">
-          {responsibilities.map((responsibility) => (
-            <li key={responsibility}>{responsibility}</li>
+          {responsibilities.map((x) => (
+            <li key={x}>{x}</li>
           ))}
         </ul>
       )}

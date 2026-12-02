@@ -156,7 +156,6 @@ export function ActionGroup<Id extends string = string>({
           <Link
             key={a.key}
             href={a.href}
-            title={iconOnly || a.primaryContent != null ? a.label : undefined}
             className={buttonCls({
               variant: a.variant ?? 'outline',
               size: 'sm',
@@ -177,7 +176,6 @@ export function ActionGroup<Id extends string = string>({
             key={a.key}
             type="button"
             disabled={pending === a.key}
-            title={iconOnly || a.primaryContent != null ? a.label : undefined}
             className={buttonCls({
               variant: a.variant ?? 'outline',
               size: 'sm',

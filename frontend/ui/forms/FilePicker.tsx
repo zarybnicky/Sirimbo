@@ -3,7 +3,7 @@ import { type FileFragment, FileListDocument } from '@/graphql/File';
 import { cn } from '@/lib/cn';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/ui/dialog';
 import { FieldHelper, FieldLabel } from '@/ui/form';
-import { buttonCls, inputCls, inputGroupCls } from '@/ui/style';
+import { buttonCls, inputCls, inputGroupCls, typographyCls } from '@/ui/style';
 import {
   Check,
   FileText,
@@ -85,8 +85,8 @@ export function FilePicker({ value, onChange, imagesOnly, title = 'Přílohy' }:
   };
 
   return (
-    <section className="space-y-2 rounded-md border border-neutral-6 bg-neutral-1 p-2">
-      <h3 className="text-sm font-semibold text-neutral-12">{title}</h3>
+    <section className="space-y-1 pb-1">
+      <h3 className={typographyCls({ variant: 'label' })}>{title}</h3>
 
       {selectedFiles.length > 0 && (
         <ul className="divide-y divide-neutral-5 rounded-md border border-neutral-5">
@@ -227,10 +227,7 @@ export function ImageUrlField<T extends FieldValues>({
           )}
           title="Nahrát obrázek"
         >
-          <Upload aria-hidden="true" />
-          <span className="sr-only">
-            {uploading ? 'Nahrávám obrázek' : 'Nahrát obrázek'}
-          </span>
+          <Upload aria-hidden />
           <input
             className="sr-only"
             type="file"
@@ -265,8 +262,7 @@ export function ImageUrlField<T extends FieldValues>({
             })}
             title="Vybrat existující obrázek"
           >
-            <FolderOpen aria-hidden="true" />
-            <span className="sr-only">Vybrat existující obrázek</span>
+            <FolderOpen aria-hidden />
           </button>
         </FileLibrary>
       </div>
@@ -364,10 +360,9 @@ function FileLibrary({
         <DialogTitle>{title}</DialogTitle>
 
         <label className="block">
-          <span className="sr-only">Hledat soubory</span>
           <div className={inputGroupCls()}>
             <span className="inline-flex items-center border border-accent-7 bg-accent-2 px-3 text-accent-10">
-              <Search className="size-4" aria-hidden="true" />
+              <Search className="size-4" aria-hidden />
             </span>
             <input
               autoFocus
@@ -388,69 +383,64 @@ function FileLibrary({
               Žádné soubory neodpovídají hledání.
             </p>
           ) : (
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
               {visibleFiles.map((file) => (
-                <li key={file.id}>
-                  <button
-                    type="button"
-                    aria-pressed={isSelected(file)}
-                    className={cn(
-                      'relative flex size-full flex-col overflow-hidden rounded-md border bg-neutral-2 text-left outline-hidden',
-                      isSelected(file)
-                        ? 'border-accent-9 ring-2 ring-accent-7'
-                        : 'border-neutral-5 hover:border-neutral-7 focus-visible:border-accent-8 focus-visible:ring-2 focus-visible:ring-accent-7',
+                <button
+                  key={file.id}
+                  type="button"
+                  aria-pressed={isSelected(file)}
+                  className={cn(
+                    'relative flex size-full flex-col overflow-hidden rounded-md border bg-neutral-2 text-left outline-hidden',
+                    isSelected(file)
+                      ? 'border-accent-9 ring-2 ring-accent-7'
+                      : 'border-neutral-5 hover:border-neutral-7 focus-visible:border-accent-8 focus-visible:ring-2 focus-visible:ring-accent-7',
+                  )}
+                  onClick={() => onSelect(file)}
+                >
+                  <span className="relative flex aspect-4/3 w-full shrink-0 items-center justify-center overflow-hidden bg-neutral-3">
+                    {file.contentType?.startsWith('image/') ? (
+                      <Image
+                        fill
+                        src={file.url}
+                        alt=""
+                        sizes="(min-width: 768px) 11rem, (min-width: 640px) 33vw, 50vw"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <FileText className="size-10 text-neutral-9" />
                     )}
-                    onClick={() => onSelect(file)}
-                  >
-                    <span className="relative flex aspect-4/3 w-full shrink-0 items-center justify-center overflow-hidden bg-neutral-3">
-                      {file.contentType?.startsWith('image/') ? (
-                        <Image
-                          fill
-                          src={file.url}
-                          alt=""
-                          sizes="(min-width: 768px) 11rem, (min-width: 640px) 33vw, 50vw"
-                          className="object-cover"
-                        />
-                      ) : (
-                        <FileText className="size-10 text-neutral-9" />
-                      )}
+                  </span>
+                  <span className="w-full p-2">
+                    <span className="block truncate text-sm font-medium text-neutral-12">
+                      {file.displayName ?? file.name}
                     </span>
-                    <span className="w-full p-2">
-                      <span className="block truncate text-sm font-medium text-neutral-12">
-                        {file.displayName ?? file.name}
+                    {file.displayName && (
+                      <span className="block truncate text-xs text-neutral-10">
+                        {file.name}
                       </span>
-                      {file.displayName && (
-                        <span className="block truncate text-xs text-neutral-10">
-                          {file.name}
+                    )}
+                    <DotSeparated className="mt-0.5 flex text-[11px] leading-tight text-neutral-9">
+                      {file.uploadedAt && (
+                        <time dateTime={file.uploadedAt}>
+                          {numericFullFormatter.format(new Date(file.uploadedAt))}
+                        </time>
+                      )}
+                      {file.byteSize && <span>{formatFileSize(file.byteSize)}</span>}
+                      {file.isPublic && (
+                        <span className="inline-flex items-center">
+                          <LockOpen className="size-3" aria-hidden />
                         </span>
                       )}
-                      <DotSeparated className="mt-0.5 flex text-[11px] leading-tight text-neutral-9">
-                        {file.uploadedAt && (
-                          <time dateTime={file.uploadedAt}>
-                            {numericFullFormatter.format(new Date(file.uploadedAt))}
-                          </time>
-                        )}
-                        {file.byteSize && <span>{formatFileSize(file.byteSize)}</span>}
-                        {file.isPublic && (
-                          <span
-                            className="inline-flex items-center"
-                            title="Veřejný soubor"
-                          >
-                            <LockOpen className="size-3" aria-hidden="true" />
-                            <span className="sr-only">Veřejný soubor</span>
-                          </span>
-                        )}
-                      </DotSeparated>
+                    </DotSeparated>
+                  </span>
+                  {isSelected(file) && (
+                    <span className="absolute right-2 top-2 rounded-full bg-accent-9 p-1 text-accent-0 shadow-sm">
+                      <Check className="size-3" />
                     </span>
-                    {isSelected(file) && (
-                      <span className="absolute right-2 top-2 rounded-full bg-accent-9 p-1 text-accent-0 shadow-sm">
-                        <Check className="size-3" />
-                      </span>
-                    )}
-                  </button>
-                </li>
+                  )}
+                </button>
               ))}
-            </ul>
+            </div>
           )}
         </div>
       </DialogContent>

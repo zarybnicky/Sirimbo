@@ -359,7 +359,7 @@ function LessonRequests({
               key={registration.id}
               className="group min-w-0 rounded-md border border-neutral-6 bg-neutral-1"
             >
-              <summary className="flex min-w-0 cursor-pointer list-none items-center gap-2 px-3 py-2 text-neutral-12 [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-w-0 cursor-pointer items-center gap-2 px-3 py-2 text-neutral-12 [&::-webkit-details-marker]:hidden">
                 <ChevronRight className="size-4 shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
                 <span className="min-w-0 grow text-sm wrap-break-word">
                   {registration.person?.name || registration.couple?.name}
@@ -367,11 +367,11 @@ function LessonRequests({
                 <span
                   className="shrink-0 rounded-full px-2 py-0.5 text-sm font-semibold"
                   style={progressStyle(scheduled, requested)}
-                  title="Naplánováno / požadováno"
                 >
                   {requested > 0 ? `${scheduled} / ${requested}` : `${scheduled} navíc`}
                 </span>
               </summary>
+
               <div className="grid gap-1 p-1">
                 {registration.lessonRequestsList.map((request) => {
                   const trainerPersonId = request.trainer?.person?.id;
@@ -382,7 +382,6 @@ function LessonRequests({
                     <div
                       key={request.id}
                       draggable
-                      title="Přetáhnout do rozpisu"
                       className="flex cursor-grab items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-neutral-3 active:cursor-grabbing"
                       onDragStart={(event) => {
                         const subject: ExternalDragSubject = {
@@ -414,7 +413,6 @@ function LessonRequests({
                       <span
                         className="shrink-0 rounded-full px-2 py-0.5 font-semibold"
                         style={progressStyle(scheduled, request.lessonCount)}
-                        title="Naplánováno / požadováno"
                       >
                         {scheduled} / {request.lessonCount}
                       </span>

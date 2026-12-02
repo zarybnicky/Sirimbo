@@ -238,7 +238,6 @@ export const ComboboxSearchArea = React.memo(function ComboboxSearchArea({
   return (
     <Command
       tabIndex={searchable ? -1 : 0}
-      label={inputProps?.['aria-label']}
       className={cn(
         'rounded-md border border-accent-7 bg-neutral-1 h-full max-h-full relative',
         !searchable && 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-9',
@@ -261,7 +260,7 @@ export const ComboboxSearchArea = React.memo(function ComboboxSearchArea({
           <div className="relative min-w-0 grow">
             <InputIcon
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-accent-10"
-              aria-hidden="true"
+              aria-hidden
             />
             <Command.Input
               autoFocus={!inline}
@@ -292,7 +291,6 @@ export const ComboboxSearchArea = React.memo(function ComboboxSearchArea({
               onClick={() => onChange(null)}
             >
               <XCircle />
-              <span className="sr-only">Vymazat výběr</span>
             </button>
           )}
         </div>
@@ -309,7 +307,7 @@ export const ComboboxSearchArea = React.memo(function ComboboxSearchArea({
       >
         {emptyMessage && (
           <Command.Empty className="flex items-center gap-2 rounded-b-md bg-neutral-2 p-3 text-sm text-neutral-11">
-            <Info className="size-4 shrink-0 text-neutral-9" aria-hidden="true" />
+            <Info className="size-4 shrink-0 text-neutral-9" aria-hidden />
             <span>{emptyMessage}</span>
           </Command.Empty>
         )}

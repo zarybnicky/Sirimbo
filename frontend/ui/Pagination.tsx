@@ -41,7 +41,7 @@ export function Pagination({ total, limit, page, href, onPageChange }: Paginatio
             aria-label="Předchozí stránka"
             className={arrowButtonClassName}
           >
-            <ChevronsLeft aria-hidden="true" className="size-4" />
+            <ChevronsLeft aria-hidden className="size-4" />
           </Link>
         ) : (
           <button
@@ -51,7 +51,7 @@ export function Pagination({ total, limit, page, href, onPageChange }: Paginatio
             disabled={currentPage === 1}
             onClick={() => onPageChange(currentPage - 1)}
           >
-            <ChevronsLeft aria-hidden="true" className="size-4" />
+            <ChevronsLeft aria-hidden className="size-4" />
           </button>
         ))}
 
@@ -95,7 +95,7 @@ export function Pagination({ total, limit, page, href, onPageChange }: Paginatio
             aria-label="Další stránka"
             className={arrowButtonClassName}
           >
-            <ChevronsRight aria-hidden="true" className="size-4" />
+            <ChevronsRight aria-hidden className="size-4" />
           </Link>
         ) : (
           <button
@@ -105,7 +105,7 @@ export function Pagination({ total, limit, page, href, onPageChange }: Paginatio
             disabled={currentPage === pageCount}
             onClick={() => onPageChange(currentPage + 1)}
           >
-            <ChevronsRight aria-hidden="true" className="size-4" />
+            <ChevronsRight aria-hidden className="size-4" />
           </button>
         ))}
     </nav>

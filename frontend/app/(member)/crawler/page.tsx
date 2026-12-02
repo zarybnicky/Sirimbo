@@ -39,7 +39,7 @@ export default async function CrawlerPage() {
         <div className="mb-2 flex flex-wrap gap-3 text-xs text-neutral-11">
           {federations.map((federation) => (
             <span key={federation} className="inline-flex items-center gap-1">
-              <svg width="12" height="12" aria-hidden="true">
+              <svg width="12" height="12" aria-hidden>
                 <rect
                   width="12"
                   height="12"

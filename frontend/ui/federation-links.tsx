@@ -40,7 +40,7 @@ export function CstsResultsLink({
       )}
     >
       {children}
-      <ExternalLink className="size-3.5" aria-hidden="true" />
+      <ExternalLink className="size-3.5" aria-hidden />
     </a>
   );
 }
@@ -63,7 +63,7 @@ export function CstsRegistrationLink({
       className="inline-flex gap-1 items-baseline rounded-xs text-sm text-neutral-9 underline hover:text-accent-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-8"
     >
       {children}
-      <ExternalLink className="size-3.5" aria-hidden="true" />
+      <ExternalLink className="size-3.5" aria-hidden />
     </a>
   );
 }

@@ -58,16 +58,10 @@ function Refresh({
   return (
     <button
       type="button"
-      aria-label="Refresh"
-      title="Refresh"
-      aria-busy={loading}
       onClick={() => reexecuteQuery({ requestPolicy: 'network-only' })}
       className="rounded-sm p-1 text-neutral-11 hover:text-neutral-12 focus-visible:outline-accent-9"
     >
-      <RefreshCw
-        aria-hidden="true"
-        className={loading ? 'size-4 animate-spin' : 'size-4'}
-      />
+      <RefreshCw className={loading ? 'size-4 animate-spin' : 'size-4'} />
     </button>
   );
 }
@@ -537,9 +531,6 @@ function Overview({
                     {row.failures.length > 0 ? (
                       <button
                         type="button"
-                        aria-label={`Failures for ${row.target}`}
-                        aria-expanded={expanded.has(row.target)}
-                        aria-controls={`failures-${row.target}`}
                         className="rounded-sm text-neutral-11 hover:text-neutral-12 focus-visible:outline-accent-9"
                         onClick={() =>
                           setExpanded((previous) => {
@@ -550,15 +541,10 @@ function Overview({
                           })
                         }
                       >
-                        <ChevronRight
-                          aria-hidden="true"
-                          className={
-                            expanded.has(row.target) ? 'size-4 rotate-90' : 'size-4'
-                          }
-                        />
+                        <ChevronRight className={expanded.has(row.target) ? 'size-4 rotate-90' : 'size-4'} />
                       </button>
                     ) : (
-                      <span className="size-4" aria-hidden="true" />
+                      <span className="size-4" />
                     )}
                     <Link
                       className="text-accent-11 underline"

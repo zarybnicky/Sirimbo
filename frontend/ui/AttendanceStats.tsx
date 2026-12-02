@@ -45,7 +45,7 @@ export function AttendanceStats({
             'bg-neutral-2 text-neutral-11',
           )}
         >
-          <HelpCircle className="size-3 shrink-0" aria-hidden="true" />
+          <HelpCircle className="size-3 shrink-0" aria-hidden />
           <span>{stats.unknown}</span>
         </span>
       )}

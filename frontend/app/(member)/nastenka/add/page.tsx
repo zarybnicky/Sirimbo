@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { CreateAnnouncement } from './CreateAnnouncement';
+import { AnnouncementForm } from '@/ui/forms/AnnouncementForm';
+import { PageHeader } from '@/ui/PageHeader';
 
 export const metadata: Metadata = {
   title: 'Nový příspěvek',
@@ -7,5 +8,13 @@ export const metadata: Metadata = {
 };
 
 export default function CreateAnnouncementPage() {
-  return <CreateAnnouncement />;
+  return (
+    <>
+      <PageHeader
+        title="Nový příspěvek"
+        breadcrumbs={[{ title: 'Nástěnka', href: '/nastenka' }]}
+      />
+      <AnnouncementForm />
+    </>
+  );
 }

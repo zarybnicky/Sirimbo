@@ -38,7 +38,7 @@ export function StatusPage({
     <section className="col-feature grid min-h-[60vh] place-items-center py-16">
       <div className="max-w-lg text-center">
         <div className="inline-flex rounded-full bg-accent-4 p-4 text-accent-10">
-          <Icon aria-hidden="true" className="size-12" strokeWidth={1.75} />
+          <Icon aria-hidden className="size-12" strokeWidth={1.75} />
         </div>
         <h1 className={typographyCls({ className: 'mt-6' })}>{title}</h1>
         {details != null && (
@@ -56,7 +56,7 @@ export function StatusPage({
               onClick={reset}
               className={buttonCls({ className: 'gap-2' })}
             >
-              <RefreshCw aria-hidden="true" className="size-4" />
+              <RefreshCw aria-hidden className="size-4" />
               Zkusit znovu
             </button>
           )}

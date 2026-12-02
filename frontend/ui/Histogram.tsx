@@ -40,7 +40,6 @@ export function Histogram({
               transform={`translate(${x(value)}, 0)`}
               role={onSelect && count ? 'button' : undefined}
               tabIndex={onSelect && count ? 0 : undefined}
-              aria-label={onSelect && count ? `${formatTitle(value)}: ${count}` : undefined}
               onKeyDown={onSelect && count ? (event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault();

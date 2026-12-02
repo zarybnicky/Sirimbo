@@ -25,7 +25,7 @@ export function DotSeparated({
           className="relative inline-flex min-w-0 items-baseline"
         >
           {index > 0 && (
-            <span aria-hidden="true" className="absolute -left-3.5 w-3.5 text-center opacity-60">
+            <span aria-hidden className="absolute -left-3.5 w-3.5 text-center opacity-60">
               ·
             </span>
           )}

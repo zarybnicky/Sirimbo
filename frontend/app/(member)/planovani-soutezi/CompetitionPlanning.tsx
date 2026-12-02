@@ -245,10 +245,7 @@ export function CompetitionPlanning() {
                 <div className="relative">
                   <div className="pointer-events-none relative z-10 min-w-0 pr-11 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
                     <h3 className="font-semibold">
-                      <CompetitionLink
-                        federation={event.federation}
-                        eventId={event.externalId}
-                      >
+                      <CompetitionLink federation={event.federation} eventId={event.externalId}>
                         {event.name}
                       </CompetitionLink>
                     </h3>

@@ -70,7 +70,6 @@ export function FacetFilter<Value extends string>({
         <Popover.Content className="z-40" sideOffset={5}>
           <Command
             tabIndex={searchable ? -1 : 0}
-            aria-label={label || moreLabel}
             shouldFilter={searchable}
             filter={(_value, search, keywords) =>
               rankItem(keywords?.[0] ?? '', search.trim()).rank
@@ -81,11 +80,10 @@ export function FacetFilter<Value extends string>({
               <div className="relative shrink-0">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-accent-10"
-                  aria-hidden="true"
+                  aria-hidden
                 />
                 <Command.Input
                   placeholder="Vyhledat.."
-                  aria-label="Vyhledat možnosti"
                   className={inputCls({ className: 'h-10 min-w-0 pl-10' })}
                 />
               </div>
@@ -136,7 +134,6 @@ export function FacetFilter<Value extends string>({
   if (inline) {
     const fieldset = (
       <fieldset className="min-w-0">
-        {label && <legend className="sr-only">{label}</legend>}
         <div className="flex min-w-0 flex-wrap gap-1">
           {allLabel !== undefined && (
             <button

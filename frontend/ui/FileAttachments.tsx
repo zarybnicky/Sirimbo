@@ -7,17 +7,13 @@ export function FileAttachments({
 }: {
   attachments: ReadonlyArray<{ file: FileFragment | null }>;
 }) {
-  const files = attachments.flatMap(({ file }) => (file ? [file] : []));
+  const files = attachments.flatMap((x) => x.file ?? []);
   const images = files.filter((file) => file.contentType?.startsWith('image/'));
   const documents = files.filter((file) => !file.contentType?.startsWith('image/'));
   if (files.length === 0) return null;
 
   return (
     <div className="mt-3 border-t border-neutral-5 pt-3">
-      <h4 className="mb-1 text-xs font-semibold uppercase text-neutral-10">
-        Přílohy
-      </h4>
-
       {images.length > 0 && (
         <ul className="mb-2 grid gap-2 sm:grid-cols-2">
           {images.map((file) => (

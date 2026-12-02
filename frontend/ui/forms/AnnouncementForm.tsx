@@ -1,28 +1,31 @@
+'use client';
+
 import type { TenantRole, UpsertAnnouncementInput } from '@/graphql';
 import {
   AnnouncementAudienceFragment,
-  type AnnouncementFragment,
   UpsertAnnouncementDocument,
+  type AnnouncementFragment,
 } from '@/graphql/Announcement';
+import { CohortListDocument } from '@/graphql/Cohorts';
+import { AnnouncementAudienceBadges } from '@/ui/AnnouncementShared';
 import { CheckboxElement } from '@/ui/fields/checkbox';
 import { DatePickerElement } from '@/ui/fields/date';
-import { RichTextEditor } from '@/ui/fields/richtext';
-import { TextFieldElement } from '@/ui/fields/text';
 import {
   RadioButtonGroupElement,
   VerticalCheckboxButtonGroupElement,
 } from '@/ui/fields/RadioButtonGroupElement';
-import { FormError, useFormResult } from '@/ui/form';
-import { SubmitButton } from '@/ui/submit';
-import { AnnouncementAudienceBadges } from '@/ui/AnnouncementAudienceBadges';
+import { RichTextEditor } from '@/ui/fields/richtext';
+import { TextFieldElement } from '@/ui/fields/text';
+import { FormError } from '@/ui/form';
+import { FilePicker } from '@/ui/forms/FilePicker';
 import { badgeCls, buttonCls, typographyCls } from '@/ui/style';
-import { type Control, useController, useForm, useWatch } from 'react-hook-form';
-import { toast } from 'react-toastify';
+import { SubmitButton } from '@/ui/submit';
+import { zodResolver } from '@hookform/resolvers/zod';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useController, useForm, useWatch, type Control } from 'react-hook-form';
 import { useMutation, useQuery } from 'urql';
 import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { CohortListDocument } from '@/graphql/Cohorts';
-import { FilePicker } from '@/ui/forms/FilePicker';
 
 const ROLE_OPTIONS: {
   id: TenantRole;
@@ -51,7 +54,7 @@ const STATUS_OPTIONS = [
 ];
 
 const Form = z.object({
-  title: z.string().min(1, 'Zadejte nadpis oznámení'),
+  title: z.string().min(1, 'Zadejte titulek'),
   body: z.string().prefault(''),
   status: z.enum(STATUS_VALUES).prefault('PUBLISHED'),
   isSticky: z.boolean().prefault(false),
@@ -69,8 +72,8 @@ export function AnnouncementForm({
   id?: string;
   data?: AnnouncementFragment | null;
 }) {
+  const router = useRouter();
   const [result, upsert] = useMutation(UpsertAnnouncementDocument);
-  const { onSuccess, onCancel } = useFormResult();
 
   const { control, handleSubmit } = useForm({
     defaultValues: {
@@ -143,10 +146,11 @@ export function AnnouncementForm({
         attachments: values.attachmentIds,
       },
     });
-    if (!result.error) {
+    if (result.error) return;
+
+    if (!id) {
       const newId = result.data?.upsertAnnouncement?.result?.id;
-      if (!id && newId) toast.success('Přidáno.');
-      onSuccess(newId);
+      if (newId) router.replace(`/nastenka/${newId}`);
     }
   };
 
@@ -154,7 +158,7 @@ export function AnnouncementForm({
     <form className="space-y-2" onSubmit={handleSubmit(onSubmit)}>
       <FormError error={result.error} />
 
-      <TextFieldElement control={control} name="title" label="Nadpis" required />
+      <TextFieldElement control={control} name="title" label="Titulek" required />
       <RichTextEditor control={control} name="body" label="Text" enableImageUpload />
 
       <div className="grid gap-2 sm:grid-cols-2">
@@ -193,14 +197,14 @@ export function AnnouncementForm({
 
       <div className="flex items-center gap-2">
         <SubmitButton control={control} />
-        {onCancel && (
-          <button
-            type="button"
+        {id && (
+          <Link
+            href={`/nastenka/${id}`}
+            replace
             className={buttonCls({ variant: 'outline' })}
-            onClick={onCancel}
           >
             Zrušit úpravy
-          </button>
+          </Link>
         )}
       </div>
     </form>
@@ -240,14 +244,14 @@ function AnnouncementAudienceEditor({
   const showWarning = audienceRoles.length === 0 && cohortIds.length === 0;
 
   return (
-    <div className="space-y-2 py-2">
+    <div className="py-1">
       <div className="flex gap-1 flex-wrap justify-between">
         <h3 className={typographyCls({ variant: 'label' })}>Viditelnost</h3>
         <AnnouncementAudienceBadges audiences={audiences} />
         {showWarning && <div className={badgeCls()}>Viditelný pro všechny</div>}
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid gap-2 sm:grid-cols-2 pt-1">
         <VerticalCheckboxButtonGroupElement
           control={control}
           name="audienceRoles"

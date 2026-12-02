@@ -57,7 +57,7 @@ export default async function CompetitionPage({ params }: Props) {
         subtitle={
           <DotSeparated className="flex">
             <span className="shrink-0">{formatDateOnly(competition.startDate)}</span>
-            <span className="truncate" title={event.name || eventId}>
+            <span className="truncate">
               {event.name || eventId}
             </span>
           </DotSeparated>

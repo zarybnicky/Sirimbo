@@ -156,10 +156,7 @@ export function CreateCoupleForm({
               }}
             >
               <span>{(field === 'man' ? man : woman)?.label ?? 'Načítám…'}</span>
-              <Pencil className="size-4 shrink-0 opacity-50" aria-hidden="true" />
-              <span className="sr-only">
-                {field === 'man' ? 'Změnit partnera' : 'Změnit partnerku'}
-              </span>
+              <Pencil className="size-4 shrink-0 opacity-50" aria-hidden />
             </button>
           </div>
         ) : null,

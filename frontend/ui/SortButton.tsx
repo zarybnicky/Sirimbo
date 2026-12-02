@@ -35,17 +35,9 @@ export function SortButton<Column extends string>({
     >
       {children}
       {value.column === column ? (
-        <>
-          <ArrowDown
-            className={cn('size-4', !value.descending && 'rotate-180')}
-            aria-hidden
-          />
-          <span className="sr-only">
-            {value.descending ? ', sestupně' : ', vzestupně'}
-          </span>
-        </>
+        <ArrowDown className={cn('size-4', !value.descending && 'rotate-180')} />
       ) : (
-        <ArrowUpDown className="size-4" aria-hidden />
+        <ArrowUpDown className="size-4" />
       )}
     </button>
   );

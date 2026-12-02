@@ -51,7 +51,7 @@ export function EditableImage<Result, Patch extends object>({
   }
   const image = saved.value;
   const src = image?.url;
-  const save = async (event: React.FormEvent<HTMLFormElement>) => {
+  const save = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving || uploading) return;
     setError(undefined);
@@ -143,7 +143,7 @@ export function EditableImage<Result, Patch extends object>({
                 className="object-contain"
               />
             ) : (
-              <ImageIcon className="size-12 text-neutral-8" aria-hidden="true" />
+              <ImageIcon className="size-12 text-neutral-8" aria-hidden />
             )}
           </div>
 

@@ -130,7 +130,6 @@ export function AddPersonAccessForm({ personId }: { personId: string }) {
           },
           onBlur: field.onBlur,
           placeholder: 'jmeno@example.com',
-          'aria-label': 'E-mail',
           'aria-invalid': !!fieldState.error,
         }}
       />

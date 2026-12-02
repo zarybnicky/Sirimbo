@@ -4,8 +4,7 @@ import { TextField } from '@/ui/fields/text';
 import { useAuth } from '@/lib/auth';
 import { AnnouncementsDocument, type AnnouncementStatus } from '@/graphql/Announcement';
 import { numericDateWithYearFormatter, numericFullFormatter } from '@/ui/format';
-import { AnnouncementAudienceBadges } from '@/ui/AnnouncementAudienceBadges';
-import { STATUS_LABEL } from '@/ui/AnnouncementShared';
+import { STATUS_LABEL, AnnouncementAudienceBadges } from '@/ui/AnnouncementShared';
 import { buttonCls } from '@/ui/style';
 import { SubmitButton } from '@/ui/submit';
 import { Pin, Plus } from 'lucide-react';
@@ -170,7 +169,7 @@ function AnnouncementListPage({
             </div>
           }
           subtitle={
-            <div className="flex flex-wrap justify-between items-baseline gap-4 text-xs">
+            <div className="flex flex-wrap justify-between items-center gap-4 text-xs">
               <DotSeparated>
                 {item.authorName && <div>{item.authorName}</div>}
                 <time

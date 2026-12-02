@@ -66,7 +66,7 @@ export function Profile() {
       <DropdownMenu>
         <DropdownMenuTrigger className="inline-flex max-w-full items-center gap-2 rounded-md text-left hover:text-accent-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-8">
           <span className="min-w-0">{title}</span>
-          <ChevronDown className="size-5 shrink-0" aria-hidden="true" />
+          <ChevronDown className="size-5 shrink-0" aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="max-w-[calc(100vw-2rem)]">
           {options.map((option) => (
@@ -78,7 +78,7 @@ export function Profile() {
             >
               {option.label}
               {option.id === active?.id && (
-                <Check className="ml-auto size-4 shrink-0" aria-hidden="true" />
+                <Check className="ml-auto size-4 shrink-0" aria-hidden />
               )}
             </DropdownMenuButton>
           ))}

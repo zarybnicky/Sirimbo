@@ -286,7 +286,7 @@ function SidebarResizeHandle() {
       onPointerCancel={finishDrag}
     >
       <span
-        aria-hidden="true"
+        aria-hidden
         className={cn(
           'absolute inset-y-0 left-0 w-0.5 bg-accent-9 opacity-0 transition-opacity',
           'group-hover:opacity-100 group-active:opacity-100 group-focus-visible:opacity-100',
@@ -350,7 +350,7 @@ function SidebarLink({ item, onClick, subtitle, selected }: SidebarLinkProps) {
 
 function SidebarSection({ item }: { item: MenuStructItem }) {
   if (item.type === 'separator') {
-    return <div aria-hidden="true" className="h-4 shrink-0" />;
+    return <div aria-hidden className="h-4 shrink-0" />;
   }
   if (item.type !== 'menu') {
     return <SidebarLink item={item} />;
@@ -363,7 +363,7 @@ function SidebarSection({ item }: { item: MenuStructItem }) {
       <div key={item.title} className="ml-5">
         <div className="font-bold text-xs uppercase grow mt-4">{item.title}</div>
       </div>
-      <div className="list-none grid gap-0.5 pb-2">
+      <div className="grid gap-0.5 pb-2">
         {item.children.map((y) => (
           <SidebarLink key={y.title} item={y} />
         ))}
