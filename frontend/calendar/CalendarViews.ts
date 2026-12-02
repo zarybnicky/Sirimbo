@@ -37,6 +37,13 @@ export type CalendarView = {
   supportsGrouping: boolean;
 };
 
+const dayViewFormatter = new Intl.DateTimeFormat('cs-CZ', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'numeric',
+  year: 'numeric',
+});
+
 export const CalendarViews = {
   month: {
     component: Month,
@@ -77,7 +84,7 @@ export const CalendarViews = {
       until: startOfDay(d),
     }),
     nav: (d: Date, dir: -1 | 1) => addDays(d, dir),
-    label: ({ since }) => fullDateFormatter.format(since),
+    label: ({ since }) => dayViewFormatter.format(since),
     supportsGrouping: true,
   },
   agenda: {
