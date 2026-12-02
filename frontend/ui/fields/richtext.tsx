@@ -35,7 +35,7 @@ export function RichTextEditor<T extends FieldValues>({
   return (
     <div className={className}>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <div className="mt-1 relative rounded-md shadow-xs">
+      <div className="mt-1 relative rounded-md shadow-xs w-full max-w-full">
         <Editor
           name={name}
           onChange={field.onChange}

@@ -51,16 +51,10 @@ export function EditEventDescriptionForm({ id }: { id: string }) {
           {event && (
             <>
               <Tab id="summary" title="Shrnutí">
-                <RichTextEditor
-                  name="summary"
-                  control={control}
-                />
+                <RichTextEditor name="summary" control={control} />
               </Tab>
               <Tab id="description" title="Dlouhý popis">
-                <RichTextEditor
-                  name="description"
-                  control={control}
-                />
+                <RichTextEditor name="description" control={control} />
               </Tab>
             </>
           )}

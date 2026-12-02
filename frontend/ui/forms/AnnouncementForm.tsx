@@ -15,7 +15,7 @@ import {
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { AnnouncementAudienceBadges } from '@/ui/AnnouncementAudienceBadges';
-import { badgeCls, buttonCls } from '@/ui/style';
+import { badgeCls, buttonCls, typographyCls } from '@/ui/style';
 import { type Control, useController, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { useMutation, useQuery } from 'urql';
@@ -87,12 +87,11 @@ export function AnnouncementForm({
       isSticky: data?.isSticky ?? false,
       scheduledSince: data?.scheduledSince ? new Date(data.scheduledSince) : undefined,
       scheduledUntil: data?.scheduledUntil ? new Date(data.scheduledUntil) : undefined,
-      audienceRoles:
-        data?.announcementAudiences.nodes.flatMap((x) => x.audienceRole ?? []),
-      cohortIds:
-        data?.announcementAudiences.nodes.flatMap((x) => x.cohortId ?? []),
-      attachmentIds:
-        data?.explicitAttachments.nodes.flatMap((f) => f.file?.id ?? []),
+      audienceRoles: data?.announcementAudiences.nodes.flatMap(
+        (x) => x.audienceRole ?? [],
+      ),
+      cohortIds: data?.announcementAudiences.nodes.flatMap((x) => x.cohortId ?? []),
+      attachmentIds: data?.explicitAttachments.nodes.flatMap((f) => f.file?.id ?? []),
     },
     resetOptions: {
       keepDirtyValues: true,
@@ -156,12 +155,7 @@ export function AnnouncementForm({
       <FormError error={result.error} />
 
       <TextFieldElement control={control} name="title" label="Nadpis" required />
-      <RichTextEditor
-        control={control}
-        name="body"
-        label="Text"
-        enableImageUpload
-      />
+      <RichTextEditor control={control} name="body" label="Text" enableImageUpload />
 
       <div className="grid gap-2 sm:grid-cols-2">
         <RadioButtonGroupElement
@@ -246,47 +240,34 @@ function AnnouncementAudienceEditor({
   const showWarning = audienceRoles.length === 0 && cohortIds.length === 0;
 
   return (
-    <div className="space-y-2 rounded-md border border-neutral-6 bg-neutral-1 p-2">
-      <h3 className="text-sm font-semibold text-neutral-12">Viditelnost</h3>
-
-      <div>
+    <div className="space-y-2 py-2">
+      <div className="flex gap-1 flex-wrap justify-between">
+        <h3 className={typographyCls({ variant: 'label' })}>Viditelnost</h3>
         <AnnouncementAudienceBadges audiences={audiences} />
         {showWarning && <div className={badgeCls()}>Viditelný pro všechny</div>}
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <section className="space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-10">
-            Role
-          </h4>
+        <VerticalCheckboxButtonGroupElement
+          control={control}
+          name="audienceRoles"
+          options={ROLE_OPTIONS}
+        />
+
+        {cohortsLoading ? (
+          <div className="text-xs text-neutral-11">Načítám skupiny…</div>
+        ) : !cohortQuery?.cohortsList?.length ? (
+          <div className="text-xs text-neutral-11">Žádné skupiny nejsou k dispozici.</div>
+        ) : (
           <VerticalCheckboxButtonGroupElement
             control={control}
-            name="audienceRoles"
-            options={ROLE_OPTIONS}
+            name="cohortIds"
+            options={cohortQuery.cohortsList.map((cohort) => ({
+              id: cohort.id,
+              label: cohort.name ?? 'Bez názvu',
+            }))}
           />
-        </section>
-
-        <section className="space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-neutral-10">
-            Skupiny
-          </h4>
-          {cohortsLoading ? (
-            <div className="text-xs text-neutral-11">Načítám skupiny…</div>
-          ) : !cohortQuery?.cohortsList?.length ? (
-            <div className="text-xs text-neutral-11">
-              Žádné skupiny nejsou k dispozici.
-            </div>
-          ) : (
-            <VerticalCheckboxButtonGroupElement
-              control={control}
-              name="cohortIds"
-              options={cohortQuery.cohortsList.map((cohort) => ({
-                id: cohort.id,
-                label: cohort.name ?? 'Bez názvu',
-              }))}
-            />
-          )}
-        </section>
+        )}
       </div>
     </div>
   );

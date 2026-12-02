@@ -136,15 +136,15 @@ export function VerticalCheckboxButtonGroupElement<T extends FieldValues>({
               onChange={(event) => handleChange(id, event.currentTarget.checked)}
             />
             <Circle className="pointer-events-none absolute left-2 top-1/2 z-10 size-4 -translate-y-1/2 text-accent-11 peer-checked:hidden peer-disabled:text-neutral-11" />
-            <CheckCircle className="pointer-events-none absolute left-2 top-1/2 z-10 hidden size-4 -translate-y-1/2 text-white peer-checked:block peer-disabled:peer-checked:text-white" />
+            <CheckCircle className="pointer-events-none absolute left-2 top-1/2 z-10 hidden size-4 -translate-y-1/2 text-accent-11 peer-checked:block peer-disabled:peer-checked:text-white" />
             <span
               className={cn(
                 'block w-full cursor-pointer bg-neutral-1 py-2 pl-8 pr-2.5 text-sm text-accent-11',
                 'border-x border-t border-accent-7',
-                'peer-checked:border-accent-10 peer-checked:bg-accent-9 peer-checked:text-white',
+                'peer-checked:bg-accent-3 peer-checked:text-accent-12',
                 'peer-focus-visible:relative peer-focus-visible:z-30 peer-focus-visible:ring-3 peer-focus-visible:ring-accent-10',
                 'peer-disabled:cursor-not-allowed peer-disabled:border-neutral-6 peer-disabled:text-neutral-11',
-                'peer-disabled:peer-checked:border-neutral-10 peer-disabled:peer-checked:bg-neutral-9 peer-disabled:peer-checked:text-white',
+                'peer-disabled:peer-checked:border-neutral-10 peer-disabled:peer-checked:bg-neutral-9',
                 index === 0 && 'rounded-t-xl',
                 index === options.length - 1 && 'rounded-b-xl border-b',
               )}
