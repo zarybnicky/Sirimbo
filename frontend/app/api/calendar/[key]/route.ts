@@ -83,13 +83,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
           lastModified: new Date(event.updatedAt!),
           summary: `${event.isCancelled ? 'Zrušeno: ' : ''}${formatEventName(event, viewer, viewer === 'neutral')}`,
           description: [
+            url,
             trainers && `Trenéři: ${trainers}`,
             cohorts && `Tréninkové skupiny: ${cohorts}`,
-            event.disciplines.length > 0 && `Náplň: ${formatDisciplines(event.disciplines)}`,
+            event.disciplines.length > 0 && `Disciplína: ${formatDisciplines(event.disciplines)}`,
             participants && `Účastníci: ${participants}`,
             event.parent && `Součást: ${event.parent.name || 'Soustředění'}\n${origin}/termin/${event.parent.id}`,
             summaryToText(event.summary ?? ''),
-            `Zobrazit v aplikaci: ${url}`,
           ].filter(Boolean).join('\n\n'),
           location: place ? {
             title: place,
@@ -135,13 +135,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
       start, end, allDay: true,
       summary: `${isCancelled ? 'Odhlášeno: ' : ''}${event.name ?? 'Soutěž'}`,
       description: [
+        url,
         ...participations.map((entry) => [
           formatCategoryName(entry.competition),
           entry.competitor?.name,
           entry.cancelled && 'Odhlášeno',
         ].filter(Boolean).join(' — ')),
         ...officials.map((x) => `${formatOfficialRole(x.role)}: ${x.person?.canonicalName ?? ''}`),
-        `Zobrazit v aplikaci: ${url}`,
       ].filter(Boolean).join('\n\n'),
       location: event.location || address ? {
         title: event.location || address,
@@ -176,7 +176,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
             start,
             allDay: true,
             summary: `Narozeniny: ${person.name}`,
-            description: `Zobrazit v aplikaci: ${url}`,
+            description: url,
             url,
             transparency: ICalEventTransparency.TRANSPARENT,
           });
