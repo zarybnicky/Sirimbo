@@ -87,6 +87,7 @@
     "@pgtyped/cli": "^2.4.3",
     "@serwist/cli": "^9.5.15",
     "@tailwindcss/forms": "~0.5.11",
+    "@tailwindcss/language-server": "^0.16.0",
     "@tailwindcss/postcss": "~4.3.5",
     "@tailwindcss/typography": "~0.5.20",
     "@types/d3": "^7.4.3",
