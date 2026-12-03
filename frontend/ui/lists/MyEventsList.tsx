@@ -15,7 +15,7 @@ import * as React from 'react';
 import { buttonCls, cardCls, typographyCls } from '@/ui/style';
 import { Dialog, DialogContent, DialogTrigger } from '@/ui/dialog';
 import { EventForm } from '@/ui/event-form/EventForm';
-import { CalendarDays, List, Plus, Search } from 'lucide-react';
+import { ArrowRight, Calendar, List, Plus } from 'lucide-react';
 import { FormError } from '@/ui/form';
 import Link from 'next/link';
 import { format } from 'date-fns/format';
@@ -146,7 +146,7 @@ export const MyEventsList = React.memo(function MyEventsList() {
                   >
                     <span className="relative inline-block size-5 align-middle">
                       <List className="size-4!" />
-                      <Search className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1 ring-2 ring-neutral-1" />
+                      <ArrowRight className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1" />
                     </span>
                   </Link>
                   <Link
@@ -154,8 +154,8 @@ export const MyEventsList = React.memo(function MyEventsList() {
                     className={buttonCls({ display: 'none', variant: 'none' })}
                   >
                     <span className="relative inline-block size-5 align-middle">
-                      <CalendarDays className="size-4!" />
-                      <Search className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1 ring-2 ring-neutral-1" />
+                      <Calendar className="size-4!" />
+                      <ArrowRight className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1" />
                     </span>
                   </Link>
                 </div>

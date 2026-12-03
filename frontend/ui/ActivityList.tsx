@@ -28,7 +28,7 @@ import {
   startOfMonth,
   startOfYear,
 } from 'date-fns';
-import { CalendarDays, ChevronDown, List, Plus, Search } from 'lucide-react';
+import { ArrowRight, Calendar, ChevronDown, List, Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import * as React from 'react';
@@ -258,7 +258,7 @@ export const ActivityList = React.memo(function ActivityList({
                       >
                         <span className="relative inline-block size-5 align-middle">
                           <List className="size-4!" />
-                          <Search className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1 ring-2 ring-neutral-1" />
+                          <ArrowRight className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1" />
                         </span>
                       </Link>
                       <Link
@@ -266,8 +266,8 @@ export const ActivityList = React.memo(function ActivityList({
                         className={buttonCls({ display: 'none', variant: 'none' })}
                       >
                         <span className="relative inline-block size-5 align-middle">
-                          <CalendarDays className="size-4!" />
-                          <Search className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1 ring-2 ring-neutral-1" />
+                          <Calendar className="size-4!" />
+                          <ArrowRight className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1" />
                         </span>
                       </Link>
                     </div>
