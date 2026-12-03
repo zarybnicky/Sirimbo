@@ -183,8 +183,6 @@ function FederationIdBackfillWidget({ federation }: { federation: 'csts' | 'wdsf
 
 function FederationIdIssues({ federation }: { federation: Federation }) {
   const auth = useAuth();
-  const showTenants =
-    auth.isSystemAdmin || (auth.isAdmin && auth.adminTenantIds.length > 1);
   const [query] = useQuery({
     query: FederationIdIssuesDocument,
     variables: { federation },
@@ -239,25 +237,24 @@ function FederationIdIssues({ federation }: { federation: Federation }) {
                     {formatDateOnly(person.birthDate)}
                   </span>
                 )}
-                {showTenants &&
-                  [
-                    ...Map.groupBy(
-                      [
-                        ...person.tenantMembershipsList,
-                        ...person.tenantTrainersList,
-                        ...person.tenantAdministratorsList,
-                      ].filter((m) => auth.canManageTenant(m)),
-                      (x) => x.tenantId,
-                    ),
-                  ].map(([tenantId, xs]) => (
-                    <span key={tenantId} className="text-neutral-11">
-                      {xs[0]!.tenantName ?? tenantId}
-                      {xs.every((m) => m.status !== 'ACTIVE') &&
-                        (xs.some((m) => m.status === 'PENDING')
-                          ? ' (budoucí)'
-                          : ' (bývalý)')}
-                    </span>
-                  ))}
+                {[
+                  ...Map.groupBy(
+                    [
+                      ...person.tenantMembershipsList,
+                      ...person.tenantTrainersList,
+                      ...person.tenantAdministratorsList,
+                    ].filter((m) => m.tenantId !== auth.currentTenantId && auth.canManageTenant(m)),
+                    (x) => x.tenantId,
+                  ),
+                ].map(([tenantId, xs]) => (
+                  <span key={tenantId} className="text-neutral-11">
+                    {xs[0]!.tenantName ?? tenantId}
+                    {xs.every((m) => m.status !== 'ACTIVE') &&
+                      (xs.some((m) => m.status === 'PENDING')
+                        ? ' (budoucí)'
+                        : ' (bývalý)')}
+                  </span>
+                ))}
               </div>
               <Dialog>
                 <DialogTrigger.Edit size="sm" />
