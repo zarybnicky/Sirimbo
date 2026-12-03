@@ -158,18 +158,9 @@ function AnnouncementListPage({
           href={`/nastenka/${item.id}`}
           selected={currentId === item.id}
           wrap
-          title={
-            <div className="flex flex-wrap items-center gap-2 font-medium">
-              {item.isSticky && (
-                <span title="Stálý příspěvek">
-                  <Pin className="size-3.5 rotate-45" />
-                </span>
-              )}
-              <span>{item.title}</span>
-            </div>
-          }
+          title={item.title}
           subtitle={
-            <div className="flex flex-wrap justify-between items-center gap-4 text-xs">
+            <div className="flex flex-wrap justify-between items-center gap-x-2 text-xs">
               <DotSeparated>
                 {item.authorName && <div>{item.authorName}</div>}
                 <time
@@ -188,7 +179,14 @@ function AnnouncementListPage({
                 )}
                 {STATUS_LABEL[item.status]}
               </DotSeparated>
-              <AnnouncementAudienceBadges audiences={item.announcementAudiences.nodes} />
+              <div className="flex gap-x-1">
+                {item.isSticky && (
+                  <span className="inline-flex">
+                    <Pin className="size-3.5 rotate-45" />
+                  </span>
+                )}
+                <AnnouncementAudienceBadges audiences={item.announcementAudiences.nodes} />
+              </div>
             </div>
           }
         />

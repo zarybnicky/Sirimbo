@@ -66,7 +66,7 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
     const result = await update({
       id,
       patch: {
-        disciplines: values.disciplines,
+        disciplines: [...new Set(values.disciplines)].toReversed(),
         since: values.since ? values.since.toISOString() : null,
         until: values.until ? values.until.toISOString() : null,
         memberPrice45Min: values.memberPrice
