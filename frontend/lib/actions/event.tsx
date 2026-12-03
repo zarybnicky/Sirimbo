@@ -81,6 +81,7 @@ export const eventActions = defineActions<EventWithTrainerFragment>()([
   },
   {
     id: 'event.showInCalendar',
+    visible: ({ router }) => router.pathname !== '/rozpis',
     label: 'Zobrazit v kalendáři',
     icon: CalendarDays,
     href: ({ item }) => {

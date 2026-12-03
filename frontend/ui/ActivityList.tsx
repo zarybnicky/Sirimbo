@@ -28,7 +28,7 @@ import {
   startOfMonth,
   startOfYear,
 } from 'date-fns';
-import { ArrowRight, Calendar, ChevronDown, List, Plus, Search } from 'lucide-react';
+import { ArrowRight, Calendar, ChevronDown, List, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import * as React from 'react';
