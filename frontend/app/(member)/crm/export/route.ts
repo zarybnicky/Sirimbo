@@ -1,3 +1,4 @@
+import { Workbook } from 'exceljs';
 import { executeGraphql } from '@/lib/server/graphql';
 import { FormResponsesDocument } from '@/graphql/Crm';
 
@@ -5,7 +6,6 @@ export async function GET() {
   const data = await executeGraphql(FormResponsesDocument);
   const nodes = data.formResponses?.nodes ?? [];
 
-  const { Workbook } = await import('exceljs');
   const workbook = new Workbook();
   const worksheet = workbook.addWorksheet('Zájemci');
 

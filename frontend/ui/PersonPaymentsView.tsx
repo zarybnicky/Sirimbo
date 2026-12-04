@@ -23,9 +23,6 @@ import React from 'react';
 import Link from 'next/link';
 import { parseAsBoolean, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useQuery } from 'urql';
-import { useAsyncCallback } from 'react-async-hook';
-import { saveAs } from 'file-saver';
-import { Spinner } from '@/ui/Spinner';
 
 export const PersonPaymentsView = React.memo(function PersonPaymentsView({
   id,
@@ -88,10 +85,7 @@ export const PersonPaymentsView = React.memo(function PersonPaymentsView({
       {person.accountsList.length === 0 && <p>Žádné evidované platby</p>}
       {person.accountsList?.map((account) => (
         <div key={account.id}>
-          <div>
-            Stav kreditu:{' '}
-            {moneyFormatter.format(account)}
-          </div>
+          <div>Stav kreditu: {moneyFormatter.format(account)}</div>
 
           {account.postingsList?.length ? (
             <AccountPaymentsTable account={account} postings={account.postingsList} />
@@ -101,11 +95,6 @@ export const PersonPaymentsView = React.memo(function PersonPaymentsView({
     </div>
   );
 });
-
-type PostingRow = PostingFragment & {
-  description: string;
-  transaction: NonNullable<PostingFragment['transaction']>;
-};
 
 const postingColumns = [
   { id: 'effectiveDate', label: 'Datum' },
@@ -123,7 +112,9 @@ function AccountPaymentsTable({
   const auth = useAuth();
   const [sort, setSort] = useQueryStates(
     {
-      column: parseAsStringLiteral(postingColumns.map(({ id }) => id)).withDefault('effectiveDate'),
+      column: parseAsStringLiteral(postingColumns.map(({ id }) => id)).withDefault(
+        'effectiveDate',
+      ),
       descending: parseAsBoolean.withDefault(true),
     },
     {
@@ -158,21 +149,19 @@ function AccountPaymentsTable({
     transactionActions,
     baseRows.filter((row) => !row.transaction.payment).map((row) => row.transaction),
   );
-  const exportCurrentState = useAsyncCallback(() => exportPostings(account, rows));
 
   return (
     <Table
       className="not-prose"
       actions={
-        <button
-          type="button"
+        <a
+          href={`/clenove/${account.personId}/export-credit?${new URLSearchParams({ account: account.id, column: sort.column, descending: String(sort.descending) })}`}
+          download
           className={buttonCls({ display: 'compact', variant: 'outline', size: 'sm' })}
-          disabled={rows.length === 0 || exportCurrentState.loading}
-          onClick={() => exportCurrentState.execute()}
         >
-          {exportCurrentState.loading ? <Spinner /> : <Download aria-hidden />}
+          <Download aria-hidden />
           Export
-        </button>
+        </a>
       }
       columns={[
         auth.isAdmin && (
@@ -226,46 +215,5 @@ function AccountPaymentsTable({
         </tr>
       ))}
     </Table>
-  );
-}
-
-async function exportPostings(account: AccountFragment, rows: readonly PostingRow[]) {
-  const { Workbook } = await import('exceljs');
-  const workbook = new Workbook();
-  const worksheet = workbook.addWorksheet('Historie účtu');
-  worksheet.columns = [
-    { header: 'Datum', key: 'date', width: 14, style: { numFmt: 'dd.mm.yyyy' } },
-    { header: 'Popis', key: 'description', width: 50 },
-    {
-      header: 'Částka',
-      key: 'amount',
-      width: 20,
-      style: { numFmt: `#,##0.00 "${account.currency}"` },
-    },
-  ];
-  worksheet.getRow(1).font = { bold: true };
-  worksheet.addRows(
-    rows.map(({ transaction, description, amount }) => {
-      const date = new Date(transaction.effectiveDate);
-      return {
-        date: new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())),
-        description,
-        amount: Number(amount),
-      };
-    }),
-  );
-  worksheet.addRow({});
-  worksheet.addRow({
-    description: 'Celkem',
-    amount: {
-      formula: `SUM(C2:C${rows.length + 1})`,
-      result: rows.reduce((sum, row) => sum + Number(row.amount), 0),
-    },
-  });
-
-  const buffer = await workbook.xlsx.writeBuffer();
-  saveAs(
-    new Blob([buffer]),
-    `Historie účtu ${account.person?.name ?? account.id} (${account.currency}).xlsx`,
   );
 }
