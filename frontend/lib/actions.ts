@@ -58,6 +58,7 @@ export type Action<T, Id extends string = string> = AccessRequirements & {
       }
     | {
         href: Resolvable<T, Href>;
+        download?: boolean;
       }
   );
 
@@ -82,6 +83,7 @@ export type ResolvedAction<Id extends string = string> = {
     }
   | {
       href: Href;
+      download?: boolean;
     }
 );
 
@@ -122,6 +124,7 @@ function resolveOne<T, Id extends string>(
     return {
       ...base,
       href: resolve(a.href, ctx),
+      download: a.download,
     };
   }
 

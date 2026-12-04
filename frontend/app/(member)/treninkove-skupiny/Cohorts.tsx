@@ -9,10 +9,9 @@ import { cn } from '@/lib/cn';
 import { ActionGroup } from '@/ui/ActionGroup';
 import { RichTextView } from '@/ui/RichTextView';
 import { PageHeader } from '@/ui/PageHeader';
-import { exportCohort } from '@/ui/reports/export-cohort';
 import { cardCls } from '@/ui/style';
 import { useAuth } from '@/lib/auth';
-import { useClient, useQuery } from 'urql';
+import { useQuery } from 'urql';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import { parseAsString, useQueryState } from 'nuqs';
 import { EntityLink } from '@/ui/EntityLink';
@@ -23,7 +22,6 @@ export function Cohorts() {
     'tab',
     parseAsString.withOptions({ history: 'push' }),
   );
-  const client = useClient();
   const [{ data: cohorts }] = useQuery({
     query: CohortListDocument,
     variables: {
@@ -47,8 +45,8 @@ export function Cohorts() {
                   key: 'cohort.exportAll',
                   label: 'Export všech',
                   group: 'primary',
-                  execute: () =>
-                    exportCohort(client, cohorts?.cohortsList?.map((x) => x.id) || []),
+                  href: '/treninkove-skupiny/export',
+                  download: true,
                 },
               ]
             : undefined

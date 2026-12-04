@@ -156,10 +156,15 @@ export function ActionGroup<Id extends string = string>({
           <Link
             key={a.key}
             href={a.href}
+            download={a.download}
+            prefetch={a.download ? false : undefined}
             className={buttonCls({
               variant: a.variant ?? 'outline',
               size: 'sm',
-              className: a.primaryContent != null ? 'p-0 overflow-hidden hover:brightness-90' : undefined,
+              className:
+                a.primaryContent != null
+                  ? 'p-0 overflow-hidden hover:brightness-90'
+                  : undefined,
             })}
           >
             {a.primaryContent ?? (
@@ -179,7 +184,10 @@ export function ActionGroup<Id extends string = string>({
             className={buttonCls({
               variant: a.variant ?? 'outline',
               size: 'sm',
-              className: a.primaryContent != null ? 'p-0 overflow-hidden hover:brightness-90' : undefined,
+              className:
+                a.primaryContent != null
+                  ? 'p-0 overflow-hidden hover:brightness-90'
+                  : undefined,
             })}
             onClick={() => fire(a)}
           >
@@ -223,6 +231,8 @@ export function ActionGroup<Id extends string = string>({
                 <DropdownMenuLink
                   key={a.key}
                   href={a.href}
+                  download={a.download}
+                  prefetch={a.download ? false : undefined}
                   className={
                     a.variant === 'danger'
                       ? 'bg-danger-3/70 text-danger-11 data-highlighted:bg-danger-9'

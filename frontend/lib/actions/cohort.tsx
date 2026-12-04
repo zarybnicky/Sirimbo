@@ -2,7 +2,6 @@ import { Copy, Download, Pencil } from 'lucide-react';
 import { PersonListDocument } from '@/graphql/Person';
 import { defineActions } from '@/lib/actions';
 import { CohortForm } from '@/ui/forms/CohortForm';
-import { exportCohort } from '@/ui/reports/export-cohort';
 import { toast } from 'react-toastify';
 
 type CohortActionItem = {
@@ -26,9 +25,8 @@ export const cohortActions = defineActions<CohortActionItem>()([
     icon: Download,
     requireTrainer: true,
     visible: ({ item }) => !!item.id,
-    execute: async ({ item, client }) => {
-      await exportCohort(client, [item.id], item.name);
-    },
+    href: ({ item }) => `/treninkove-skupiny/export?id=${encodeURIComponent(item.id)}`,
+    download: true,
   },
   {
     id: 'cohort.copyEmails',
