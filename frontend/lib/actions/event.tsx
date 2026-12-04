@@ -11,8 +11,6 @@ import { CloneCampForm } from '@/ui/forms/CloneCampForm';
 import { DeleteEventForm } from '@/ui/forms/DeleteEventForm';
 import { EditEventDescriptionForm } from '@/ui/forms/EditEventDescriptionForm';
 import { MyRegistrationsDialog } from '@/ui/MyRegistrationsDialog';
-import { exportEventParticipants } from '@/ui/reports/export-event-participants';
-import { exportEventRegistrations } from '@/ui/reports/export-event-registrations';
 import { format } from 'date-fns';
 import {
   CalendarDays,
@@ -182,19 +180,10 @@ export const eventActions = defineActions<EventWithTrainerFragment>()([
     render: ({ item }) => <DeleteEventForm id={item.id} name={item.name ?? 'Událost'} />,
   },
   {
-    id: 'event.exportParticipants',
-    label: 'Export přihlášených',
-    visible: ({ auth, item }) => auth.canManageEvent(item),
-    execute: async ({ item, client }) => {
-      await exportEventParticipants(client, item.id);
-    },
-  },
-  {
     id: 'event.exportRegistrations',
     label: 'Export přihlášek',
     visible: ({ auth, item }) => auth.canManageEvent(item),
-    execute: async ({ item, client }) => {
-      await exportEventRegistrations(client, item.id);
-    },
+    href: ({ item }) => `/termin/${item.id}/export-registrations`,
+    download: true,
   },
 ]);

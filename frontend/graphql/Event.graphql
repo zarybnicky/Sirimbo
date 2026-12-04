@@ -205,17 +205,14 @@ fragment EventWithRegistrations on Event {
   }
 }
 
-query EventParticipantsExport($id: BigInt!) {
+query EventRegistrationsExport($id: BigInt!) {
   event(id: $id) {
-    id
-    name
-    type
+    ...Event
     eventTrainersList {
       id
-      person {
-        id
-        name
-      }
+      personId
+      lessonsOffered
+      person { id name }
     }
     registrations(condition: { registrationStatus: ACTIVE }) {
       nodes {
@@ -242,18 +239,6 @@ query EventParticipantsExport($id: BigInt!) {
           shortName
         }
       }
-    }
-  }
-}
-
-query EventRegistrationsExport($id: BigInt!) {
-  event(id: $id) {
-    ...Event
-    eventTrainersList {
-      id
-      personId
-      lessonsOffered
-      person { id name }
     }
     registrationsList(
       condition: { parentRegistrationId: null, registrationStatus: ACTIVE }
