@@ -1,22 +1,26 @@
 import { NsaExportDocument } from '@/graphql/Person';
 import { compareText } from '@/lib/compare';
-import { saveAs } from 'file-saver';
+import { executeGraphql } from '@/lib/server/graphql';
 import { stringify } from 'csv-stringify/sync';
-import type { Client } from 'urql';
 
-export async function exportNsa(client: Client) {
-  const result = await client.query(NsaExportDocument, {}).toPromise();
-  if (result.error) throw result.error;
-  const data = result.data!;
+export async function GET() {
+  const data = await executeGraphql(NsaExportDocument);
 
-  const inputs = (data.people?.nodes || []).filter((x) => x.roles.includes('MEMBER') || x.roles.includes('TRAINER'));
-  inputs.sort((x, y) =>
-    compareText(String(x.roles.includes('TRAINER')), String(y.roles.includes('TRAINER'))) ||
-    compareText(x.lastName, y.lastName) ||
-    compareText(x.firstName, y.firstName),
-  );
-
-  const initDate = Date.now();
+  const inputs = (data.people?.nodes || [])
+    .filter(
+      (x) =>
+        x.roles.includes('MEMBER') ||
+        (x.roles.includes('TRAINER') && x.tenantTrainersList.length > 0),
+    )
+    .toSorted(
+      (x, y) =>
+        compareText(
+          String(x.roles.includes('TRAINER')),
+          String(y.roles.includes('TRAINER')),
+        ) ||
+        compareText(x.lastName, y.lastName) ||
+        compareText(x.firstName, y.firstName),
+    );
 
   const rows: Record<string, string>[] = [];
   for (const x of inputs) {
@@ -28,10 +32,16 @@ export async function exportNsa(client: Client) {
 
     const athleteSince = x.tenantMembershipsList
       .map((y) => Date.parse(y.since))
-      .reduceRight((min, y) => Math.min(y, min), initDate);
+      .reduce<number | null>(
+        (min, date) => (min === null ? date : Math.min(date, min)),
+        null,
+      );
     const trainerSince = x.tenantTrainersList
       .map((y) => Date.parse(y.since))
-      .reduceRight((min, y) => Math.min(y, min), initDate);
+      .reduce<number | null>(
+        (min, date) => (min === null ? date : Math.min(date, min)),
+        null,
+      );
 
     rows.push({
       '[JMENO]': x.firstName,
@@ -63,14 +73,17 @@ export async function exportNsa(client: Client) {
       '[SPORTOVCEM_DO]': '',
       '[SPORTOVEC_CETNOST]': isAthlete ? '3' : '',
       '[SPORTOVEC_DRUH_SPORTU]': isAthlete ? '66.1' : '',
+      '[SPORTOVEC_CINNOST_OD]': isAthlete ? formatNsaDate(athleteSince) : '',
+      '[SPORTOVEC_CINNOST_DO]': '',
       '[SPORTOVEC_UCAST_SOUTEZE_POCET]': isAthlete ? '6' : '',
       '[TRENER]': isTrainer ? '1' : '0',
       '[TRENEREM_OD]': isTrainer ? formatNsaDate(trainerSince) : '',
       '[TRENEREM_DO]': '',
       '[TRENER_CETNOST]': isTrainer ? '3' : '',
       '[TRENER_DRUH_SPORTU]': isTrainer ? '66.1' : '',
+      '[TRENER_CINNOST_OD]': isTrainer ? formatNsaDate(trainerSince) : '',
+      '[TRENER_CINNOST_DO]': '',
       '[EXT_ID]': x.cstsId?.toString() || '',
-      '[SVAZ_ICO_SKTJ]': '',
     });
   }
 
@@ -79,7 +92,13 @@ export async function exportNsa(client: Client) {
     bom: true,
     delimiter: ';',
   });
-  saveAs(new Blob([new TextEncoder().encode(buf)]), 'NSA-export.csv');
+  return new Response(buf, {
+    headers: {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': 'attachment; filename="NSA-export.csv"',
+      'Cache-Control': 'private, no-store',
+    },
+  });
 }
 
 function formatNsaDate(dateString: number | null) {

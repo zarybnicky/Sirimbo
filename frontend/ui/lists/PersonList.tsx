@@ -2,7 +2,6 @@ import { formatDisciplines } from '@/lib/disciplines';
 import { ListItem } from '@/ui/ListItem';
 import { UserRound } from 'lucide-react';
 import { TextField } from '@/ui/fields/text';
-import { useClient } from 'urql';
 import { ComboboxButton } from '@/ui/fields/Combobox';
 import { FacetFilter } from '@/ui/FacetFilter';
 import { CreatePersonDialog } from '@/ui/CreatePersonDialog';
@@ -12,12 +11,10 @@ import { useParams } from 'next/navigation';
 import { useQueryStates } from 'nuqs';
 import { personFilterParsers, usePersonData } from '@/lib/usePersonData';
 import { FormError } from '@/ui/form';
-import { exportNsa } from '../reports/export-nsa';
 
 export function PersonList() {
   const id = useParams<{ id?: string }>()?.id;
   const auth = useAuth();
-  const client = useClient();
 
   const [filters, setFilters] = useQueryStates(personFilterParsers, { history: 'push' });
   const { people, filterOptions, error } = usePersonData({ filters });
@@ -33,13 +30,9 @@ export function PersonList() {
         <div className="font-bold first-letter:uppercase">Členové</div>
         <div className="flex gap-2 justify-end">
           {auth.isAdmin && (
-            <button
-              type="button"
-              className={buttonCls({ size: 'xs' })}
-              onClick={() => exportNsa(client)}
-            >
+            <a href="/clenove/export-nsa" download className={buttonCls({ size: 'xs' })}>
               NSA export
-            </button>
+            </a>
           )}
           {auth.isAdmin && <CreatePersonDialog />}
         </div>
