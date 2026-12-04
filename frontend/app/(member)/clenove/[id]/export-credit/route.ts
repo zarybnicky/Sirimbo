@@ -1,7 +1,6 @@
 import { Workbook } from 'exceljs';
 import { PersonPaymentsDocument } from '@/graphql/Person';
 import { executeGraphql } from '@/lib/server/graphql';
-import { compareText } from '@/lib/compare';
 import { keyIsNonNull } from '@/lib/truthyFilter';
 import { describePosting } from '@/ui/format';
 
@@ -16,26 +15,21 @@ export async function GET(
 
   if (!account) return new Response('Account not found', { status: 404 });
 
-  const column = search.get('column') ?? 'effectiveDate';
-  const descending = search.get('descending') !== 'false';
   const rows = (account.postingsList ?? [])
     .filter(keyIsNonNull('transaction'))
-    .map(({ transaction, amount }) => ({
-      date: transaction.effectiveDate,
-      description:
-        transaction.description ||
-        describePosting(transaction.payment, { personId: id }) ||
-        '',
-      amount: Number(amount),
-    }))
-    .toSorted((a, b) => {
-      const order =
-        column === 'amount'
-          ? a.amount - b.amount
-          : column === 'description'
-            ? compareText(a.description, b.description)
-            : a.date.localeCompare(b.date);
-      return descending ? -order : order;
+    .toSorted((a, b) =>
+      b.transaction.effectiveDate.localeCompare(a.transaction.effectiveDate),
+    )
+    .map(({ transaction, amount }) => {
+      const date = new Date(transaction.effectiveDate);
+      return {
+        date: new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())),
+        description:
+          transaction.description ||
+          describePosting(transaction.payment, { personId: id }) ||
+          '',
+        amount: Number(amount),
+      };
     });
 
   const workbook = new Workbook();
@@ -52,16 +46,7 @@ export async function GET(
     },
   ];
   worksheet.getRow(1).font = { bold: true };
-  worksheet.addRows(
-    rows.map(({ date: effectiveDate, description, amount }) => {
-      const date = new Date(effectiveDate);
-      return {
-        date: new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())),
-        description,
-        amount,
-      };
-    }),
-  );
+  worksheet.addRows(rows);
   worksheet.addRow({});
   worksheet.addRow({
     description: 'Celkem',

@@ -1,16 +1,13 @@
 import React from 'react';
 import { parseAsBoolean, parseAsString, useQueryStates } from 'nuqs';
 import { useQuery } from 'urql';
-import { PersonAccountsDocument, PersonAccountsQuery } from '@/graphql/Person';
+import { PersonAccountsDocument } from '@/graphql/Person';
 import { moneyFormatter } from '@/ui/format';
 import { buttonCls } from '@/ui/style';
 import { Table } from '@/ui/Table';
 import { SortButton } from '@/ui/SortButton';
 import { compareText } from '@/lib/compare';
 import { Download } from 'lucide-react';
-import { useAsyncCallback } from 'react-async-hook';
-import { Spinner } from '@/ui/Spinner';
-import { saveAs } from 'file-saver';
 import { EntityLink } from '@/ui/EntityLink';
 
 export const AccountList = React.memo(function AccountList() {
@@ -47,20 +44,18 @@ export const AccountList = React.memo(function AccountList() {
     const balanceOrder = Number(left.balance ?? '0') - Number(right.balance ?? '0');
     return (sort.descending ? -balanceOrder : balanceOrder) || nameOrder;
   });
-  const exportCurrentState = useAsyncCallback(() => exportBalanceSheet(columns, rows));
 
   return (
     <Table
       actions={
-        <button
-          type="button"
+        <a
+          href="/platby/export-credit"
+          download
           className={buttonCls({ display: 'compact', variant: 'outline', size: 'sm' })}
-          disabled={fetching || rows.length === 0 || exportCurrentState.loading}
-          onClick={() => exportCurrentState.execute()}
         >
-          {exportCurrentState.loading ? <Spinner /> : <Download />}
+          <Download />
           Export
-        </button>
+        </a>
       }
       columns={columns.map(({ id, label }) => (
         <div key={id} className={id === 'name' ? undefined : 'text-right'}>
@@ -90,33 +85,3 @@ export const AccountList = React.memo(function AccountList() {
     </Table>
   );
 });
-
-type Person = NonNullable<PersonAccountsQuery['people']>['nodes'][number];
-
-async function exportBalanceSheet(
-  columns: readonly { id: string; label: string }[],
-  people: readonly Person[],
-) {
-  const { Workbook } = await import('exceljs');
-  const workbook = new Workbook();
-  const worksheet = workbook.addWorksheet('Stav kreditu');
-  worksheet.columns = columns.map(({ id, label }) => ({
-    header: label,
-    key: id,
-    width: Math.max(label.length + 4, id === 'name' ? 32 : 20),
-    ...(id === 'name' ? {} : { style: { numFmt: `#,##0.00 "${id}"` } }),
-  }));
-  worksheet.getRow(1).font = { bold: true };
-  worksheet.addRows(
-    people.map((p) =>
-      columns.map(({ id }) => {
-        if (id === 'name') return p.name;
-        const account = p.accountsList.find((x) => x.currency === id);
-        return account ? Number(account.balance ?? '0') : null;
-      }),
-    ),
-  );
-
-  const buf = await workbook.xlsx.writeBuffer();
-  saveAs(new Blob([buf]), 'Stav kreditu.xlsx');
-}

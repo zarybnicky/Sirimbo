@@ -155,7 +155,7 @@ function AccountPaymentsTable({
       className="not-prose"
       actions={
         <a
-          href={`/clenove/${account.personId}/export-credit?${new URLSearchParams({ account: account.id, column: sort.column, descending: String(sort.descending) })}`}
+          href={`/clenove/${account.personId}/export-credit?${new URLSearchParams({ account: account.id })}`}
           download
           className={buttonCls({ display: 'compact', variant: 'outline', size: 'sm' })}
         >
