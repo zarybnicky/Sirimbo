@@ -4,14 +4,13 @@ import * as React from 'react';
 import { fullDateFormatter } from '@/ui/format';
 import { FormResponsesDocument } from '@/graphql/Crm';
 import { parseAsString, useQueryState } from 'nuqs';
-import { useClient, useQuery } from 'urql';
+import { useQuery } from 'urql';
 import { PageHeader } from '@/ui/PageHeader';
+import { buttonCls } from '@/ui/style';
 import { Table } from '@/ui/Table';
 import { RadioButtonGroup } from '@/ui/fields/RadioButtonGroupElement';
-import { exportFormResponses } from '@/ui/reports/export-form-responses';
 
 export function Crm() {
-  const client = useClient();
   const [{ data, fetching, error }] = useQuery({ query: FormResponsesDocument });
 
   const dataset = data?.formResponses?.nodes;
@@ -37,18 +36,15 @@ export function Crm() {
 
   return (
     <div className="container col-feature">
-      <PageHeader
-        title="Odeslané formuláře"
-        actions={[
-          {
-            id: 'crm.export',
-            key: 'crm.export',
-            label: 'Export všech',
-            group: 'primary',
-            execute: () => exportFormResponses(client),
-          },
-        ]}
-      />
+      <PageHeader title="Odeslané formuláře">
+        <a
+          href="/crm/export"
+          download
+          className={buttonCls({ variant: 'outline', size: 'sm' })}
+        >
+          Export všech
+        </a>
+      </PageHeader>
 
       <RadioButtonGroup
         className="grow"

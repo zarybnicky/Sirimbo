@@ -1,11 +1,9 @@
-import { saveAs } from 'file-saver';
+import { executeGraphql } from '@/lib/server/graphql';
 import { FormResponsesDocument } from '@/graphql/Crm';
-import type { Client } from 'urql';
 
-export async function exportFormResponses(client: Client) {
-  const result = await client.query(FormResponsesDocument, {}).toPromise();
-  if (result.error) throw result.error;
-  const nodes = result.data?.formResponses?.nodes ?? [];
+export async function GET() {
+  const data = await executeGraphql(FormResponsesDocument);
+  const nodes = data.formResponses?.nodes ?? [];
 
   const { Workbook } = await import('exceljs');
   const workbook = new Workbook();
@@ -41,5 +39,12 @@ export async function exportFormResponses(client: Client) {
   }
 
   const buf = await workbook.xlsx.writeBuffer();
-  saveAs(new Blob([buf]), `${new Date().toISOString().slice(0, 10)}-Zájemci.xlsx`);
+  const date = new Date().toISOString().slice(0, 10);
+  return new Response(new Uint8Array(buf), {
+    headers: {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': `attachment; filename="${date}-Zajemci.xlsx"`,
+      'Cache-Control': 'private, no-store',
+    },
+  });
 }
