@@ -5,7 +5,7 @@ import { useMutation, useQuery } from 'urql';
 import { z } from 'zod';
 import { EventListDocument, UpdateEventDocument } from '@/graphql/Event';
 import { DialogTitle } from '@/ui/dialog';
-import { ComboboxElement } from '@/ui/fields/Combobox';
+import { ComboboxField } from '@/ui/fields/Combobox';
 import { FormError, useFormResult } from '@/ui/form';
 import { formatEventName, fullDateFormatter } from '@/ui/format';
 import { SubmitButton } from '@/ui/submit';
@@ -14,11 +14,7 @@ const Form = z.object({
   parentId: z.string().min(1, 'Vyberte událost'),
 });
 
-export function AddToEventScheduleForm({
-  eventId,
-}: {
-  eventId: string;
-}) {
+export function AddToEventScheduleForm({ eventId }: { eventId: string }) {
   const { onSuccess } = useFormResult();
   const { control, handleSubmit } = useForm<z.infer<typeof Form>>({
     resolver: zodResolver(Form),
@@ -56,7 +52,7 @@ export function AddToEventScheduleForm({
     <form className="grid gap-4" onSubmit={handleSubmit(onSubmit)}>
       <DialogTitle>Přidat do rozpisu události</DialogTitle>
       <FormError error={error || updateResult.error} />
-      <ComboboxElement
+      <ComboboxField
         control={control}
         name="parentId"
         label="Událost"

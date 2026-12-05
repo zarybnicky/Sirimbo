@@ -2,10 +2,10 @@
 
 import { SubmitFormDocument } from '@/graphql/Crm';
 import { RadioGroup } from '@/ui/fields/RadioGroup';
-import { CheckboxElement } from '@/ui/fields/checkbox';
-import { DatePickerElement } from '@/ui/fields/date';
-import { TextFieldElement } from '@/ui/fields/text';
-import { TextAreaElement } from '@/ui/fields/textarea';
+import { CheckboxField } from '@/ui/fields/checkbox';
+import { DateField } from '@/ui/fields/date';
+import { TextField } from '@/ui/fields/text';
+import { TextAreaField } from '@/ui/fields/textarea';
 import { FormError } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { toast } from 'react-toastify';
@@ -24,9 +24,7 @@ const Form = z.object({
   phone: z.string().min(1, 'Zadejte telefon'),
   email: z.email({ error: 'Zadejte platný e-mail' }),
   notes: z.string().nullish(),
-  op: z
-    .boolean()
-    .refine((x) => x, 'Potvrďte souhlas se zpracováním osobních údajů'),
+  op: z.boolean().refine((x) => x, 'Potvrďte souhlas se zpracováním osobních údajů'),
 });
 
 export function ExhibitionRequestForm() {
@@ -57,7 +55,7 @@ export function ExhibitionRequestForm() {
 
         <div className="grid md:grid-cols-2 gap-2">
           <div>
-            <DatePickerElement control={control} name="date" label="Termín" />
+            <DateField control={control} name="date" label="Termín" />
             <RadioGroup
               control={control}
               label="Typ vystoupení"
@@ -73,21 +71,10 @@ export function ExhibitionRequestForm() {
           </div>
 
           <div>
-            <TextFieldElement
-              control={control}
-              name="time"
-              label="Čas"
-              type="time"
-              required
-            />
-            <TextFieldElement control={control} name="location" label="Místo" required />
-            <TextFieldElement
-              control={control}
-              name="event"
-              label="Název akce"
-              required
-            />
-            <TextFieldElement
+            <TextField control={control} name="time" label="Čas" type="time" required />
+            <TextField control={control} name="location" label="Místo" required />
+            <TextField control={control} name="event" label="Název akce" required />
+            <TextField
               control={control}
               name="phone"
               label="Telefon"
@@ -96,7 +83,7 @@ export function ExhibitionRequestForm() {
               required
             />
 
-            <TextFieldElement
+            <TextField
               control={control}
               name="email"
               label="E-mail"
@@ -105,11 +92,11 @@ export function ExhibitionRequestForm() {
               required
             />
 
-            <TextAreaElement control={control} name="notes" label="Poznámky" />
+            <TextAreaField control={control} name="notes" label="Poznámky" />
           </div>
         </div>
 
-        <CheckboxElement
+        <CheckboxField
           className="pt-4"
           control={control}
           name="op"

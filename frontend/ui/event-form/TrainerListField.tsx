@@ -1,7 +1,7 @@
 import { formatDisciplines } from '@/lib/disciplines';
 import type { TrainingDiscipline } from '@/graphql';
 import { SelectionList } from '@/ui/fields/SelectionList';
-import { TextFieldElement } from '@/ui/fields/text';
+import { TextField } from '@/ui/fields/text';
 import { Checkbox } from '@/ui/fields/checkbox';
 import { useController, useFieldArray, useWatch } from 'react-hook-form';
 import type { EventFormControl } from '@/ui/event-form/types';
@@ -15,7 +15,7 @@ export type EventTrainerOption = {
   disabled: boolean;
 };
 
-export function TrainerListElement({
+export function TrainerListField({
   control,
   trainers,
   conflicts,
@@ -70,7 +70,7 @@ function TrainerLessonsField({
         onChange={() => field.onChange(offersLessons ? 0 : null)}
       />
       {offersLessons && (
-        <TextFieldElement
+        <TextField
           control={control}
           type="number"
           name={field.name}

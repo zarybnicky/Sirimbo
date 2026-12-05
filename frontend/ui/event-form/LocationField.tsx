@@ -1,5 +1,5 @@
-import { RadioButtonGroup } from '@/ui/fields/RadioButtonGroupElement';
-import { TextFieldElement } from '@/ui/fields/text';
+import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
+import { TextField } from '@/ui/fields/text';
 import { FieldHelper } from '@/ui/form';
 import { buttonCls } from '@/ui/style';
 import React from 'react';
@@ -51,7 +51,7 @@ export function LocationField({
       </div>
       {editing && (
         <>
-          <RadioButtonGroup
+          <RadioGroup
             layout="wrap"
             name={field.name}
             value={locationId ?? 'none'}
@@ -64,7 +64,7 @@ export function LocationField({
           />
           {locationId === 'other' && (
             <div className="flex items-center gap-2">
-              <TextFieldElement
+              <TextField
                 control={control}
                 name="locationText"
                 placeholder="Místo konání"

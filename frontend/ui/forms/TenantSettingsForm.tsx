@@ -1,9 +1,6 @@
-import {
-  ReplaceTenantSettingsDocument,
-  TenantSettingsDocument,
-} from '@/graphql/Tenant';
+import { ReplaceTenantSettingsDocument, TenantSettingsDocument } from '@/graphql/Tenant';
 import { DialogTitle } from '@/ui/dialog';
-import { TextAreaElement } from '@/ui/fields/textarea';
+import { TextAreaField } from '@/ui/fields/textarea';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -55,7 +52,7 @@ export function TenantSettingsForm({ tenantId }: { tenantId: string }) {
     <form className="space-y-2" onSubmit={handleSubmit(onSubmit)}>
       <DialogTitle>Upravit nastavení klubu</DialogTitle>
       <FormError error={result.error ?? query.error} />
-      <TextAreaElement
+      <TextAreaField
         control={control}
         name="settings"
         label="Nastavení (JSON)"

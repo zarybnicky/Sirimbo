@@ -14,13 +14,13 @@ import {
 import { isTruthy } from '@/lib/truthyFilter';
 import { useAuth } from '@/lib/auth';
 import { FacetFilter } from '@/ui/FacetFilter';
-import { CheckboxElement } from '@/ui/fields/checkbox';
+import { CheckboxField } from '@/ui/fields/checkbox';
 import {
-  SelectionElement,
+  SelectionField,
   SelectionList,
-  SelectionListElement,
+  SelectionListField,
 } from '@/ui/fields/SelectionList';
-import { TextField, TextFieldElement } from '@/ui/fields/text';
+import { TextField, TextInput } from '@/ui/fields/text';
 import { FieldHelper, FormError, useFormResult } from '@/ui/form';
 import { listFormatter } from '@/ui/format';
 import { useEventFormOptions } from '@/ui/event-form/useEventFormOptions';
@@ -190,7 +190,7 @@ export function EventSavedSearchForm({
   return (
     <form className="grid gap-1" onSubmit={handleSubmit(onSubmit)}>
       <FormError error={createResult.error ?? updateResult.error ?? error} />
-      <TextFieldElement
+      <TextField
         control={control}
         name="name"
         label="Popis"
@@ -218,14 +218,14 @@ export function EventSavedSearchForm({
         />
       </div>
 
-      <SelectionListElement
+      <SelectionListField
         control={control}
         name="condition.locationIds"
         label="Místa"
         emptyText="Jakékoli místo"
         options={options.locations}
       />
-      <SelectionElement
+      <SelectionField
         control={control}
         name="condition.cohortId"
         label="Tréninková skupina"
@@ -254,7 +254,7 @@ export function EventSavedSearchForm({
         onRemove={remove}
         renderItem={(_, index) =>
           people[index]?.personId && (
-            <CheckboxElement
+            <CheckboxField
               control={control}
               name={`people.${index}.onlyTeaching`}
               label="Pouze výuka"
@@ -269,7 +269,7 @@ export function EventSavedSearchForm({
               : 'Nemáte přiřazené žádné osoby.'
         }
       >
-        <CheckboxElement
+        <CheckboxField
           control={control}
           name="condition.onlyMine"
           label="Pouze moje události"
@@ -277,7 +277,7 @@ export function EventSavedSearchForm({
       </SelectionList>
 
       {condition?.parentId && (
-        <SelectionElement
+        <SelectionField
           control={control}
           name="condition.parentId"
           label="Součást soustředění"
@@ -286,7 +286,7 @@ export function EventSavedSearchForm({
         />
       )}
       {condition?.canRegister && (
-        <CheckboxElement
+        <CheckboxField
           control={control}
           name="condition.canRegister"
           label="Pouze volné lekce"
@@ -295,7 +295,7 @@ export function EventSavedSearchForm({
 
       <fieldset className="mt-3 grid gap-2 rounded-md border border-neutral-4 bg-neutral-2 p-3">
         <legend className="px-1 text-sm font-semibold">Externí kalendář / export</legend>
-        <CheckboxElement
+        <CheckboxField
           control={control}
           name="crossTenant"
           label="Kalendář ze všech klubů"
@@ -303,7 +303,7 @@ export function EventSavedSearchForm({
 
         {record?.feedKey && (
           <div className="grid gap-2">
-            <TextField value={feedUrl} readOnly />
+            <TextInput value={feedUrl} readOnly />
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"

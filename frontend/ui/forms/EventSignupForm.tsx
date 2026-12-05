@@ -5,12 +5,12 @@ import {
 import { useAuth } from '@/lib/auth';
 import { countryOptions } from '@/lib/countries';
 import { sanitizeUnicode } from '@/lib/sanitize';
-import { ComboboxElement } from '@/ui/fields/Combobox';
-import { DatePickerElement } from '@/ui/fields/date';
-import { FederationIdFieldElement } from '@/ui/fields/FederationIdFieldElement';
-import { RadioButtonGroupElement } from '@/ui/fields/RadioButtonGroupElement';
-import { TextFieldElement } from '@/ui/fields/text';
-import { TextAreaElement } from '@/ui/fields/textarea';
+import { ComboboxField } from '@/ui/fields/Combobox';
+import { DateField } from '@/ui/fields/date';
+import { FederationIdField } from '@/ui/fields/FederationIdField.tsx';
+import { RadioGroupField } from '@/ui/fields/RadioGroupField.tsx';
+import { TextField } from '@/ui/fields/text';
+import { TextAreaField } from '@/ui/fields/textarea';
 import { FormError, useFormResult } from '@/ui/form';
 import { LessonRequestField } from '@/ui/forms/EventRegistrationForm';
 import { SubmitButton } from '@/ui/submit';
@@ -87,14 +87,14 @@ export function EventSignupForm({ event }: { event: EventWithRegistrationsFragme
     <form className="grid gap-3" onSubmit={handleSubmit(save)}>
       <FormError error={result.error} />
       <fieldset className="grid gap-2 sm:grid-cols-2">
-        <TextFieldElement
+        <TextField
           control={control}
           name="person.firstName"
           label="Jméno"
           required
           autoComplete="given-name"
         />
-        <TextFieldElement
+        <TextField
           control={control}
           name="person.lastName"
           label="Příjmení"
@@ -102,7 +102,7 @@ export function EventSignupForm({ event }: { event: EventWithRegistrationsFragme
           autoComplete="family-name"
         />
 
-        <TextFieldElement
+        <TextField
           control={control}
           name="person.email"
           label="E-mail"
@@ -111,7 +111,7 @@ export function EventSignupForm({ event }: { event: EventWithRegistrationsFragme
           required
           autoComplete="email"
         />
-        <TextFieldElement
+        <TextField
           control={control}
           name="person.phone"
           label="Telefon"
@@ -121,14 +121,14 @@ export function EventSignupForm({ event }: { event: EventWithRegistrationsFragme
           autoComplete="tel"
         />
 
-        <ComboboxElement
+        <ComboboxField
           control={control}
           name="person.nationality"
           label="Národnost"
           placeholder="Vyberte národnost"
           options={countryOptions}
         />
-        <RadioButtonGroupElement
+        <RadioGroupField
           control={control}
           name="person.gender"
           label="Pohlaví"
@@ -139,19 +139,19 @@ export function EventSignupForm({ event }: { event: EventWithRegistrationsFragme
         />
 
         <div className="grid gap-2 sm:col-span-2 sm:grid-cols-3">
-          <DatePickerElement
+          <DateField
             control={control}
             name="person.birthDate"
             label="Datum narození"
             valueMode="date"
           />
-          <FederationIdFieldElement
+          <FederationIdField
             control={control}
             name="person.cstsId"
             federation="csts"
             label="ČSTS IDT"
           />
-          <FederationIdFieldElement
+          <FederationIdField
             control={control}
             name="person.wdsfId"
             federation="wdsf"
@@ -160,7 +160,7 @@ export function EventSignupForm({ event }: { event: EventWithRegistrationsFragme
         </div>
       </fieldset>
       {showNotes && (
-        <TextAreaElement
+        <TextAreaField
           control={control}
           name="note"
           label="Poznámky k registraci, požadavky na stravu apod."

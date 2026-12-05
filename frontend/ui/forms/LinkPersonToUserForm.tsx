@@ -3,7 +3,7 @@ import { CreateUserProxyDocument } from '@/graphql/Memberships';
 import { UserDetailDocument } from '@/graphql/CurrentUser';
 import { PersonOptionsDocument } from '@/graphql/Person';
 import { DialogTitle } from '@/ui/dialog';
-import { ComboboxElement } from '@/ui/fields/Combobox';
+import { ComboboxField } from '@/ui/fields/Combobox';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import React from 'react';
@@ -64,7 +64,7 @@ export function LinkPersonToUserForm({ userId }: { userId: string }) {
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
       <DialogTitle>Přiřadit osobu</DialogTitle>
       <FormError error={result.error || queryError} />
-      <ComboboxElement
+      <ComboboxField
         inline
         control={control}
         name="personId"

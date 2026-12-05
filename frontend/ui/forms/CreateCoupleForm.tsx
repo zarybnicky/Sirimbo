@@ -13,7 +13,7 @@ import { z } from 'zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { CoupleInput, GenderType } from '@/graphql';
-import { DatePickerElement } from '@/ui/fields/date';
+import { DateField } from '@/ui/fields/date';
 
 const Form = z
   .object({
@@ -214,8 +214,8 @@ export function CreateCoupleForm({
       )}
       {couple && (
         <>
-          <DatePickerElement control={control} name="since" label="Od" clearable />
-          <DatePickerElement control={control} name="until" label="Do" clearable />
+          <DateField control={control} name="since" label="Od" clearable />
+          <DateField control={control} name="until" label="Do" clearable />
         </>
       )}
       <SubmitButton control={control} disabled={!manId || !womanId}>

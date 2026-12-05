@@ -33,13 +33,13 @@ type ComboboxProps = {
   disabled?: boolean;
 } & Omit<Popover.PopoverContentProps, 'onChange' | 'onBlur'>;
 
-type ComboboxElementProps<T extends FieldValues> = {
+type ComboboxFieldProps<T extends FieldValues> = {
   name: Path<T>;
   control?: Control<T>;
   helperText?: React.ReactNode;
 } & Omit<ComboboxProps, 'value' | 'onChange' | 'onBlur'>;
 
-export function ComboboxElement<T extends FieldValues>({
+export function ComboboxField<T extends FieldValues>({
   name,
   control,
   options = [],
@@ -47,7 +47,7 @@ export function ComboboxElement<T extends FieldValues>({
   placeholder,
   helperText,
   ...props
-}: ComboboxElementProps<T>) {
+}: ComboboxFieldProps<T>) {
   const { field, fieldState } = useController<T>({ name, control });
   return (
     <>
@@ -128,7 +128,7 @@ export function Combobox({
             'disabled:bg-neutral-2 disabled:border-neutral-7',
           )}
         >
-          {value ? selected?.shortLabel ?? selected?.label : placeholder}
+          {value ? (selected?.shortLabel ?? selected?.label) : placeholder}
           <ChevronsDown className="size-4 shrink-0 opacity-50" />
         </Popover.Trigger>
       </div>
@@ -141,7 +141,13 @@ export function Combobox({
           sideOffset={5}
           {...props}
         >
-          <ComboboxSearchArea value={value} onChange={realOnChange} options={options} searchable={searchable} disabled={disabled} />
+          <ComboboxSearchArea
+            value={value}
+            onChange={realOnChange}
+            options={options}
+            searchable={searchable}
+            disabled={disabled}
+          />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -186,7 +192,7 @@ export function ComboboxButton({
               buttonClassName,
             )}
           >
-            {value ? selected?.shortLabel ?? selected?.label : placeholder}
+            {value ? (selected?.shortLabel ?? selected?.label) : placeholder}
             {value && selected?.count != null && (
               <span className="tabular-nums opacity-75">{selected.count}</span>
             )}
@@ -197,13 +203,22 @@ export function ComboboxButton({
 
       <Popover.Portal>
         <Popover.Content
-          className={cn('z-40 max-h-(--radix-popover-content-available-height)', className)}
+          className={cn(
+            'z-40 max-h-(--radix-popover-content-available-height)',
+            className,
+          )}
           align="start"
           side="bottom"
           sideOffset={5}
           {...props}
         >
-          <ComboboxSearchArea value={value} onChange={realOnChange} options={options} searchable={searchable} disabled={disabled} />
+          <ComboboxSearchArea
+            value={value}
+            onChange={realOnChange}
+            options={options}
+            searchable={searchable}
+            disabled={disabled}
+          />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -240,11 +255,12 @@ export const ComboboxSearchArea = React.memo(function ComboboxSearchArea({
       tabIndex={searchable ? -1 : 0}
       className={cn(
         'rounded-md border border-accent-7 bg-neutral-1 h-full max-h-full relative',
-        !searchable && 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-9',
+        !searchable &&
+          'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-9',
       )}
       filter={(_value, search, keywords) =>
-        rankItem(keywords?.[0] ?? '', search.trim()).rank
-          / (keywords?.[1] === 'disabled' ? 10 : 1)
+        rankItem(keywords?.[0] ?? '', search.trim()).rank /
+        (keywords?.[1] === 'disabled' ? 10 : 1)
       }
     >
       {searchable && (
@@ -252,7 +268,8 @@ export const ComboboxSearchArea = React.memo(function ComboboxSearchArea({
           className={inputGroupCls({
             className: cn(
               '-m-px w-[calc(100%+2px)]',
-              hasResults && 'mb-0 [&>*:first-child]:rounded-bl-none [&>*:last-child]:rounded-br-none',
+              hasResults &&
+                'mb-0 [&>*:first-child]:rounded-bl-none [&>*:last-child]:rounded-br-none',
             ),
           })}
           cmdk-input-wrapper=""
@@ -313,31 +330,35 @@ export const ComboboxSearchArea = React.memo(function ComboboxSearchArea({
         )}
         {[false, true].map((itemDisabled) => (
           <Command.Group key={String(itemDisabled)}>
-            {options.filter((item) => !!item.disabled === itemDisabled).map((item) => (
-              <Command.Item
-                value={`${item.id}: ${item.label}`}
-                keywords={[item.label, itemDisabled ? 'disabled' : 'enabled']}
-                key={item.id}
-                disabled={disabled || item.disabled}
-                onSelect={() => onChange(item.id)}
-                className={cn(
-                  'relative flex p-2 cursor-default select-none items-center rounded-xs',
-                  'text-sm outline-hidden data-[selected=true]:bg-accent-7 data-[selected=true]:text-accent-12 text-accent-11',
-                  'data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
-                )}
-              >
-                <Check
+            {options
+              .filter((item) => !!item.disabled === itemDisabled)
+              .map((item) => (
+                <Command.Item
+                  value={`${item.id}: ${item.label}`}
+                  keywords={[item.label, itemDisabled ? 'disabled' : 'enabled']}
+                  key={item.id}
+                  disabled={disabled || item.disabled}
+                  onSelect={() => onChange(item.id)}
                   className={cn(
-                    'mr-2 size-4',
-                    item.id === value ? 'opacity-100' : 'opacity-0',
+                    'relative flex p-2 cursor-default select-none items-center rounded-xs',
+                    'text-sm outline-hidden data-[selected=true]:bg-accent-7 data-[selected=true]:text-accent-12 text-accent-11',
+                    'data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50',
                   )}
-                />
-                {item.label}
-                {item.count != null && (
-                  <span className="ml-auto pl-3 tabular-nums opacity-75">{item.count}</span>
-                )}
-              </Command.Item>
-            ))}
+                >
+                  <Check
+                    className={cn(
+                      'mr-2 size-4',
+                      item.id === value ? 'opacity-100' : 'opacity-0',
+                    )}
+                  />
+                  {item.label}
+                  {item.count != null && (
+                    <span className="ml-auto pl-3 tabular-nums opacity-75">
+                      {item.count}
+                    </span>
+                  )}
+                </Command.Item>
+              ))}
           </Command.Group>
         ))}
       </Command.List>

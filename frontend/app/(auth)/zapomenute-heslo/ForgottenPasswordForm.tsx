@@ -3,7 +3,7 @@
 import { FormError } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useRouter } from 'next/navigation';
-import { TextFieldElement } from '@/ui/fields/text';
+import { TextField } from '@/ui/fields/text';
 import { toast } from 'react-toastify';
 import { ResetPasswordDocument } from '@/graphql/CurrentUser';
 import { useMutation } from 'urql';
@@ -40,7 +40,7 @@ export function ForgottenPasswordForm() {
       </div>
 
       <div className="space-y-4 mb-4">
-        <TextFieldElement
+        <TextField
           control={control}
           type="email"
           name="email"

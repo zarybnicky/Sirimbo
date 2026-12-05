@@ -24,7 +24,7 @@ import { ChevronRight, RefreshCw } from 'lucide-react';
 import { Table } from '@/ui/Table';
 import { SubmitButton } from '@/ui/submit';
 import { FormError } from '@/ui/form';
-import { RadioButtonGroup } from '@/ui/fields/RadioButtonGroupElement';
+import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
 import { compareText } from '@/lib/compare';
 import { slugify } from '@/lib/slugify';
 import { parseAsBoolean, useQueryState } from 'nuqs';
@@ -88,7 +88,10 @@ export function PersonComparisonForm() {
     return { key: sourceKey, people: groupRegistrations(registrations) };
   }, [sourceKey]);
 
-  const busy = source.loading || people.fetching || cohorts.fetching ||
+  const busy =
+    source.loading ||
+    people.fetching ||
+    cohorts.fetching ||
     (!source.error && source.result?.key !== sourceKey);
   const error = source.error ?? people.error ?? cohorts.error;
 
@@ -149,12 +152,19 @@ export function PersonComparisonForm() {
     return {
       tenantId,
       sourceCount: source.result.people.length,
-      rows: comparePeople(source.result.people, database, cohorts.data.cohortsList ?? [], tenantId),
+      rows: comparePeople(
+        source.result.people,
+        database,
+        cohorts.data.cohortsList ?? [],
+        tenantId,
+      ),
     };
   }, [busy, error, source.result, people.data, cohorts.data, database, tenantId]);
   const [previousComparison, setPreviousComparison] = useState(comparison);
   if (comparison && comparison !== previousComparison) setPreviousComparison(comparison);
-  const displayed = comparison ?? (previousComparison?.tenantId === tenantId ? previousComparison : undefined);
+  const displayed =
+    comparison ??
+    (previousComparison?.tenantId === tenantId ? previousComparison : undefined);
   const rows = displayed?.rows ?? [];
 
   const visible = rows
@@ -198,7 +208,10 @@ export function PersonComparisonForm() {
         personId = result.data?.createPerson?.result?.id;
         if (!personId) throw new Error('Osobu se nepodařilo vytvořit.');
         // create_person omits the address, so it needs a separate update on creation.
-        const addressResult = await update({ id: personId, patch: { address: changes.create.address } });
+        const addressResult = await update({
+          id: personId,
+          patch: { address: changes.create.address },
+        });
         if (addressResult.error) throw addressResult.error;
       } else if (changes.update) {
         const result = await update(changes.update);
@@ -245,7 +258,7 @@ export function PersonComparisonForm() {
             >
               <RefreshCw className="size-4" />
             </SubmitButton>
-            <RadioButtonGroup
+            <RadioGroup
               value={showAll ? 'all' : 'actionable'}
               options={[
                 { id: 'actionable', label: 'Nesynchronizované' },

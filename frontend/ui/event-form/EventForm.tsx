@@ -7,11 +7,11 @@ import {
 import { type EventWithTrainerFragment, SaveEventsDocument } from '@/graphql/Event';
 import { useAuth, useTenantConfig } from '@/lib/auth';
 import { keyIsNonNull } from '@/lib/truthyFilter';
-import { Checkbox, CheckboxElement } from '@/ui/fields/checkbox';
+import { Checkbox, CheckboxField } from '@/ui/fields/checkbox';
 import { ComboboxButton } from '@/ui/fields/Combobox';
-import { RadioButtonGroupElement } from '@/ui/fields/RadioButtonGroupElement';
+import { RadioGroupField } from '@/ui/fields/RadioGroupField.tsx';
 import { EventDisciplinesField } from './DisciplinesField';
-import { TextFieldElement } from '@/ui/fields/text';
+import { TextField } from '@/ui/fields/text';
 import { FormError, useFormResult } from '@/ui/form';
 import { formatEventName, formatEventType, shortTimeFormatter } from '@/ui/format';
 import { SubmitButton } from '@/ui/submit';
@@ -23,10 +23,10 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useMutation } from 'urql';
 import { EventOverlapWarning, useEventOverlaps } from './useEventOverlaps';
 import { DateTimeRangeField } from './DateTimeRangeField';
-import { InstanceListElement } from './InstanceListElement';
+import { InstanceListField } from './InstanceListField.tsx';
 import { LocationField } from './LocationField';
-import { ParticipantListElement } from './ParticipantListElement';
-import { TrainerListElement } from './TrainerListElement';
+import { ParticipantListField } from './ParticipantListField.tsx';
+import { TrainerListField } from './TrainerListField.tsx';
 import { useEventFormOptions } from './useEventFormOptions';
 import { type EventFormInput, EventFormSchema, type EventFormType } from './types';
 
@@ -366,7 +366,7 @@ export function EventForm(input: EventFormProps) {
               control={control}
               locations={data?.tenant?.locationsList ?? []}
             />
-            <TrainerListElement
+            <TrainerListField
               control={control}
               trainers={trainerOptions}
               conflicts={overlaps.byPerson}
@@ -408,7 +408,7 @@ export function EventForm(input: EventFormProps) {
       ) : (
         <>
           <div className="flex flex-wrap items-start gap-2">
-            <RadioButtonGroupElement
+            <RadioGroupField
               control={control}
               name="type"
               options={
@@ -427,24 +427,24 @@ export function EventForm(input: EventFormProps) {
               trainerOptions={data?.tenant?.tenantTrainersList}
             />
           </div>
-          <TextFieldElement
+          <TextField
             control={control}
             name="name"
             label={'Název (nepovinný)'}
             placeholder={formatEventName({ ...draft, name: null }, 'neutral')}
           />
-          <InstanceListElement control={control} conflicts={overlaps.byInstance} />
+          <InstanceListField control={control} conflicts={overlaps.byInstance} />
           <fieldset disabled={!ready} className="min-w-0 space-y-2">
             <LocationField
               control={control}
               locations={data?.tenant?.locationsList ?? []}
             />
-            <TrainerListElement
+            <TrainerListField
               control={control}
               trainers={trainerOptions}
               conflicts={overlaps.byPerson}
             />
-            <ParticipantListElement
+            <ParticipantListField
               control={control}
               options={participants}
               conflicts={overlaps.byPerson}
@@ -455,7 +455,7 @@ export function EventForm(input: EventFormProps) {
       )}
 
       <div className="grid grid-cols-2 items-baseline justify-between gap-x-1">
-        <CheckboxElement control={control} name="isVisible" label="Viditelná pro členy" />
+        <CheckboxField control={control} name="isVisible" label="Viditelná pro členy" />
         <Controller
           control={control}
           name="registrationPeriod"
@@ -471,26 +471,26 @@ export function EventForm(input: EventFormProps) {
             />
           )}
         />
-        <CheckboxElement
+        <CheckboxField
           control={control}
           name="isPublic"
           label="Viditelná pro veřejnost"
         />
-        <CheckboxElement
+        <CheckboxField
           control={control}
           name="hasPublicDetails"
           label="Veřejný program"
           disabled={!isPublic}
         />
         {type === 'CAMP' && (
-          <CheckboxElement
+          <CheckboxField
             control={control}
             name="enableNotes"
             label="Poznámky k přihlášce"
           />
         )}
         {mode === 'edit' && (
-          <CheckboxElement
+          <CheckboxField
             control={control}
             name="instances.0.isCancelled"
             label="Zrušeno"

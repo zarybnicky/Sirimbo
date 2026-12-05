@@ -1,5 +1,5 @@
 import { AnnouncementCard } from '@/ui/AnnouncementCard';
-import { RadioButtonGroup } from '@/ui/fields/RadioButtonGroupElement';
+import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
 import { cn } from '@/lib/cn';
 import { AnnouncementsDocument } from '@/graphql/Announcement';
 import { buttonCls, typographyCls } from '@/ui/style';
@@ -91,7 +91,7 @@ export const MyAnnouncements = React.memo(function MyAnnouncements() {
           Aktuality
         </h2>
 
-        <RadioButtonGroup value={state} options={options} onValueChange={setState} />
+        <RadioGroup value={state} options={options} onValueChange={setState} />
         <AnnouncementSortControls sort={sort} onChange={setSort} />
       </div>
 

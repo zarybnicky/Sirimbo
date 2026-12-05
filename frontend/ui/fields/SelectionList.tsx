@@ -3,8 +3,8 @@ import {
   type FieldPath,
   type FieldPathByValue,
   type FieldValues,
-  type UseControllerProps,
   useController,
+  type UseControllerProps,
 } from 'react-hook-form';
 import { Plus, X } from 'lucide-react';
 import { ComboboxButton } from './Combobox';
@@ -92,20 +92,20 @@ export function SelectionList({
   );
 }
 
-type SelectionElementProps<
+type SelectionFieldProps<
   T extends FieldValues,
   TName extends FieldPath<T>,
   TOutput,
 > = Pick<UseControllerProps<T, TName, TOutput>, 'control' | 'name'> &
   Omit<SelectionListProps, 'value' | 'onAdd' | 'onRemove' | 'onBlur' | 'ref' | 'error'>;
 
-export function SelectionListElement<T extends FieldValues, TOutput>({
+export function SelectionListField<T extends FieldValues, TOutput>({
   control,
   name,
   onAdd,
   onRemove,
   ...props
-}: SelectionElementProps<T, FieldPathByValue<T, string[] | null | undefined>, TOutput> & {
+}: SelectionFieldProps<T, FieldPathByValue<T, string[] | null | undefined>, TOutput> & {
   onAdd?: (id: string) => void;
   onRemove?: (id: string) => void;
 }) {
@@ -113,6 +113,7 @@ export function SelectionListElement<T extends FieldValues, TOutput>({
     field: { value, onChange, onBlur, ref },
     fieldState,
   } = useController({ control, name });
+
   const selected = value ?? [];
   return (
     <SelectionList
@@ -133,15 +134,16 @@ export function SelectionListElement<T extends FieldValues, TOutput>({
   );
 }
 
-export function SelectionElement<T extends FieldValues, TOutput>({
+export function SelectionField<T extends FieldValues, TOutput>({
   control,
   name,
   ...props
-}: SelectionElementProps<T, FieldPathByValue<T, string | null | undefined>, TOutput>) {
+}: SelectionFieldProps<T, FieldPathByValue<T, string | null | undefined>, TOutput>) {
   const {
     field: { value, onChange, onBlur, ref },
     fieldState,
   } = useController({ control, name });
+
   return (
     <SelectionList
       {...props}

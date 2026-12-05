@@ -1,4 +1,4 @@
-import { TextField } from '@/ui/fields/text';
+import { TextInput } from '@/ui/fields/text';
 import { FieldLabel } from '@/ui/form';
 import React from 'react';
 import {
@@ -35,7 +35,7 @@ export function ColorPicker<
           onBlur={field.onBlur}
           onChange={(event) => field.onChange(event.currentTarget.value)}
         />
-        <TextField
+        <TextInput
           name={name}
           value={field.value ?? ''}
           onBlur={field.onBlur}

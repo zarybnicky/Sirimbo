@@ -9,13 +9,13 @@ import {
   useQueryStates,
 } from 'nuqs';
 import {
+  type Control,
   useForm,
+  type UseFormRegister,
   useFormState,
   useWatch,
-  type Control,
-  type UseFormRegister,
 } from 'react-hook-form';
-import { ArrowRight, Check, Clock3, TriangleAlert, PlusIcon, Copy } from 'lucide-react';
+import { ArrowRight, Check, Clock3, Copy, PlusIcon, TriangleAlert } from 'lucide-react';
 import { useMutation, useQuery } from 'urql';
 import { addMonths, format } from 'date-fns';
 import type { PaymentGroupItemInput, PaymentStatus } from '@/graphql';
@@ -27,7 +27,7 @@ import { FormError, useFormResult } from '@/ui/form';
 import { compactDateFormatter, moneyFormatter, paymentStatusLabels } from '@/ui/format';
 import { buttonCls } from '@/ui/style';
 import { FacetRadioGroup } from '@/ui/FacetRadioGroup';
-import { TextFieldElement } from '@/ui/fields/text';
+import { TextField } from '@/ui/fields/text';
 import { Table, TableStatus } from '@/ui/Table';
 import { SubmitButton } from '@/ui/submit';
 import { Dialog, DialogContent, DialogTitle } from '@/ui/dialog';
@@ -340,7 +340,9 @@ export function PaymentGroups() {
         className="col-full-width isolate"
         onSubmit={handleSubmit(submit.execute)}
         style={
-          { '--payment-columns': `12rem repeat(${dates.length + 1}, 6rem)` } as React.CSSProperties
+          {
+            '--payment-columns': `12rem repeat(${dates.length + 1}, 6rem)`,
+          } as React.CSSProperties
         }
       >
         <div className="sticky top-0 z-20 bg-neutral-1 content">
@@ -603,11 +605,13 @@ function ColumnForm({
 
   const dueAt = useWatch({ control, name: 'dueAt' });
   const time = new Date(`${dueAt}T00:00:00`).getTime();
-  const activeMembers = members && new Set(
-    members
-      .filter((p) => p.ranges.some((r) => r.since <= time && time < r.until))
-      .map((p) => p.id),
-  );
+  const activeMembers =
+    members &&
+    new Set(
+      members
+        .filter((p) => p.ranges.some((r) => r.since <= time && time < r.until))
+        .map((p) => p.id),
+    );
   const activeGroups = groups
     .map(([amount, people], index) => ({
       amount,
@@ -647,13 +651,7 @@ function ColumnForm({
       <DialogTitle>
         {initialValues.sourceDate ? 'Duplikovat sloupec' : 'Přidat sloupec'}
       </DialogTitle>
-      <TextFieldElement
-        control={control}
-        name="dueAt"
-        label="Splatnost"
-        type="date"
-        required
-      />
+      <TextField control={control} name="dueAt" label="Splatnost" type="date" required />
       <Table
         columns={[
           'Osob',
@@ -674,7 +672,7 @@ function ColumnForm({
               <ArrowRight className="size-4 text-neutral-10" strokeWidth={1} />
             </td>
             <td>
-              <TextFieldElement
+              <TextField
                 control={control}
                 name={`rates.${index}`}
                 type="number"

@@ -1,7 +1,7 @@
 import { deleteEventRecursiveAction } from '@/lib/event-actions';
 import { DeleteEventDocument, EventWithAttendanceDocument } from '@/graphql/Event';
 import { DialogTitle } from '@/ui/dialog';
-import { CheckboxElement } from '@/ui/fields/checkbox';
+import { CheckboxField } from '@/ui/fields/checkbox';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { usePathname, useRouter } from 'next/navigation';
@@ -47,7 +47,7 @@ export function DeleteEventForm({ id, name }: { id: string; name: string }) {
       </p>
       <FormError error={errors.root?.server?.message ?? query.error} />
       {!!query.data?.event?.childEventsList.length && (
-        <CheckboxElement
+        <CheckboxField
           className="my-2"
           control={control}
           name="acknowledged"

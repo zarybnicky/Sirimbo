@@ -7,7 +7,7 @@ import { DateTimeRangeField } from './DateTimeRangeField';
 import React from 'react';
 import { EventOverlapWarning } from '@/ui/event-form/useEventOverlaps.tsx';
 
-export function InstanceListElement({
+export function InstanceListField({
   control,
   conflicts,
 }: {

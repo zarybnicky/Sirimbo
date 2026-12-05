@@ -1,6 +1,6 @@
 import { UpdateTenantSettingsDocument } from '@/graphql/Tenant';
 import { EnumerateCoursesDocument } from '@/starlet/graphql/Query';
-import { VerticalCheckboxButtonGroupElement } from '@/ui/fields/RadioButtonGroupElement';
+import { VerticalCheckboxGroupField } from '@/ui/fields/RadioGroupField.tsx';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useEffect, useState } from 'react';
@@ -65,7 +65,7 @@ export function ChangeCoursesForm() {
   return (
     <form className="space-y-2" onSubmit={handleSubmit(onSubmit)}>
       <FormError error={result.error} />
-      <VerticalCheckboxButtonGroupElement
+      <VerticalCheckboxGroupField
         control={control}
         name="courses"
         options={courses.map((course) => ({

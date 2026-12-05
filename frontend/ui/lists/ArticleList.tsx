@@ -1,6 +1,6 @@
 import { ListItem, useListHref } from '@/ui/ListItem';
 import { ArticlesDocument } from '@/graphql/Articles';
-import { TextField } from '@/ui/fields/text';
+import { TextInput } from '@/ui/fields/text';
 import { fullDateFormatter } from '@/ui/format';
 import { buttonCls } from '@/ui/style';
 import { useAuth } from '@/lib/auth';
@@ -40,7 +40,7 @@ export function ArticleList() {
           </Link>
         )}
 
-        <TextField
+        <TextInput
           type="search"
           className="w-full mt-2"
           placeholder="Vyhledat..."

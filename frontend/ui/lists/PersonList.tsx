@@ -1,7 +1,7 @@
 import { formatDisciplines } from '@/lib/disciplines';
 import { ListItem } from '@/ui/ListItem';
 import { UserRound } from 'lucide-react';
-import { TextField } from '@/ui/fields/text';
+import { TextInput } from '@/ui/fields/text';
 import { ComboboxButton } from '@/ui/fields/Combobox';
 import { FacetFilter } from '@/ui/FacetFilter';
 import { CreatePersonDialog } from '@/ui/CreatePersonDialog';
@@ -60,7 +60,7 @@ export function PersonList() {
           />
         </div>
 
-        <TextField
+        <TextInput
           type="search"
           className="w-full mt-2"
           placeholder="Jméno, email, telefon"

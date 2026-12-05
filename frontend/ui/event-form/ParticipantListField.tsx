@@ -5,11 +5,11 @@ import { Plus, X } from 'lucide-react';
 import { ComboboxButton } from '@/ui/fields/Combobox';
 import { cn } from '@/lib/cn';
 import type { EventFormOptionsQuery } from '@/graphql/Event';
-import { SelectionListElement } from '@/ui/fields/SelectionList';
+import { SelectionListField } from '@/ui/fields/SelectionList';
 import React from 'react';
 import { EventOverlapWarning } from './useEventOverlaps';
 
-export function ParticipantListElement({
+export function ParticipantListField({
   control,
   options,
   cohorts,
@@ -103,7 +103,7 @@ export function ParticipantListElement({
 
   return (
     <>
-      <SelectionListElement
+      <SelectionListField
         control={control}
         name="cohortIds"
         label="Tréninkové skupiny"

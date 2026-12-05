@@ -27,7 +27,7 @@ type Extras = {
   valueMode?: DatePickerMode;
 };
 
-export function DatePickerElement<T extends FieldValues>({
+export function DateField<T extends FieldValues>({
   name,
   control,
   label,

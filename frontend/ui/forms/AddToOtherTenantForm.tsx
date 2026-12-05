@@ -2,8 +2,8 @@ import { CreateTenantMembershipDocument } from '@/graphql/Memberships';
 import { TenantsDocument } from '@/graphql/Tenant';
 import { useAuth } from '@/lib/auth';
 import { DialogTitle } from '@/ui/dialog';
-import { ComboboxElement } from '@/ui/fields/Combobox';
-import { DatePickerElement } from '@/ui/fields/date';
+import { ComboboxField } from '@/ui/fields/Combobox';
+import { DateField } from '@/ui/fields/date';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -47,8 +47,8 @@ export function AddToOtherTenantForm({ personId }: { personId: string }) {
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
       <DialogTitle>Přidat do jiného klubu</DialogTitle>
       <FormError error={result.error || tenants.error} />
-      <ComboboxElement control={control} name="tenantId" label="Klub" options={options} />
-      <DatePickerElement control={control} name="since" label="Datum vstupu do klubu" />
+      <ComboboxField control={control} name="tenantId" label="Klub" options={options} />
+      <DateField control={control} name="since" label="Datum vstupu do klubu" />
       <SubmitButton
         control={control}
         disabled={tenants.fetching || !!tenants.error || options.length === 0}

@@ -3,7 +3,7 @@ import {
   CohortMembershipDocument,
   UpdateCohortMembershipDocument,
 } from '@/graphql/Memberships';
-import { DatePickerElement } from '@/ui/fields/date';
+import { DateField } from '@/ui/fields/date';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useMutation, useQuery } from 'urql';
@@ -61,9 +61,7 @@ export function EditCohortMembershipForm({ id }: { id: string }) {
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
       <DialogTitle>Upravit členství ve skupině</DialogTitle>
       <FormError error={result.error || query.error} />
-      {!query.fetching && !query.error && !item && (
-        <p>Záznam nebyl nalezen.</p>
-      )}
+      {!query.fetching && !query.error && !item && <p>Záznam nebyl nalezen.</p>}
 
       <div>
         <b>
@@ -71,11 +69,13 @@ export function EditCohortMembershipForm({ id }: { id: string }) {
         </b>
       </div>
 
-      <DatePickerElement control={control} name="since" label="Členství od" />
-      <DatePickerElement control={control} name="until" label="Členství do" clearable />
+      <DateField control={control} name="since" label="Členství od" />
+      <DateField control={control} name="until" label="Členství do" clearable />
 
       <div className="flex flex-wrap gap-4">
-        <SubmitButton control={control} disabled={!item || !!query.error}>Uložit</SubmitButton>
+        <SubmitButton control={control} disabled={!item || !!query.error}>
+          Uložit
+        </SubmitButton>
       </div>
     </form>
   );

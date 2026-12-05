@@ -1,6 +1,6 @@
 import type { CalendarViewKey } from '@/calendar/CalendarViews';
 import type { DateRange } from '@/calendar/types';
-import { RadioButtonGroup } from '@/ui/fields/RadioButtonGroupElement';
+import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
 import { capitalize, dayFormatter } from '@/ui/format';
 import { eachDayOfInterval, startOfDay } from 'date-fns';
 
@@ -24,7 +24,7 @@ export function BoundedDayPicker({
 
   return (
     <div className="scrollbar min-w-0 max-w-full grow overflow-x-auto overscroll-x-contain">
-      <RadioButtonGroup
+      <RadioGroup
         value={view === 'day' ? dayId(date) : 'range'}
         options={[
           { id: 'range', label: 'Přehled' },

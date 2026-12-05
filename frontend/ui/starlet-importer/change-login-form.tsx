@@ -1,5 +1,5 @@
 import { UpdateTenantSettingsDocument } from '@/graphql/Tenant';
-import { TextFieldElement } from '@/ui/fields/text';
+import { TextField } from '@/ui/fields/text';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useMutation } from 'urql';
@@ -32,8 +32,8 @@ export function ChangeLoginForm() {
   return (
     <form className="space-y-2" onSubmit={handleSubmit(onSubmit)}>
       <FormError error={result.error} />
-      <TextFieldElement control={control} name="login" label="Přihlašovací jméno" />
-      <TextFieldElement control={control} name="password" type="password" label="Heslo" />
+      <TextField control={control} name="login" label="Přihlašovací jméno" />
+      <TextField control={control} name="password" type="password" label="Heslo" />
       <SubmitButton control={control} />
     </form>
   );

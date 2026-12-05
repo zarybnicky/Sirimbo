@@ -1,4 +1,4 @@
-import { TextFieldElement } from '@/ui/fields/text';
+import { TextField } from '@/ui/fields/text';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { ChangePasswordDocument } from '@/graphql/CurrentUser';
@@ -34,7 +34,7 @@ export function ChangePasswordForm() {
       <DialogTitle>Změnit heslo</DialogTitle>
       <FormError error={result.error} />
 
-      <TextFieldElement
+      <TextField
         control={control}
         label="Nové heslo"
         name="newPass"
@@ -42,7 +42,7 @@ export function ChangePasswordForm() {
         autoComplete="new-password"
         required
       />
-      <TextFieldElement
+      <TextField
         control={control}
         label="Potvrďte nové heslo"
         name="checkPass"

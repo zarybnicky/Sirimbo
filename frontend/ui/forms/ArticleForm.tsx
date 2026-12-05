@@ -9,8 +9,8 @@ import { useActions } from '@/lib/actions';
 import { StatusPage } from '@/ui/StatusPage';
 import { PageHeader } from '@/ui/PageHeader';
 import { RichTextEditor } from '@/ui/fields/richtext';
-import { TextFieldElement } from '@/ui/fields/text';
-import { DatePickerElement } from '@/ui/fields/date';
+import { TextField } from '@/ui/fields/text';
+import { DateField } from '@/ui/fields/date';
 import { FormError } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useRouter } from 'next/navigation';
@@ -54,7 +54,8 @@ export function ArticleForm({ id = '' }: { id?: string }) {
       titlePhotoUrl: data?.titlePhotoUrl ?? '',
       isVisible: data?.isVisible ?? false,
       publishedAt: data?.publishedAt ? new Date(data.publishedAt) : null,
-      attachmentIds: data?.explicitAttachments.nodes.flatMap((x) => x.file?.id ?? []) ?? [],
+      attachmentIds:
+        data?.explicitAttachments.nodes.flatMap((x) => x.file?.id ?? []) ?? [],
     },
     resetOptions: {
       keepDirtyValues: true,
@@ -65,9 +66,9 @@ export function ArticleForm({ id = '' }: { id?: string }) {
   const { field: attachmentIds } = useController({ control, name: 'attachmentIds' });
 
   const onSubmit: Parameters<typeof handleSubmit>[0] = async (values, event) => {
-    const intent = (event?.nativeEvent as SubmitEvent | undefined)?.submitter?.getAttribute(
-      'value',
-    );
+    const intent = (
+      event?.nativeEvent as SubmitEvent | undefined
+    )?.submitter?.getAttribute('value');
     const isVisible =
       intent === 'publish' ? true : intent === 'unpublish' ? false : values.isVisible;
     const result = await upsert({
@@ -129,9 +130,9 @@ export function ArticleForm({ id = '' }: { id?: string }) {
       />
 
       <FormError error={result.error} />
-      <TextFieldElement control={control} name="atJmeno" label="Název" required />
+      <TextField control={control} name="atJmeno" label="Název" required />
       <ImageUrlField control={control} name="titlePhotoUrl" label="Titulní fotka" />
-      <DatePickerElement control={control} name="publishedAt" label="Datum prvního zveřejnění" />
+      <DateField control={control} name="publishedAt" label="Datum prvního zveřejnění" />
 
       <RichTextEditor
         control={control}
@@ -139,12 +140,7 @@ export function ArticleForm({ id = '' }: { id?: string }) {
         label="Shrnutí"
         enableImageUpload
       />
-      <RichTextEditor
-        control={control}
-        name="atText"
-        label="Text"
-        enableImageUpload
-      />
+      <RichTextEditor control={control} name="atText" label="Text" enableImageUpload />
       <FilePicker value={attachmentIds.value ?? []} onChange={attachmentIds.onChange} />
       <div className="flex flex-wrap gap-2">
         <SubmitButton

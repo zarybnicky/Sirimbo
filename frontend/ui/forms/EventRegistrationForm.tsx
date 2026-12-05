@@ -5,7 +5,7 @@ import {
   SetEventRegistrationDocument,
 } from '@/graphql/Event';
 import { useAuth } from '@/lib/auth';
-import { TextAreaElement } from '@/ui/fields/textarea';
+import { TextAreaField } from '@/ui/fields/textarea';
 import { FormError } from '@/ui/form';
 import { buttonCls, typographyCls } from '@/ui/style';
 import { SubmitButton } from '@/ui/submit';
@@ -112,7 +112,7 @@ export function EventRegistrationForm({
       <FormError error={result.error} />
 
       {showNotes && (
-        <TextAreaElement
+        <TextAreaField
           control={control}
           disabled={readOnly}
           label="Poznámky k registraci, požadavky na stravu apod."

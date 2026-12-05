@@ -1,10 +1,14 @@
-import { type TenantFeature, UpdateTenantDocument, TenantFormOptionsDocument } from '@/graphql/Tenant';
+import {
+  type TenantFeature,
+  TenantFormOptionsDocument,
+  UpdateTenantDocument,
+} from '@/graphql/Tenant';
 import { useAuth } from '@/lib/auth';
-import { CheckboxElement } from '@/ui/fields/checkbox';
+import { CheckboxField } from '@/ui/fields/checkbox';
 import { checkboxInputCls } from '@/ui/style';
 import { RichTextEditor } from '@/ui/fields/richtext';
-import { ComboboxElement } from '@/ui/fields/Combobox';
-import { TextFieldElement } from '@/ui/fields/text';
+import { ComboboxField } from '@/ui/fields/Combobox';
+import { TextField } from '@/ui/fields/text';
 import { DialogTitle } from '@/ui/dialog';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
@@ -31,8 +35,9 @@ const Form = z.object({
   czDic: z.string(),
   origins: z
     .string()
-    .refine((x) =>
-      !x.trim() || x.split(',').every((host) => z.regexes.hostname.test(host.trim())),
+    .refine(
+      (x) =>
+        !x.trim() || x.split(',').every((host) => z.regexes.hostname.test(host.trim())),
     ),
   address: z
     .object({
@@ -88,7 +93,9 @@ export function TenantForm({ tenantId }: { tenantId: string }) {
         ...(auth.isSystemAdmin && {
           features,
           origins: origins.trim()
-            ? origins.split(',').map((host) => host.trim().toLowerCase().replace(/\.$/, ''))
+            ? origins
+                .split(',')
+                .map((host) => host.trim().toLowerCase().replace(/\.$/, ''))
             : [],
         }),
       },
@@ -100,8 +107,8 @@ export function TenantForm({ tenantId }: { tenantId: string }) {
     <form className="space-y-2" onSubmit={handleSubmit(onSubmit)}>
       <DialogTitle>Upravit klub</DialogTitle>
       <FormError error={result.error ?? query.error} />
-      <TextFieldElement control={control} name="name" label="Název organizace" required />
-      <ComboboxElement
+      <TextField control={control} name="name" label="Název organizace" required />
+      <ComboboxField
         control={control}
         name="cstsId"
         label="Klub ČSTS"
@@ -110,61 +117,69 @@ export function TenantForm({ tenantId }: { tenantId: string }) {
           label: `${club.name} (${club.externalId})`,
         }))}
       />
-      <TextFieldElement
-        control={control}
-        name="bankAccount"
-        label="Číslo účtu"
-        required
-      />
+      <TextField control={control} name="bankAccount" label="Číslo účtu" required />
       <RichTextEditor control={control} name="description" label="Základní informace" />
-      <TextFieldElement
+      <TextField
         control={control}
         name="origins"
         label="Domény (oddělené čárkou)"
         readOnly={!auth.isSystemAdmin}
       />
       <div className="grid gap-2 sm:grid-cols-2">
-        <TextFieldElement control={control} name="czIco" label="IČO" />
-        <TextFieldElement control={control} name="czDic" label="DIČ" />
+        <TextField control={control} name="czIco" label="IČO" />
+        <TextField control={control} name="czDic" label="DIČ" />
       </div>
       <fieldset className="grid gap-2">
         <legend className="mb-2 font-semibold">Adresa klubu</legend>
         <div className="grid gap-2 sm:grid-cols-[2fr_1fr_1fr]">
-          <TextFieldElement control={control} name="address.street" label="Ulice" />
-          <TextFieldElement
+          <TextField control={control} name="address.street" label="Ulice" />
+          <TextField
             control={control}
             name="address.conscriptionNumber"
             label="Č. popisné"
           />
-          <TextFieldElement
+          <TextField
             control={control}
             name="address.orientationNumber"
             label="Č. orientační"
           />
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
-          <TextFieldElement
-            control={control}
-            name="address.district"
-            label="Část města"
-          />
-          <TextFieldElement control={control} name="address.city" label="Město" />
-          <TextFieldElement control={control} name="address.postalCode" label="PSČ" />
-          <TextFieldElement control={control} name="address.region" label="Kraj" />
+          <TextField control={control} name="address.district" label="Část města" />
+          <TextField control={control} name="address.city" label="Město" />
+          <TextField control={control} name="address.postalCode" label="PSČ" />
+          <TextField control={control} name="address.region" label="Kraj" />
         </div>
       </fieldset>
       <fieldset>
         <legend className="font-semibold">Nastavení klubu</legend>
-        <CheckboxElement control={control} name="enableRegistration" label="Povolit přihlášky do klubu" />
-        <CheckboxElement control={control} name="lockEventsByDefault" label="Výchozí hodnota pro 'Zakázat přihlašování na akce'" />
-        <CheckboxElement control={control} name="useTrainerInitials" label="Používat iniciály trenérů v kalendáři" />
+        <CheckboxField
+          control={control}
+          name="enableRegistration"
+          label="Povolit přihlášky do klubu"
+        />
+        <CheckboxField
+          control={control}
+          name="lockEventsByDefault"
+          label="Výchozí hodnota pro 'Zakázat přihlašování na akce'"
+        />
+        <CheckboxField
+          control={control}
+          name="useTrainerInitials"
+          label="Používat iniciály trenérů v kalendáři"
+        />
       </fieldset>
       {auth.isSystemAdmin && (
         <fieldset>
           <legend className="font-semibold">Funkce klubu</legend>
           {Object.entries(featureLabels).map(([feature, label]) => (
             <label key={feature} className="my-1 flex items-center gap-2 text-sm">
-              <input type="checkbox" className={checkboxInputCls()} value={feature} {...register('features')} />
+              <input
+                type="checkbox"
+                className={checkboxInputCls()}
+                value={feature}
+                {...register('features')}
+              />
               {label}
             </label>
           ))}

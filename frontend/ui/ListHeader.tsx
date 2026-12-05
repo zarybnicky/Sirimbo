@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { TextField } from '@/ui/fields/text';
+import { TextInput } from '@/ui/fields/text';
 import { buttonCls } from '@/ui/style';
 
 export function ListHeader({
@@ -63,7 +63,7 @@ export function ListHeader({
         )}
         {actions}
         {onSearchChange && (
-          <TextField
+          <TextInput
             type="search"
             placeholder={searchPlaceholder}
             className="min-w-40 flex-1 sm:max-w-64 ml-auto"

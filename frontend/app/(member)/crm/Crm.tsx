@@ -8,7 +8,7 @@ import { useQuery } from 'urql';
 import { PageHeader } from '@/ui/PageHeader';
 import { buttonCls } from '@/ui/style';
 import { Table } from '@/ui/Table';
-import { RadioButtonGroup } from '@/ui/fields/RadioButtonGroupElement';
+import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
 
 export function Crm() {
   const [{ data, fetching, error }] = useQuery({ query: FormResponsesDocument });
@@ -23,14 +23,18 @@ export function Crm() {
     return [...types].toSorted();
   }, [dataset]);
 
-  const [type, setType] = useQueryState('type', parseAsString.withOptions({ history: 'push' }));
+  const [type, setType] = useQueryState(
+    'type',
+    parseAsString.withOptions({ history: 'push' }),
+  );
   const selectedType = types.find((available) => available === type) ?? types[0];
   const currentData = React.useMemo(() => {
     return dataset?.filter((x) => x.type === selectedType) ?? [];
   }, [dataset, selectedType]);
 
   const columns = React.useMemo(
-    () => [...new Set(currentData.flatMap(({ data }) => Object.keys(data ?? {})))].toSorted(),
+    () =>
+      [...new Set(currentData.flatMap(({ data }) => Object.keys(data ?? {})))].toSorted(),
     [currentData],
   );
 
@@ -46,7 +50,7 @@ export function Crm() {
         </a>
       </PageHeader>
 
-      <RadioButtonGroup
+      <RadioGroup
         className="grow"
         value={selectedType ?? ''}
         options={types.map((type) => ({ id: type, label: type }))}
@@ -59,20 +63,31 @@ export function Crm() {
         error={error}
         columns={[
           ...columns,
-          <span key="createdAt" className="block text-right">Vytvořeno</span>,
+          <span key="createdAt" className="block text-right">
+            Vytvořeno
+          </span>,
         ]}
       >
         {currentData.map((row) => (
           <tr key={row.id} className="even:bg-neutral-2 odd:bg-neutral-1">
             {columns.map((x) => (
               <td key={x}>
-                {x === 'date'
-                  ? fullDateFormatter.format(new Date(row.data[x] as string))
-                  : x === 'email' && row.data[x]
-                    ? <a className="underline" href={`mailto:${row.data[x]}`}>{row.data[x]}</a>
-                    : x === 'phone' && row.data[x]
-                      ? <a className="underline" href={`tel:${String(row.data[x]).replaceAll(' ', '')}`}>{row.data[x]}</a>
-                      : row.data[x]}
+                {x === 'date' ? (
+                  fullDateFormatter.format(new Date(row.data[x] as string))
+                ) : x === 'email' && row.data[x] ? (
+                  <a className="underline" href={`mailto:${row.data[x]}`}>
+                    {row.data[x]}
+                  </a>
+                ) : x === 'phone' && row.data[x] ? (
+                  <a
+                    className="underline"
+                    href={`tel:${String(row.data[x]).replaceAll(' ', '')}`}
+                  >
+                    {row.data[x]}
+                  </a>
+                ) : (
+                  row.data[x]
+                )}
               </td>
             ))}
             <td className="text-right">

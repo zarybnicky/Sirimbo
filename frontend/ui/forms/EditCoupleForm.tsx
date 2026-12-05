@@ -1,6 +1,6 @@
 import { DialogTitle } from '@/ui/dialog';
 import { CoupleDocument, UpdateCoupleDocument } from '@/graphql/Memberships';
-import { DatePickerElement } from '@/ui/fields/date';
+import { DateField } from '@/ui/fields/date';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useMutation, useQuery } from 'urql';
@@ -54,16 +54,14 @@ export function EditCoupleForm({ id }: { id: string }) {
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
       <DialogTitle>Upravit pár</DialogTitle>
       <FormError error={result.error || query.error} />
-      {!query.fetching && !query.error && !item && (
-        <p>Záznam nebyl nalezen.</p>
-      )}
+      {!query.fetching && !query.error && !item && <p>Záznam nebyl nalezen.</p>}
 
       <div>
         <b>{item?.name}</b>
       </div>
 
-      <DatePickerElement control={control} name="since" label="Od" clearable />
-      <DatePickerElement control={control} name="until" label="Do" clearable />
+      <DateField control={control} name="since" label="Od" clearable />
+      <DateField control={control} name="until" label="Do" clearable />
 
       <div className="flex flex-wrap gap-4">
         <SubmitButton control={control} disabled={!item || !!query.error}>

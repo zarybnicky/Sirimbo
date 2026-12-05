@@ -19,7 +19,7 @@ type Extras = {
   helperText?: string;
 };
 
-type TextAreaElementProps<T extends FieldValues, TOutput> = Omit<
+type TextAreaFieldProps<T extends FieldValues, TOutput> = Omit<
   React.HTMLProps<HTMLTextAreaElement>,
   'label' | 'name' | 'control'
 > & {
@@ -47,11 +47,11 @@ function TextArea({
   );
 }
 
-export function TextAreaElement<T extends FieldValues, TOutput = T>({
+export function TextAreaField<T extends FieldValues, TOutput = T>({
   name,
   control,
   ...props
-}: TextAreaElementProps<T, TOutput>) {
+}: TextAreaFieldProps<T, TOutput>) {
   const { field, fieldState } = useController({ name, control });
 
   return (

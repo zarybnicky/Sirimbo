@@ -1,7 +1,7 @@
 'use client';
 
 import { loginAction } from '@/lib/server/auth-actions.ts';
-import { TextFieldElement } from '@/ui/fields/text';
+import { TextField } from '@/ui/fields/text';
 import { FormError } from '@/ui/form';
 import { useTenantConfig } from '@/lib/auth';
 import { SubmitButton } from '@/ui/submit';
@@ -41,7 +41,7 @@ export function LoginForm() {
       <h2 className="text-xl">Přihlášení do systému</h2>
 
       <FormError error={error} />
-      <TextFieldElement
+      <TextField
         control={control}
         name="login"
         label="E-mail nebo přihlašovací jméno"
@@ -49,7 +49,7 @@ export function LoginForm() {
         required
         autoFocus
       />
-      <TextFieldElement
+      <TextField
         control={control}
         name="passwd"
         type="password"

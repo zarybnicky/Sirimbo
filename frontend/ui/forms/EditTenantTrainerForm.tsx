@@ -5,9 +5,9 @@ import {
   TenantTrainerDocument,
   UpdateTenantTrainerDocument,
 } from '@/graphql/Memberships';
-import { CheckboxElement } from '@/ui/fields/checkbox';
-import { DatePickerElement } from '@/ui/fields/date';
-import { TextFieldElement } from '@/ui/fields/text';
+import { CheckboxField } from '@/ui/fields/checkbox';
+import { DateField } from '@/ui/fields/date';
+import { TextField } from '@/ui/fields/text';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useMutation, useQuery } from 'urql';
@@ -114,35 +114,35 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
           />
         )}
       />
-      <DatePickerElement control={control} name="since" label="Trenér od" clearable />
-      <DatePickerElement control={control} name="until" label="Trenér do" clearable />
+      <DateField control={control} name="since" label="Trenér od" clearable />
+      <DateField control={control} name="until" label="Trenér do" clearable />
       <div className="grid lg:grid-cols-2 gap-2">
-        <TextFieldElement
+        <TextField
           control={control}
           type="number"
           name="memberPrice"
           label="Cena pro členy (Kč/45min)"
         />
-        <TextFieldElement
+        <TextField
           control={control}
           type="number"
           name="guestPrice"
           label="Cena pro hosty (Kč/45min)"
         />
       </div>
-      <CheckboxElement
+      <CheckboxField
         control={control}
         name="createPayoutPayments"
         label="Vyplácet na kreditní účet člena"
       />
       <div className="grid lg:grid-cols-2 gap-2">
-        <TextFieldElement
+        <TextField
           control={control}
           type="number"
           name="memberPayout"
           label="Vypláceno (členové, Kč/45min)"
         />
-        <TextFieldElement
+        <TextField
           control={control}
           type="number"
           name="guestPayout"
@@ -150,8 +150,8 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
         />
       </div>
       <div className="grid lg:grid-cols-2 gap-2">
-        <CheckboxElement control={control} name="isVisible" value="1" label="Viditelný" />
-        <CheckboxElement
+        <CheckboxField control={control} name="isVisible" value="1" label="Viditelný" />
+        <CheckboxField
           control={control}
           name="isExternal"
           value="1"

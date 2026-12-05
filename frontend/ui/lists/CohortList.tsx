@@ -2,7 +2,7 @@ import { getEntityLink } from '@/ui/EntityLink';
 import { ListItem } from '@/ui/ListItem';
 import { Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogTrigger } from '@/ui/dialog';
-import { TextField } from '@/ui/fields/text';
+import { TextInput } from '@/ui/fields/text';
 import { CohortForm } from '@/ui/forms/CohortForm';
 import { FacetFilter } from '@/ui/FacetFilter';
 import { useAuth } from '@/lib/auth';
@@ -66,7 +66,9 @@ export function CohortList() {
               label=""
               value={showAll ? ['all'] : []}
               options={[{ value: 'all', label: 'Zobrazit vše' }]}
-              onChange={(x) => setFilters({ showAll: x.includes('all') }, { history: 'push' })}
+              onChange={(x) =>
+                setFilters({ showAll: x.includes('all') }, { history: 'push' })
+              }
             />
           )}
           {auth.isAdmin && (
@@ -79,7 +81,7 @@ export function CohortList() {
           )}
         </div>
 
-        <TextField
+        <TextInput
           type="search"
           className="w-full mt-2"
           placeholder="Vyhledat..."

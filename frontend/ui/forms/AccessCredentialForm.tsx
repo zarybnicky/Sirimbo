@@ -4,9 +4,9 @@ import {
   UpdateAccessCredentialDocument,
 } from '@/graphql/AccessCredential';
 import { PersonOptionsDocument } from '@/graphql/Person';
-import { TextFieldElement } from '@/ui/fields/text';
-import { DatePickerElement } from '@/ui/fields/date';
-import { ComboboxElement } from '@/ui/fields/Combobox';
+import { TextField } from '@/ui/fields/text';
+import { DateField } from '@/ui/fields/date';
+import { ComboboxField } from '@/ui/fields/Combobox';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useMutation, useQuery } from 'urql';
@@ -131,7 +131,7 @@ export function AccessCredentialForm({
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
       <FormError error={createResult.error ?? updateResult.error} />
       {!credential && (
-        <ComboboxElement
+        <ComboboxField
           control={control}
           name="personId"
           label="Osoba"
@@ -139,7 +139,7 @@ export function AccessCredentialForm({
           options={people}
         />
       )}
-      <TextFieldElement
+      <TextField
         control={control}
         name="label"
         label="ID uvedené na kartě"
@@ -151,7 +151,7 @@ export function AccessCredentialForm({
           });
         }}
       />
-      <TextFieldElement
+      <TextField
         control={control}
         name="code"
         label="UID ze čtečky"
@@ -166,8 +166,8 @@ export function AccessCredentialForm({
           }
         }}
       />
-      <DatePickerElement control={control} name="since" label="Platné od" />
-      <DatePickerElement control={control} name="until" label="Platné do" clearable />
+      <DateField control={control} name="since" label="Platné od" />
+      <DateField control={control} name="until" label="Platné do" clearable />
       <SubmitButton control={control}>{credential ? 'Uložit' : 'Přidat'}</SubmitButton>
     </form>
   );

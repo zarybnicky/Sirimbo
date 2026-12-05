@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useAsyncCallback } from 'react-async-hook';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
-import { TextFieldElement } from '@/ui/fields/text';
-import { ComboboxElement } from '@/ui/fields/Combobox';
+import { TextField } from '@/ui/fields/text';
+import { ComboboxField } from '@/ui/fields/Combobox';
 import { FormError } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { cn } from '@/lib/cn';
@@ -184,7 +184,7 @@ function RefetchPolicyForm({
       <FormError error={errors.root?.server?.message || remove.error} />
       {(create || rule.offsetLabel !== null) && (
         <div className="grid grid-cols-2 gap-2">
-          <TextFieldElement
+          <TextField
             control={control}
             name="offsetAmount"
             type="number"
@@ -192,7 +192,7 @@ function RefetchPolicyForm({
             required
             label="Offset"
           />
-          <ComboboxElement
+          <ComboboxField
             control={control}
             name="offsetUnit"
             label="Unit"
@@ -202,7 +202,7 @@ function RefetchPolicyForm({
         </div>
       )}
       <div className="grid grid-cols-2 gap-2">
-        <TextFieldElement
+        <TextField
           control={control}
           name="amount"
           type="number"
@@ -211,7 +211,7 @@ function RefetchPolicyForm({
           min={1}
           label="Fetch interval"
         />
-        <ComboboxElement
+        <ComboboxField
           control={control}
           name="unit"
           label="Unit"

@@ -8,7 +8,7 @@ import type { CompetitionRoundQuery } from '@/graphql/Federation';
 import { cn } from '@/lib/cn';
 import { formatJudgeScore, numberFormatter } from '@/ui/format';
 import { formatJudgeLabel } from '@/ui/csts';
-import { RadioButtonGroup } from '@/ui/fields/RadioButtonGroupElement';
+import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
 
 export function Results({
   federation,
@@ -119,7 +119,7 @@ export function Results({
       <div className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">Výsledky</h2>
         {canGroupMarks && (
-          <RadioButtonGroup
+          <RadioGroup
             value={view}
             options={[
               { id: 'dance', label: 'Podle tance' },

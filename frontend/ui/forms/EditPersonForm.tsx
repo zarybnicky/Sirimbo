@@ -1,9 +1,9 @@
 import { PersonDocument, UpdatePersonDocument } from '@/graphql/Person';
-import { RadioButtonGroupElement } from '@/ui/fields/RadioButtonGroupElement';
-import { ComboboxElement } from '@/ui/fields/Combobox';
-import { DatePickerElement } from '@/ui/fields/date';
-import { TextFieldElement } from '@/ui/fields/text';
-import { FederationIdFieldElement } from '@/ui/fields/FederationIdFieldElement';
+import { RadioGroupField } from '@/ui/fields/RadioGroupField.tsx';
+import { ComboboxField } from '@/ui/fields/Combobox';
+import { DateField } from '@/ui/fields/date';
+import { TextField } from '@/ui/fields/text';
+import { FederationIdField } from '@/ui/fields/FederationIdField.tsx';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { countryOptions } from '@/lib/countries';
@@ -93,10 +93,10 @@ export function EditPersonForm({ id }: { id: string }) {
   const { control, handleSubmit, getValues, setValue } = useForm({
     resolver: zodResolver(Form),
     values: data
-      ? {
+      ? ({
           ...data,
           birthDate: data.birthDate ?? null,
-        } as unknown as any
+        } as unknown as any)
       : undefined,
     resetOptions: {
       keepDirtyValues: true,
@@ -127,19 +127,13 @@ export function EditPersonForm({ id }: { id: string }) {
     <form className="grid lg:grid-cols-2 gap-2" onSubmit={handleSubmit(onSubmit)}>
       <FormError error={query.error || result.error} />
 
-      <TextFieldElement control={control} name="prefixTitle" label="Titul před jménem" />
-      <TextFieldElement control={control} name="suffixTitle" label="Titul za jménem" />
-      <TextFieldElement
-        control={control}
-        name="firstName"
-        label="Jméno"
-        required
-        autoFocus
-      />
-      <TextFieldElement control={control} name="lastName" label="Příjmení" required />
+      <TextField control={control} name="prefixTitle" label="Titul před jménem" />
+      <TextField control={control} name="suffixTitle" label="Titul za jménem" />
+      <TextField control={control} name="firstName" label="Jméno" required autoFocus />
+      <TextField control={control} name="lastName" label="Příjmení" required />
 
-      <TextFieldElement control={control} name="email" type="email" label="E-mail" />
-      <TextFieldElement control={control} name="phone" type="tel" label="Telefon" />
+      <TextField control={control} name="email" type="email" label="E-mail" />
+      <TextField control={control} name="phone" type="tel" label="Telefon" />
       {linksExpandedFor === id ||
       [
         data?.instagramUsername,
@@ -148,28 +142,28 @@ export function EditPersonForm({ id }: { id: string }) {
         data?.websiteUrl,
       ].some(Boolean) ? (
         <>
-          <TextFieldElement
+          <TextField
             control={control}
             name="instagramUsername"
             label="Instagram"
             placeholder="uzivatel"
             helperText="Uživatelské jméno bez @"
           />
-          <TextFieldElement
+          <TextField
             control={control}
             name="tiktokUsername"
             label="TikTok"
             placeholder="uzivatel"
             helperText="Uživatelské jméno bez @"
           />
-          <TextFieldElement
+          <TextField
             control={control}
             name="facebookUrl"
             type="url"
             label="Facebook"
             placeholder="https://www.facebook.com/..."
           />
-          <TextFieldElement
+          <TextField
             control={control}
             name="websiteUrl"
             type="url"
@@ -187,13 +181,13 @@ export function EditPersonForm({ id }: { id: string }) {
         </button>
       )}
 
-      <DatePickerElement
+      <DateField
         control={control}
         label="Datum narození"
         name="birthDate"
         valueMode="date"
       />
-      <TextFieldElement
+      <TextField
         control={control}
         name="taxIdentificationNumber"
         label="Rodné číslo"
@@ -202,13 +196,13 @@ export function EditPersonForm({ id }: { id: string }) {
         onBlur={fillBirthDate}
       />
 
-      <FederationIdFieldElement
+      <FederationIdField
         control={control}
         name="cstsId"
         federation="csts"
         label="ČSTS IDT"
       />
-      <FederationIdFieldElement
+      <FederationIdField
         control={control}
         name="wdsfId"
         federation="wdsf"
@@ -217,7 +211,7 @@ export function EditPersonForm({ id }: { id: string }) {
       />
 
       <div className="col-full">
-        <RadioButtonGroupElement
+        <RadioGroupField
           control={control}
           name="gender"
           options={[
@@ -227,28 +221,28 @@ export function EditPersonForm({ id }: { id: string }) {
         />
       </div>
 
-      <TextFieldElement control={control} name="address.street" label="Ulice" />
+      <TextField control={control} name="address.street" label="Ulice" />
       <div className="grid gap-2 md:grid-cols-2">
-        <TextFieldElement
+        <TextField
           control={control}
           name="address.conscriptionNumber"
           label="Č. popisné"
         />
-        <TextFieldElement
+        <TextField
           control={control}
           name="address.orientationNumber"
           label="Č. orientační"
         />
       </div>
 
-      <TextFieldElement control={control} name="address.district" label="Část města" />
-      <TextFieldElement control={control} name="address.city" label="Město" />
+      <TextField control={control} name="address.district" label="Část města" />
+      <TextField control={control} name="address.city" label="Město" />
 
-      <TextFieldElement control={control} name="address.postalCode" label="PSČ" />
-      <TextFieldElement control={control} name="address.region" label="Kraj" />
+      <TextField control={control} name="address.postalCode" label="PSČ" />
+      <TextField control={control} name="address.region" label="Kraj" />
 
       <div className="col-full">
-        <ComboboxElement
+        <ComboboxField
           control={control}
           label="Národnost"
           name="nationality"

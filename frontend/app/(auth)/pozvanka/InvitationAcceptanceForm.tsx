@@ -1,7 +1,7 @@
 'use client';
 
 import { acceptInvitationAction } from '@/lib/server/auth-actions.ts';
-import { TextField } from '@/ui/fields/text';
+import { TextInput } from '@/ui/fields/text';
 import { FormError } from '@/ui/form';
 import { cardCls } from '@/ui/style';
 import { SubmitButton } from '@/ui/submit';
@@ -27,8 +27,8 @@ export function InvitationAcceptanceForm({ token, name, accountEmail, from }: Pr
         <h4 className="text-2xl">Přijmout pozvánku</h4>
         <FormError error={accept.error} />
         <p>Pozvánku přijmete pod účtem uvedeným níže.</p>
-        <TextField name="name" label="Osoba" value={name} readOnly />
-        <TextField
+        <TextInput name="name" label="Osoba" value={name} readOnly />
+        <TextInput
           name="accountEmail"
           label="Přihlášený účet"
           value={accountEmail}

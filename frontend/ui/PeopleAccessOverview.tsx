@@ -21,7 +21,7 @@ import { compareText } from '@/lib/compare';
 import { ActionGroup } from '@/ui/ActionGroup';
 import { FacetRadioGroup } from '@/ui/FacetRadioGroup';
 import { Table } from '@/ui/Table';
-import { TextField } from '@/ui/fields/text';
+import { TextInput } from '@/ui/fields/text';
 import { formatCount, numericFullFormatter } from '@/ui/format';
 import { buttonCls } from '@/ui/style';
 import { SubmitButton } from '@/ui/submit';
@@ -333,7 +333,7 @@ export const PeopleAccessOverview = React.memo(function PeopleAccessOverview({
                 Zrušit filtry
               </button>
             )}
-            <TextField
+            <TextInput
               name="access-search"
               type="search"
               placeholder="Jméno nebo příjmení"

@@ -1,7 +1,7 @@
 'use client';
 
 import { acceptInvitationAction } from '@/lib/server/auth-actions.ts';
-import { TextField, TextFieldElement } from '@/ui/fields/text';
+import { TextField, TextInput } from '@/ui/fields/text';
 import { FormError } from '@/ui/form';
 import { cardCls } from '@/ui/style';
 import { SubmitButton } from '@/ui/submit';
@@ -52,9 +52,9 @@ export function InvitationRegistrationForm({ token, email, name, from }: Props) 
           Zadejte e-mail, kterým se chcete přihlašovat, a zvolte si heslo.
         </p>
 
-        {name && <TextField name="name" label="Osoba" value={name} readOnly />}
+        {name && <TextInput name="name" label="Osoba" value={name} readOnly />}
 
-        <TextFieldElement
+        <TextField
           control={control}
           name="email"
           label="E-mail"
@@ -62,7 +62,7 @@ export function InvitationRegistrationForm({ token, email, name, from }: Props) 
           required
         />
 
-        <TextFieldElement
+        <TextField
           control={control}
           name="passwd"
           type="password"

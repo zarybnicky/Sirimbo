@@ -3,7 +3,7 @@ import { ListItem } from '@/ui/ListItem';
 import { Users } from 'lucide-react';
 import { CoupleListDocument } from '@/graphql/Memberships';
 import { Dialog, DialogContent, DialogTrigger } from '@/ui/dialog';
-import { TextField } from '@/ui/fields/text';
+import { TextInput } from '@/ui/fields/text';
 import { formatAgeGroup } from '@/ui/csts';
 import { CreateCoupleForm } from '@/ui/forms/CreateCoupleForm';
 import { useAuth } from '@/lib/auth';
@@ -56,7 +56,7 @@ export function CoupleList() {
           </Dialog>
         )}
 
-        <TextField
+        <TextInput
           type="search"
           className="w-full mt-2"
           placeholder="Vyhledat..."

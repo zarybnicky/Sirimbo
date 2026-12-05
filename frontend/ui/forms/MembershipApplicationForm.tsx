@@ -7,15 +7,15 @@ import {
 } from '@/graphql/MembershipApplication';
 import { CohortListDocument } from '@/graphql/Cohorts';
 import {
-  RadioButtonGroupElement,
-  VerticalCheckboxButtonGroupElement,
-} from '@/ui/fields/RadioButtonGroupElement';
-import { ComboboxElement } from '@/ui/fields/Combobox';
-import { CheckboxElement } from '@/ui/fields/checkbox';
-import { DatePickerElement } from '@/ui/fields/date';
-import { TextFieldElement } from '@/ui/fields/text';
-import { TextAreaElement } from '@/ui/fields/textarea';
-import { FederationIdFieldElement } from '@/ui/fields/FederationIdFieldElement';
+  RadioGroupField,
+  VerticalCheckboxGroupField,
+} from '@/ui/fields/RadioGroupField.tsx';
+import { ComboboxField } from '@/ui/fields/Combobox';
+import { CheckboxField } from '@/ui/fields/checkbox';
+import { DateField } from '@/ui/fields/date';
+import { TextField } from '@/ui/fields/text';
+import { TextAreaField } from '@/ui/fields/textarea';
+import { FederationIdField } from '@/ui/fields/FederationIdField.tsx';
 import { FieldLabel, FormError, useFormResult } from '@/ui/form';
 import { buttonCls } from '@/ui/style';
 import { SubmitButton } from '@/ui/submit';
@@ -202,22 +202,12 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
           }
         />
 
-        <TextFieldElement
-          control={control}
-          name="prefixTitle"
-          label="Titul před jménem"
-        />
-        <TextFieldElement control={control} name="suffixTitle" label="Titul za jménem" />
-        <TextFieldElement
-          control={control}
-          name="firstName"
-          label="Jméno"
-          required
-          autoFocus
-        />
-        <TextFieldElement control={control} name="lastName" label="Příjmení" required />
+        <TextField control={control} name="prefixTitle" label="Titul před jménem" />
+        <TextField control={control} name="suffixTitle" label="Titul za jménem" />
+        <TextField control={control} name="firstName" label="Jméno" required autoFocus />
+        <TextField control={control} name="lastName" label="Příjmení" required />
 
-        <TextFieldElement
+        <TextField
           control={control}
           name="email"
           type="email"
@@ -225,7 +215,7 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
           autoComplete="email"
           required
         />
-        <TextFieldElement
+        <TextField
           control={control}
           name="phone"
           type="tel"
@@ -234,13 +224,13 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
           required
         />
 
-        <DatePickerElement
+        <DateField
           control={control}
           label="Datum narození"
           name="birthDate"
           valueMode="date"
         />
-        <TextFieldElement
+        <TextField
           control={control}
           name="taxIdentificationNumber"
           label="Rodné číslo"
@@ -250,7 +240,7 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
         />
 
         <div className="col-full">
-          <RadioButtonGroupElement
+          <RadioGroupField
             control={control}
             name="gender"
             options={[
@@ -261,7 +251,7 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
         </div>
 
         <div className="col-full">
-          <ComboboxElement
+          <ComboboxField
             control={control}
             label="Národnost"
             name="nationality"
@@ -271,18 +261,18 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
         </div>
 
         <div className="col-full">
-          <TextAreaElement control={control} name="note" label="Poznámka k přihlášce" />
+          <TextAreaField control={control} name="note" label="Poznámka k přihlášce" />
         </div>
 
         {data && auth.isAdmin && (
           <div className="col-full grid gap-2 border-t border-neutral-6 pt-3 lg:grid-cols-2">
-            <FederationIdFieldElement
+            <FederationIdField
               control={control}
               name="cstsId"
               federation="csts"
               label="ČSTS IDT"
             />
-            <FederationIdFieldElement
+            <FederationIdField
               control={control}
               name="wdsfId"
               federation="wdsf"
@@ -291,13 +281,13 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
             />
 
             <div>
-              <CheckboxElement control={control} name="isMember" label="Člen klubu" />
-              <CheckboxElement control={control} name="isTrainer" label="Trenér" />
-              <CheckboxElement control={control} name="isAdmin" label="Správce" />
+              <CheckboxField control={control} name="isMember" label="Člen klubu" />
+              <CheckboxField control={control} name="isTrainer" label="Trenér" />
+              <CheckboxField control={control} name="isAdmin" label="Správce" />
             </div>
 
             <div className="grid gap-2">
-              <DatePickerElement
+              <DateField
                 control={control}
                 name="joinDate"
                 label="Datum vstupu do klubu"
@@ -331,7 +321,7 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
                   forceMount
                   className="[&[data-state=closed]>div]:hidden"
                 >
-                  <VerticalCheckboxButtonGroupElement
+                  <VerticalCheckboxGroupField
                     control={control}
                     name="cohortIds"
                     options={cohortOptions}

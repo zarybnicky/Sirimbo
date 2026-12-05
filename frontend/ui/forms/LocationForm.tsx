@@ -1,9 +1,9 @@
 import { LocationDocument, UpsertLocationDocument } from '@/graphql/Location';
 import { FileListDocument } from '@/graphql/File';
-import { CheckboxElement } from '@/ui/fields/checkbox';
-import { ComboboxElement } from '@/ui/fields/Combobox';
+import { CheckboxField } from '@/ui/fields/checkbox';
+import { ComboboxField } from '@/ui/fields/Combobox';
 import { RichTextEditor } from '@/ui/fields/richtext';
-import { TextField, TextFieldElement } from '@/ui/fields/text';
+import { TextField, TextInput } from '@/ui/fields/text';
 import { FormError, useFormResult } from '@/ui/form';
 import { FilePicker } from '@/ui/forms/FilePicker';
 import { SubmitButton } from '@/ui/submit';
@@ -118,7 +118,7 @@ export function LocationForm({ id = '' }: { id?: string }) {
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
       <FormError error={result.error} />
 
-      <TextFieldElement
+      <TextField
         control={control}
         name="name"
         label="Název"
@@ -129,7 +129,7 @@ export function LocationForm({ id = '' }: { id?: string }) {
           }
         }}
       />
-      <TextFieldElement
+      <TextField
         control={control}
         name="longName"
         label="Plný název"
@@ -142,13 +142,13 @@ export function LocationForm({ id = '' }: { id?: string }) {
       <RichTextEditor control={control} name="description" label="Popis" />
 
       <div className="grid gap-2 md:grid-cols-[2fr_1fr_1fr]">
-        <TextFieldElement control={control} name="address.street" label="Ulice" />
-        <TextFieldElement
+        <TextField control={control} name="address.street" label="Ulice" />
+        <TextField
           control={control}
           name="address.conscriptionNumber"
           label="Č. popisné"
         />
-        <TextFieldElement
+        <TextField
           control={control}
           name="address.orientationNumber"
           label="Č. orientační"
@@ -156,23 +156,23 @@ export function LocationForm({ id = '' }: { id?: string }) {
       </div>
 
       <div className="grid gap-2 md:grid-cols-[1fr_1fr]">
-        <TextFieldElement control={control} name="address.district" label="Část města" />
-        <TextFieldElement control={control} name="address.city" label="Město" />
+        <TextField control={control} name="address.district" label="Část města" />
+        <TextField control={control} name="address.city" label="Město" />
       </div>
 
-      <TextFieldElement control={control} name="address.postalCode" label="PSČ" />
-      <TextFieldElement control={control} name="address.region" label="Kraj" />
-      <TextField label="Země" value="Česká republika" disabled />
+      <TextField control={control} name="address.postalCode" label="PSČ" />
+      <TextField control={control} name="address.region" label="Kraj" />
+      <TextInput label="Země" value="Česká republika" disabled />
 
       <div className="grid gap-2 md:grid-cols-2">
-        <TextFieldElement
+        <TextField
           control={control}
           name="latitude"
           type="number"
           step="any"
           label="Zeměpisná šířka"
         />
-        <TextFieldElement
+        <TextField
           control={control}
           name="longitude"
           type="number"
@@ -181,12 +181,12 @@ export function LocationForm({ id = '' }: { id?: string }) {
         />
       </div>
 
-      <CheckboxElement
+      <CheckboxField
         control={control}
         name="showInLists"
         label="Zobrazovat v přehledech míst"
       />
-      <TextFieldElement
+      <TextField
         control={control}
         name="ordering"
         type="number"
@@ -207,7 +207,7 @@ export function LocationForm({ id = '' }: { id?: string }) {
       />
 
       {coverOptions.length > 0 && (
-        <ComboboxElement
+        <ComboboxField
           control={control}
           name="coverImageId"
           label="Úvodní fotografie"

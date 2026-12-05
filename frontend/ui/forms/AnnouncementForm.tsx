@@ -3,19 +3,19 @@
 import type { TenantRole, UpsertAnnouncementInput } from '@/graphql';
 import {
   AnnouncementAudienceFragment,
-  UpsertAnnouncementDocument,
   type AnnouncementFragment,
+  UpsertAnnouncementDocument,
 } from '@/graphql/Announcement';
 import { CohortListDocument } from '@/graphql/Cohorts';
 import { AnnouncementAudienceBadges } from '@/ui/AnnouncementShared';
-import { CheckboxElement } from '@/ui/fields/checkbox';
-import { DatePickerElement } from '@/ui/fields/date';
+import { CheckboxField } from '@/ui/fields/checkbox';
+import { DateField } from '@/ui/fields/date';
 import {
-  RadioButtonGroupElement,
-  VerticalCheckboxButtonGroupElement,
-} from '@/ui/fields/RadioButtonGroupElement';
+  RadioGroupField,
+  VerticalCheckboxGroupField,
+} from '@/ui/fields/RadioGroupField.tsx';
 import { RichTextEditor } from '@/ui/fields/richtext';
-import { TextFieldElement } from '@/ui/fields/text';
+import { TextField } from '@/ui/fields/text';
 import { FormError } from '@/ui/form';
 import { FilePicker } from '@/ui/forms/FilePicker';
 import { badgeCls, buttonCls, typographyCls } from '@/ui/style';
@@ -23,7 +23,7 @@ import { SubmitButton } from '@/ui/submit';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useController, useForm, useWatch, type Control } from 'react-hook-form';
+import { type Control, useController, useForm, useWatch } from 'react-hook-form';
 import { useMutation, useQuery } from 'urql';
 import { z } from 'zod';
 
@@ -158,17 +158,17 @@ export function AnnouncementForm({
     <form className="space-y-2" onSubmit={handleSubmit(onSubmit)}>
       <FormError error={result.error} />
 
-      <TextFieldElement control={control} name="title" label="Titulek" required />
+      <TextField control={control} name="title" label="Titulek" required />
       <RichTextEditor control={control} name="body" label="Text" enableImageUpload />
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <RadioButtonGroupElement
+        <RadioGroupField
           control={control}
           label="Stav"
           name="status"
           options={STATUS_OPTIONS}
         />
-        <CheckboxElement
+        <CheckboxField
           control={control}
           name="isSticky"
           value="1"
@@ -177,13 +177,13 @@ export function AnnouncementForm({
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <DatePickerElement
+        <DateField
           control={control}
           name="scheduledSince"
           label="Zveřejnit od"
           clearable
         />
-        <DatePickerElement
+        <DateField
           control={control}
           name="scheduledUntil"
           label="Archivovat od"
@@ -252,7 +252,7 @@ function AnnouncementAudienceEditor({
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2 pt-1">
-        <VerticalCheckboxButtonGroupElement
+        <VerticalCheckboxGroupField
           control={control}
           name="audienceRoles"
           options={ROLE_OPTIONS}
@@ -263,7 +263,7 @@ function AnnouncementAudienceEditor({
         ) : !cohortQuery?.cohortsList?.length ? (
           <div className="text-xs text-neutral-11">Žádné skupiny nejsou k dispozici.</div>
         ) : (
-          <VerticalCheckboxButtonGroupElement
+          <VerticalCheckboxGroupField
             control={control}
             name="cohortIds"
             options={cohortQuery.cohortsList.map((cohort) => ({

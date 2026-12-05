@@ -1,6 +1,6 @@
 import { DialogTitle } from '@/ui/dialog';
 import { UpdateUserProxyDocument, UserProxyDocument } from '@/graphql/Memberships';
-import { DatePickerElement } from '@/ui/fields/date';
+import { DateField } from '@/ui/fields/date';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useMutation, useQuery } from 'urql';
@@ -60,8 +60,8 @@ export function EditUserProxyForm({ id }: { id: string }) {
         {item?.user?.uEmail}, {item?.user?.uLogin}
       </div>
 
-      <DatePickerElement control={control} name="since" label="Platné od" clearable />
-      <DatePickerElement control={control} name="until" label="Platné do" clearable />
+      <DateField control={control} name="since" label="Platné od" clearable />
+      <DateField control={control} name="until" label="Platné do" clearable />
 
       <div className="flex flex-wrap gap-4">
         <SubmitButton control={control} disabled={!item || !!query.error}>

@@ -3,9 +3,9 @@
 import { CreatePersonDocument, PersonListDocument } from '@/graphql/Person';
 import { CohortListDocument, SyncCohortMembershipsDocument } from '@/graphql/Cohorts';
 import {
-  RadioButtonGroupElement,
-  VerticalCheckboxButtonGroupElement,
-} from '@/ui/fields/RadioButtonGroupElement';
+  RadioGroupField,
+  VerticalCheckboxGroupField,
+} from '@/ui/fields/RadioGroupField.tsx';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/ui/dialog';
 import {
   DropdownMenu,
@@ -13,11 +13,11 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/ui/dropdown';
-import { ComboboxElement } from '@/ui/fields/Combobox';
-import { CheckboxElement } from '@/ui/fields/checkbox';
-import { DatePickerElement } from '@/ui/fields/date';
-import { TextFieldElement } from '@/ui/fields/text';
-import { FederationIdFieldElement } from '@/ui/fields/FederationIdFieldElement';
+import { ComboboxField } from '@/ui/fields/Combobox';
+import { CheckboxField } from '@/ui/fields/checkbox';
+import { DateField } from '@/ui/fields/date';
+import { TextField } from '@/ui/fields/text';
+import { FederationIdField } from '@/ui/fields/FederationIdField.tsx';
 import { buttonCls } from '@/ui/style';
 import { SubmitButton } from '@/ui/submit';
 import { countryOptions } from '@/lib/countries';
@@ -282,7 +282,7 @@ export function CreatePersonDialog({
           <FormError error={createResult.error || syncResult.error} />
 
           {open === 'existing' && (
-            <ComboboxElement
+            <ComboboxField
               inline
               control={control}
               className="col-full"
@@ -298,37 +298,28 @@ export function CreatePersonDialog({
                 disabled={open === 'existing'}
                 className="grid lg:grid-cols-2 gap-2"
               >
-                <TextFieldElement
+                <TextField
                   control={control}
                   name="prefixTitle"
                   label="Titul před jménem"
                 />
-                <TextFieldElement
-                  control={control}
-                  name="suffixTitle"
-                  label="Titul za jménem"
-                />
-                <TextFieldElement
+                <TextField control={control} name="suffixTitle" label="Titul za jménem" />
+                <TextField
                   control={control}
                   name="firstName"
                   label="Jméno"
                   required
                   autoFocus
                 />
-                <TextFieldElement
-                  control={control}
-                  name="lastName"
-                  label="Příjmení"
-                  required
-                />
+                <TextField control={control} name="lastName" label="Příjmení" required />
 
-                <DatePickerElement
+                <DateField
                   control={control}
                   label="Datum narození"
                   name="birthDate"
                   valueMode="date"
                 />
-                <TextFieldElement
+                <TextField
                   control={control}
                   name="taxIdentificationNumber"
                   label="Rodné číslo"
@@ -337,14 +328,14 @@ export function CreatePersonDialog({
                   onBlur={fillBirthDate}
                 />
 
-                <FederationIdFieldElement
+                <FederationIdField
                   control={control}
                   name="cstsId"
                   federation="csts"
                   label="ČSTS IDT"
                 />
 
-                <FederationIdFieldElement
+                <FederationIdField
                   control={control}
                   name="wdsfId"
                   federation="wdsf"
@@ -352,14 +343,14 @@ export function CreatePersonDialog({
                   placeholder="10000000"
                 />
 
-                <ComboboxElement
+                <ComboboxField
                   control={control}
                   label="Národnost"
                   name="nationality"
                   placeholder="vyberte národnost"
                   options={countryOptions}
                 />
-                <RadioButtonGroupElement
+                <RadioGroupField
                   control={control}
                   name="gender"
                   label="Pohlaví"
@@ -369,18 +360,8 @@ export function CreatePersonDialog({
                   ]}
                 />
 
-                <TextFieldElement
-                  control={control}
-                  name="phone"
-                  label="Telefon"
-                  type="tel"
-                />
-                <TextFieldElement
-                  control={control}
-                  name="email"
-                  label="E-mail"
-                  type="email"
-                />
+                <TextField control={control} name="phone" label="Telefon" type="tel" />
+                <TextField control={control} name="email" label="E-mail" type="email" />
                 {linksExpanded ||
                 [
                   linkDefaults?.instagramUsername,
@@ -389,26 +370,26 @@ export function CreatePersonDialog({
                   linkDefaults?.websiteUrl,
                 ].some(Boolean) ? (
                   <>
-                    <TextFieldElement
+                    <TextField
                       control={control}
                       name="instagramUsername"
                       label="Instagram"
                       placeholder="uzivatel"
                     />
-                    <TextFieldElement
+                    <TextField
                       control={control}
                       name="tiktokUsername"
                       label="TikTok"
                       placeholder="uzivatel"
                     />
-                    <TextFieldElement
+                    <TextField
                       control={control}
                       name="facebookUrl"
                       type="url"
                       label="Facebook"
                       placeholder="https://www.facebook.com/..."
                     />
-                    <TextFieldElement
+                    <TextField
                       control={control}
                       name="websiteUrl"
                       type="url"
@@ -429,17 +410,17 @@ export function CreatePersonDialog({
 
               <div className="grid lg:grid-cols-2 gap-2">
                 <div>
-                  <CheckboxElement control={control} name="isMember" label="Člen klubu" />
-                  <CheckboxElement control={control} name="isTrainer" label="Trenér" />
-                  <CheckboxElement control={control} name="isAdmin" label="Správce" />
-                  <CheckboxElement
+                  <CheckboxField control={control} name="isMember" label="Člen klubu" />
+                  <CheckboxField control={control} name="isTrainer" label="Trenér" />
+                  <CheckboxField control={control} name="isAdmin" label="Správce" />
+                  <CheckboxField
                     control={control}
                     name="sendInvitation"
                     label="Poslat pozvánku na e-mail"
                   />
                 </div>
 
-                <DatePickerElement
+                <DateField
                   control={control}
                   name="joinDate"
                   label="Datum vstupu do klubu"
@@ -472,7 +453,7 @@ export function CreatePersonDialog({
                     forceMount
                     className="[&[data-state=closed]>div]:hidden"
                   >
-                    <VerticalCheckboxButtonGroupElement
+                    <VerticalCheckboxGroupField
                       control={control}
                       name="cohortIds"
                       options={cohortOptions}

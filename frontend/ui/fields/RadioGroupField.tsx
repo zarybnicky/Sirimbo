@@ -16,13 +16,13 @@ type Extras = {
   helperText?: React.ReactNode;
 };
 
-export type RadioButtonGroupItem = {
+type RadioGroupItem = {
   id: string;
   label: React.ReactNode;
   disabled?: boolean;
 };
 
-export function RadioButtonGroup({
+export function RadioGroup({
   name,
   value,
   options,
@@ -33,7 +33,7 @@ export function RadioButtonGroup({
 }: {
   name?: string;
   value: string;
-  options: RadioButtonGroupItem[];
+  options: RadioGroupItem[];
   onValueChange: (value: string) => void;
   onBlur?: React.FocusEventHandler<HTMLInputElement>;
   className?: string;
@@ -68,26 +68,26 @@ export function RadioButtonGroup({
   );
 }
 
-type RadioButtonGroupElementProps<T extends FieldValues> = {
+type RadioGroupFieldProps<T extends FieldValues> = {
   name: Path<T>;
   control?: Control<T>;
-  options: RadioButtonGroupItem[];
+  options: RadioGroupItem[];
 } & Extras;
 
-export function RadioButtonGroupElement<T extends FieldValues>({
+export function RadioGroupField<T extends FieldValues>({
   name,
   control,
   options,
   className,
   helperText,
   label,
-}: RadioButtonGroupElementProps<T>) {
+}: RadioGroupFieldProps<T>) {
   const { field, fieldState } = useController<T>({ name, control });
 
   return (
     <div className={cn('relative', className)}>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <RadioButtonGroup
+      <RadioGroup
         name={field.name}
         value={field.value}
         options={options}
@@ -99,14 +99,14 @@ export function RadioButtonGroupElement<T extends FieldValues>({
   );
 }
 
-export function VerticalCheckboxButtonGroupElement<T extends FieldValues>({
+export function VerticalCheckboxGroupField<T extends FieldValues>({
   name,
   control,
   options,
   className,
   helperText,
   label,
-}: RadioButtonGroupElementProps<T>) {
+}: RadioGroupFieldProps<T>) {
   const { field, fieldState } = useController<T>({ name, control });
   const selectedValues = Array.isArray(field.value) ? (field.value as string[]) : [];
 

@@ -5,10 +5,10 @@ import {
   UpdateCohortDocument,
 } from '@/graphql/Cohorts';
 import { ColorPicker } from '@/ui/fields/ColorPicker';
-import { ComboboxElement } from '@/ui/fields/Combobox';
-import { CheckboxElement } from '@/ui/fields/checkbox';
+import { ComboboxField } from '@/ui/fields/Combobox';
+import { CheckboxField } from '@/ui/fields/checkbox';
 import { RichTextEditor } from '@/ui/fields/richtext';
-import { TextFieldElement } from '@/ui/fields/text';
+import { TextField } from '@/ui/fields/text';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { toast } from 'react-toastify';
@@ -79,11 +79,11 @@ export function CohortForm({ id = '' }: { id?: string }) {
       <FormError error={createResult.error || updateResult.error} />
 
       <ColorPicker label="Barva skupiny" name="colorRgb" control={control} />
-      <TextFieldElement control={control} name="name" label="Název" required />
-      <TextFieldElement control={control} name="location" label="Město/místo" />
+      <TextField control={control} name="name" label="Název" required />
+      <TextField control={control} name="location" label="Město/místo" />
 
       <div className="flex flex-wrap gap-2">
-        <ComboboxElement
+        <ComboboxField
           control={control}
           className="grow"
           label="Tréninkový program"
@@ -91,7 +91,7 @@ export function CohortForm({ id = '' }: { id?: string }) {
           name="cohortGroupId"
           options={programOptions}
         />
-        <TextFieldElement
+        <TextField
           control={control}
           className="grow"
           type="number"
@@ -99,13 +99,8 @@ export function CohortForm({ id = '' }: { id?: string }) {
           label="Pořadí v seznamech skupin (1 = první)"
         />
       </div>
-      <CheckboxElement control={control} name="isVisible" value="1" label="Veřejná" />
-      <CheckboxElement
-        control={control}
-        name="isArchived"
-        value="1"
-        label="Archivovaná"
-      />
+      <CheckboxField control={control} name="isVisible" value="1" label="Veřejná" />
+      <CheckboxField control={control} name="isArchived" value="1" label="Archivovaná" />
 
       <RichTextEditor control={control} name="description" label="Popis" />
       <SubmitButton control={control} />

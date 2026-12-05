@@ -42,7 +42,7 @@ export function Checkbox({
   );
 }
 
-type CheckboxElementProps<T extends FieldValues> = Omit<
+type CheckboxFieldProps<T extends FieldValues> = Omit<
   React.HTMLProps<HTMLInputElement>,
   'label' | 'name'
 > & {
@@ -50,11 +50,11 @@ type CheckboxElementProps<T extends FieldValues> = Omit<
   control?: Control<T>;
 } & Extras;
 
-export function CheckboxElement<T extends FieldValues>({
+export function CheckboxField<T extends FieldValues>({
   name,
   control,
   ...props
-}: CheckboxElementProps<T>) {
+}: CheckboxFieldProps<T>) {
   const { field, fieldState } = useController<T>({ name, control });
 
   return (

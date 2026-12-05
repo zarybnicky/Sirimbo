@@ -1,7 +1,7 @@
 import { UpdateTenantSettingsDocument } from '@/graphql/Tenant';
 import { fetchStarlet } from '@/starlet/query';
 import { FoldersAndSeasonsDocument } from '@/starlet/graphql/Query';
-import { VerticalCheckboxButtonGroupElement } from '@/ui/fields/RadioButtonGroupElement';
+import { VerticalCheckboxGroupField } from '@/ui/fields/RadioGroupField.tsx';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
 import { useEffect, useState } from 'react';
@@ -88,12 +88,12 @@ export function ChangeFoldersForm() {
     <form className="space-y-2" onSubmit={handleSubmit(onSubmit)}>
       <FormError error={result.error} />
       <div className="grid grid-cols-2 gap-2">
-        <VerticalCheckboxButtonGroupElement
+        <VerticalCheckboxGroupField
           control={control}
           name="folders"
           options={folders.map((folder) => ({ id: folder.key, label: folder.name }))}
         />
-        <VerticalCheckboxButtonGroupElement
+        <VerticalCheckboxGroupField
           control={control}
           name="seasons"
           options={seasons.map((season) => ({ id: season.key, label: season.name }))}

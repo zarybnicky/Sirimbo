@@ -1,8 +1,8 @@
 import { PersonPaymentsDocument } from '@/graphql/Person';
 import { CreateCreditTransactionDocument } from '@/graphql/Payment';
-import { DatePickerElement } from '@/ui/fields/date';
-import { RadioButtonGroup } from '@/ui/fields/RadioButtonGroupElement';
-import { TextFieldElement } from '@/ui/fields/text';
+import { DateField } from '@/ui/fields/date';
+import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
+import { TextField } from '@/ui/fields/text';
 import { FormError, useFormResult } from '@/ui/form';
 import { moneyFormatter } from '@/ui/format';
 import { SubmitButton } from '@/ui/submit';
@@ -63,16 +63,11 @@ export function CreateCreditTransactionForm({ personId }: { personId: string }) 
   return (
     <form className="space-y-2" onSubmit={handleSubmit(onSubmit)}>
       <FormError error={result.error} />
-      <DatePickerElement
-        label="Datum"
-        control={control}
-        name="date"
-        className="min-w-16"
-      />
-      <TextFieldElement control={control} name="description" label="Popis transakce" />
+      <DateField label="Datum" control={control} name="date" className="min-w-16" />
+      <TextField control={control} name="description" label="Popis transakce" />
 
       <div className="flex flex-wrap gap-2 justify-between">
-        <RadioButtonGroup
+        <RadioGroup
           className="self-center"
           value={isDeposit ? 'deposit' : 'withdrawal'}
           options={[
@@ -82,7 +77,7 @@ export function CreateCreditTransactionForm({ personId }: { personId: string }) 
           onValueChange={(x) => setIsDeposit(x === 'deposit')}
         />
 
-        <TextFieldElement
+        <TextField
           control={control}
           name="amount"
           label="Částka"
@@ -95,9 +90,7 @@ export function CreateCreditTransactionForm({ personId }: { personId: string }) 
         />
 
         <div className="text-right m-3">
-          <div>
-            {moneyFormatter.format(account)}
-          </div>
+          <div>{moneyFormatter.format(account)}</div>
           <div>
             {isDeposit ? '+ ' : '- '}
             {moneyFormatter.format({ amount, currency })}

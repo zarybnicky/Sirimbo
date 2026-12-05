@@ -2,12 +2,12 @@ import { DotSeparated } from '@/ui/DotSeparated';
 import { FederationPersonLookupDocument } from '@/graphql/Federation';
 import { formatAgeGroup } from '@/ui/csts';
 import { EntityLink } from '@/ui/EntityLink';
-import { TextField, type TextFieldElementProps } from '@/ui/fields/text';
+import { type TextFieldProps, TextInput } from '@/ui/fields/text';
 import React from 'react';
 import { type FieldValues, type Path, useController, useWatch } from 'react-hook-form';
 import { useQuery } from 'urql';
 
-export function FederationIdFieldElement<T extends FieldValues>({
+export function FederationIdField<T extends FieldValues>({
   control,
   name,
   federation,
@@ -15,7 +15,7 @@ export function FederationIdFieldElement<T extends FieldValues>({
   onChange,
   onBlur,
   ...props
-}: TextFieldElementProps<T> & { federation: string }) {
+}: TextFieldProps<T> & { federation: string }) {
   const { field, fieldState } = useController({ control, name });
   const prefix = name.slice(0, name.lastIndexOf('.') + 1);
   const [first, last, sex, dob] = useWatch({
@@ -117,7 +117,7 @@ export function FederationIdFieldElement<T extends FieldValues>({
   }
 
   return (
-    <TextField
+    <TextInput
       {...props}
       name={name}
       value={field.value ?? ''}

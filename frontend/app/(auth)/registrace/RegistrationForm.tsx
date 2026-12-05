@@ -1,7 +1,7 @@
 'use client';
 
 import { registerAction } from '@/lib/server/auth-actions.ts';
-import { TextFieldElement } from '@/ui/fields/text';
+import { TextField } from '@/ui/fields/text';
 import { FormError } from '@/ui/form';
 import { cardCls } from '@/ui/style';
 import { SubmitButton } from '@/ui/submit';
@@ -40,7 +40,7 @@ export function RegistrationForm() {
           účet v systému.
         </p>
 
-        <TextFieldElement
+        <TextField
           control={control}
           name="email"
           label="E-mail"
@@ -49,7 +49,7 @@ export function RegistrationForm() {
           autoFocus
         />
 
-        <TextFieldElement
+        <TextField
           control={control}
           name="passwd"
           type="password"

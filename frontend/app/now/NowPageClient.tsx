@@ -2,7 +2,7 @@
 
 import { formatDisciplines } from '@/lib/disciplines';
 import { DotSeparated } from '@/ui/DotSeparated';
-import { RadioButtonGroup } from '@/ui/fields/RadioButtonGroupElement';
+import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
 
 import { EventListDocument, type EventListQuery } from '@/graphql/Event';
 import { compareText } from '@/lib/compare';
@@ -147,7 +147,7 @@ export default function NowPage() {
           <h1 className="text-4xl font-bold tracking-tight text-accent-12">
             Právě probíhá
           </h1>
-          <RadioButtonGroup
+          <RadioGroup
             name="now-grouping"
             value={grouping}
             options={groupingOptions}
@@ -195,7 +195,12 @@ export default function NowPage() {
                         className="rounded-2xl border border-accent-7 bg-accent-3/40 p-4 shadow-inner"
                       >
                         <p className="text-sm uppercase tracking-wide text-accent-11">
-                          {[formatEventType(event.type), formatDisciplines(event.disciplines)].filter(Boolean).join(' ')}
+                          {[
+                            formatEventType(event.type),
+                            formatDisciplines(event.disciplines),
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
                         </p>
                         <h3 className="mt-1 text-2xl font-semibold text-accent-12">
                           {formatEventName(event)}
@@ -225,7 +230,11 @@ export default function NowPage() {
                       >
                         <p className="text-sm font-medium text-accent-12">
                           {formatEventName(event)}
-                          {event.disciplines.length > 0 && <span className="ml-2 text-sm">{formatDisciplines(event.disciplines)}</span>}
+                          {event.disciplines.length > 0 && (
+                            <span className="ml-2 text-sm">
+                              {formatDisciplines(event.disciplines)}
+                            </span>
+                          )}
                         </p>
                         <DotSeparated className="text-sm text-neutral-9">
                           {shortTimeFormatter.formatRange(since, until)}

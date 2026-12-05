@@ -26,7 +26,7 @@ import { useAuth } from '@/lib/auth';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
 import { cn } from '@/lib/cn';
-import { RadioButtonGroup } from '@/ui/fields/RadioButtonGroupElement';
+import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
 import { formatCount, formatPointsAndFinals } from '@/ui/format';
 import {
   AgeHistogram,
@@ -80,7 +80,9 @@ export function Cohort({
         }
         title={cohort.name}
         breadcrumbLabel="Skupina"
-        breadcrumbs={[{ title: 'Tréninkové skupiny', href: useListHref('/treninkove-skupiny') }]}
+        breadcrumbs={[
+          { title: 'Tréninkové skupiny', href: useListHref('/treninkove-skupiny') },
+        ]}
         subtitle={
           <DotSeparated>
             {cohort.location || undefined}
@@ -181,7 +183,7 @@ const CohortMembers = React.memo(function CohortMembers({
       <HistogramPeopleDialog selection={selection} onClose={() => setSelection(null)} />
       {auth.isTrainer && (
         <div className="col-span-full justify-self-end">
-          <RadioButtonGroup
+          <RadioGroup
             value={view}
             options={[
               { id: 'activity', label: 'Aktivita' },

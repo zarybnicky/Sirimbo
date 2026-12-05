@@ -21,7 +21,7 @@ type Extras = {
   prefix?: React.ReactNode;
 };
 
-export type TextFieldElementProps<T extends FieldValues> = Omit<
+export type TextFieldProps<T extends FieldValues> = Omit<
   React.HTMLProps<HTMLInputElement>,
   'label' | 'name' | 'prefix'
 > & {
@@ -29,7 +29,7 @@ export type TextFieldElementProps<T extends FieldValues> = Omit<
   control?: Control<T>;
 } & Extras;
 
-export function TextField({
+export function TextInput({
   name,
   type = 'text',
   className,
@@ -61,11 +61,11 @@ export function TextField({
   );
 }
 
-export function TextFieldElement<T extends FieldValues>({
+export function TextField<T extends FieldValues>({
   name,
   control,
   ...props
-}: TextFieldElementProps<T>) {
+}: TextFieldProps<T>) {
   const {
     onBlur: onBlurProp,
     onChange: onChangeProp,
@@ -93,7 +93,7 @@ export function TextFieldElement<T extends FieldValues>({
   };
 
   return (
-    <TextField
+    <TextInput
       name={name}
       type={type}
       value={field.value ?? ''}

@@ -7,7 +7,7 @@ import { useFuzzySearch } from '@/lib/useFuzzySearch';
 import { Dialog, DialogContent, DialogTrigger } from '@/ui/dialog';
 import { getEntityLink } from '@/ui/EntityLink';
 import { EventForm } from '@/ui/event-form/EventForm';
-import { TextField } from '@/ui/fields/text';
+import { TextInput } from '@/ui/fields/text';
 import { formatEventName, fullDateFormatter } from '@/ui/format';
 import { ListItem } from '@/ui/ListItem';
 import { endOfWeek, startOfDay } from 'date-fns';
@@ -98,7 +98,7 @@ export function EventList() {
           </Dialog>
         )}
 
-        <TextField
+        <TextInput
           type="search"
           className="w-full mt-2"
           placeholder="Vyhledat..."

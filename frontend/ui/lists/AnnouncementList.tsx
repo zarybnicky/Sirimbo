@@ -1,10 +1,10 @@
 import { ListItem, useListHref } from '@/ui/ListItem';
 import { ComboboxButton } from '@/ui/fields/Combobox';
-import { TextField } from '@/ui/fields/text';
+import { TextInput } from '@/ui/fields/text';
 import { useAuth } from '@/lib/auth';
 import { AnnouncementsDocument, type AnnouncementStatus } from '@/graphql/Announcement';
 import { numericDateWithYearFormatter, numericFullFormatter } from '@/ui/format';
-import { STATUS_LABEL, AnnouncementAudienceBadges } from '@/ui/AnnouncementShared';
+import { AnnouncementAudienceBadges, STATUS_LABEL } from '@/ui/AnnouncementShared';
 import { buttonCls } from '@/ui/style';
 import { SubmitButton } from '@/ui/submit';
 import { Pin, Plus } from 'lucide-react';
@@ -25,7 +25,9 @@ const trainerStatuses = [
   { id: 'PUBLISHED', label: 'Aktuální' },
   { id: 'ARCHIVED', label: 'Archiv' },
 ] satisfies { id: AnnouncementStatus | null; label: string }[];
-const memberStatuses = trainerStatuses.filter(({ id }) => id !== 'DRAFT' && id !== 'SCHEDULED');
+const memberStatuses = trainerStatuses.filter(
+  ({ id }) => id !== 'DRAFT' && id !== 'SCHEDULED',
+);
 
 export function AnnouncementList() {
   const currentId = useParams<{ id?: string }>()?.id;
@@ -35,15 +37,20 @@ export function AnnouncementList() {
   const [{ listSearch: search, sort, status: statusFilter }, setFilters] = useQueryStates(
     {
       listSearch: parseAsString.withDefault('').withOptions({ history: 'replace' }),
-      sort: parseAsStringLiteral<SortOption>(['created', 'updated']).withDefault('created'),
-      status: parseAsStringLiteral(trainerStatuses.map(({ id }) => id ?? 'all')).withDefault('PUBLISHED'),
+      sort: parseAsStringLiteral<SortOption>(['created', 'updated']).withDefault(
+        'created',
+      ),
+      status: parseAsStringLiteral(
+        trainerStatuses.map(({ id }) => id ?? 'all'),
+      ).withDefault('PUBLISHED'),
     },
     { history: 'push' },
   );
   const statuses = auth.canCreateAnnouncement ? trainerStatuses : memberStatuses;
-  const status = statusFilter === 'all'
-    ? null
-    : statuses.find(({ id }) => id === statusFilter)?.id ?? 'PUBLISHED';
+  const status =
+    statusFilter === 'all'
+      ? null
+      : (statuses.find(({ id }) => id === statusFilter)?.id ?? 'PUBLISHED');
   const orderBy = sort === 'created' ? 'CREATED_AT_DESC' : 'UPDATED_AT_DESC';
 
   return (
@@ -67,14 +74,13 @@ export function AnnouncementList() {
           placeholder="Všechny stavy"
           options={statuses}
           searchable={false}
-          onChange={(value) => setFilters({ status: statuses.find(({ id }) => id === value)?.id ?? 'all' })}
+          onChange={(value) =>
+            setFilters({ status: statuses.find(({ id }) => id === value)?.id ?? 'all' })
+          }
         />
-        <AnnouncementSortControls
-          sort={sort}
-          onChange={(sort) => setFilters({ sort })}
-        />
+        <AnnouncementSortControls sort={sort} onChange={(sort) => setFilters({ sort })} />
 
-        <TextField
+        <TextInput
           type="search"
           className="w-full"
           placeholder="Vyhledat..."
@@ -185,7 +191,9 @@ function AnnouncementListPage({
                     <Pin className="size-3.5 rotate-45" />
                   </span>
                 )}
-                <AnnouncementAudienceBadges audiences={item.announcementAudiences.nodes} />
+                <AnnouncementAudienceBadges
+                  audiences={item.announcementAudiences.nodes}
+                />
               </div>
             </div>
           }
