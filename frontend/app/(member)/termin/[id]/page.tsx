@@ -33,7 +33,7 @@ async function resolvePage(props: PageProps) {
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { id, hasShareToken, event } = await resolvePage(props);
   const title = event?.name?.trim() || `Termín ${id}`;
-  const description = stripHtml(event?.summary) || undefined;
+  const description = stripHtml(event?.description) || undefined;
   const canonicalPath = `/termin/${id}`;
 
   return {
@@ -52,7 +52,10 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
       title,
       description,
       ...(event?.coverImage
-        ? { card: 'summary_large_image', images: [{ url: event.coverImage.url, alt: title }] }
+        ? {
+            card: 'summary_large_image',
+            images: [{ url: event.coverImage.url, alt: title }],
+          }
         : {}),
     },
     robots: hasShareToken || !event ? { index: false, follow: false } : undefined,

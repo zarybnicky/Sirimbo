@@ -53,7 +53,7 @@ mutation UpdateEventSeries($id: BigInt!, $patch: EventSeriesPatch!) {
 
 fragment EventWithPeople on Event {
   ...Event
-  summary
+  description
   eventTrainersList {
     id
     personId
@@ -309,7 +309,6 @@ query EventWithAttendance($id: BigInt!) {
 query EventDescription($id: BigInt!) {
   event(id: $id) {
     id
-    summary
     description
   }
 }

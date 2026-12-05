@@ -3,8 +3,8 @@ import type { EventWithTrainerFragment } from '@/graphql/Event';
 import { EventSummary } from '@/ui/EventSummary';
 import { cn } from '@/lib/cn';
 import {
-  formatEventName,
   type EventViewer,
+  formatEventName,
   numericFullFormatter,
   shortTimeFormatter,
 } from '@/ui/format';
@@ -13,7 +13,7 @@ import { useAuth } from '@/lib/auth';
 import { differenceInMinutes } from 'date-fns';
 import { EventConflictsBadge } from '@/calendar/EventConflictsBadge';
 import * as React from 'react';
-import { AttendanceStatsLink } from '@/ui/AttendanceStats';
+import { AttendanceStatsLink } from '@/ui/EventAttendance.tsx';
 
 export function EventButton({
   event,
@@ -33,27 +33,30 @@ export function EventButton({
   suffix?: React.ReactNode;
 }) {
   const auth = useAuth();
-
   const start = new Date(event.since);
   const end = new Date(event.until);
   const duration = differenceInMinutes(end, start, { roundingMethod: 'round' });
 
   const perspective =
-    viewer === 'auto'
-      ? event.eventTrainersList.some((x) =>
-          viewerId ? x.personId === viewerId : auth.isMyPerson(x.personId),
-        )
+    viewer !== 'auto'
+      ? viewer
+      : event.eventTrainersList.some((x) =>
+            viewerId ? x.personId === viewerId : auth.isMyPerson(x.personId),
+          )
         ? 'trainer'
-        : 'participant'
-      : viewer;
+        : 'participant';
 
   let name = formatEventName(event, perspective);
-  if (perspective === 'trainer' && name === 'Lekce') name = event.registrationInfo.canRegister ? 'Volná' : '-';
+  if (perspective === 'trainer' && name === 'Lekce')
+    name = event.registrationInfo.canRegister ? 'Volná lekce' : '-';
 
-  const disciplines = event.disciplines.length === 0 || event.name?.includes('STT') || event.name?.includes('LAT') ||
+  const disciplines =
+    event.disciplines.length === 0 ||
+    event.name?.includes('STT') ||
+    event.name?.includes('LAT') ||
     /(?:^|[^\p{L}\p{N}])(kondi|perform)/iu.test(event.name ?? '')
-    ? ''
-    : formatDisciplines(event.disciplines);
+      ? ''
+      : formatDisciplines(event.disciplines);
   if (disciplines && event.type === 'GROUP') name += ` (${disciplines})`;
 
   return (
@@ -83,9 +86,11 @@ export function EventButton({
             </div>
             {suffix ? <div className="shrink-0">{suffix}</div> : null}
             <EventConflictsBadge eventId={event.id} className="text-accent-11" />
-            {attendance === 'inline' && event.type === 'GROUP' && auth.canManageEvent(event) && (
-              <AttendanceStatsLink eventId={event.id} stats={event.stats} />
-            )}
+            {attendance === 'inline' &&
+              event.type === 'GROUP' &&
+              auth.canManageEvent(event) && (
+                <AttendanceStatsLink eventId={event.id} stats={event.stats} />
+              )}
             {duration < 210 && <div className="text-neutral-11">{duration}&apos;</div>}
           </div>
         </PopoverTrigger>

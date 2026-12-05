@@ -5950,7 +5950,7 @@ type Event {
   shareToken: String
   since: Datetime!
   stats: EventStat!
-  summary: String
+  summary: String @deprecated(reason: "true")
 
   """Reads and enables pagination through a set of `EventTargetCohort`."""
   targetCohortsList(

@@ -1,4 +1,4 @@
-import { disciplineSchema, disciplineOptions } from '@/lib/disciplines';
+import { disciplineOptions, disciplineSchema } from '@/lib/disciplines';
 import { FacetFilter } from '@/ui/FacetFilter';
 import { DialogTitle } from '@/ui/dialog';
 import {
@@ -95,15 +95,11 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
 
   return (
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
-      <DialogTitle>Upravit trenéra</DialogTitle>
+      <DialogTitle>
+        Upravit trenéra {item?.person?.name} v klubu {item?.tenantName}
+      </DialogTitle>
       <FormError error={result.error || query.error} />
       {!query.fetching && !query.error && !item && <p>Záznam nebyl nalezen.</p>}
-
-      <div className="prose prose-accent">
-        <h4>
-          Trenér {item?.person?.name} v klubu {item?.tenantName}
-        </h4>
-      </div>
 
       <Controller
         control={control}

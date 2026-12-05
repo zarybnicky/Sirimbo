@@ -44,3 +44,8 @@ alter table event
   default '{}'::training_discipline[];
 
 --!include functions/save_events.sql
+
+update event set description = summary
+where (description is null or description = '') and (summary is not null and summary <> '') and summary <> description;
+
+comment on column event.summary is '@deprecated';

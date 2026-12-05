@@ -1,5 +1,4 @@
 import { EventDescriptionDocument, UpdateEventDocument } from '@/graphql/Event';
-import { Tab, TabMenu } from '@/ui/TabMenu';
 import { RichTextEditor } from '@/ui/fields/richtext';
 import { FormError, useFormResult } from '@/ui/form';
 import { SubmitButton } from '@/ui/submit';
@@ -10,7 +9,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 const Form = z.object({
-  summary: z.string(),
   description: z.string(),
 });
 
@@ -18,18 +16,11 @@ export function EditEventDescriptionForm({ id }: { id: string }) {
   const { onSuccess } = useFormResult();
   const [result, update] = useMutation(UpdateEventDocument);
   const [{ data }] = useQuery({ query: EventDescriptionDocument, variables: { id } });
-  const [tab, setTab] = React.useState('summary');
   const event = data?.event;
+
   const { control, handleSubmit } = useForm({
-    shouldUnregister: false,
-    defaultValues: { summary: '', description: '' },
     resolver: zodResolver(Form),
-    values: event
-      ? {
-          summary: event.summary ?? '',
-          description: event.description ?? '',
-        }
-      : undefined,
+    values: event ? { description: event.description ?? '' } : undefined,
     resetOptions: {
       keepDirtyValues: true,
       keepTouched: true,
@@ -47,18 +38,7 @@ export function EditEventDescriptionForm({ id }: { id: string }) {
       <FormError error={result.error} />
 
       <div className="max-w-full">
-        <TabMenu selected={tab} onSelect={setTab}>
-          {event && (
-            <>
-              <Tab id="summary" title="Shrnutí">
-                <RichTextEditor name="summary" control={control} />
-              </Tab>
-              <Tab id="description" title="Dlouhý popis">
-                <RichTextEditor name="description" control={control} />
-              </Tab>
-            </>
-          )}
-        </TabMenu>
+        <RichTextEditor name="description" control={control} />
       </div>
 
       <div className="flex flex-wrap gap-4">

@@ -4,7 +4,6 @@ import {
   UpdateEventDocument,
 } from '@/graphql/Event';
 import { type ActionContext, defineActions } from '@/lib/actions';
-import { AttendanceStats } from '@/ui/AttendanceStats';
 import { EventForm } from '@/ui/event-form/EventForm';
 import { AddToEventScheduleForm } from '@/ui/forms/AddToEventScheduleForm';
 import { CloneCampForm } from '@/ui/forms/CloneCampForm';
@@ -25,6 +24,7 @@ import {
   Trash2,
   UserPlus,
 } from 'lucide-react';
+import { AttendanceStats } from '@/ui/EventAttendance.tsx';
 
 const preventDefault = (e: Event) => e.preventDefault();
 

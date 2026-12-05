@@ -52,17 +52,12 @@ export function EditUserProxyForm({ id }: { id: string }) {
 
   return (
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
-      <DialogTitle>Upravit přístup</DialogTitle>
+      <DialogTitle>Upravit přístup pro osobu {item?.person?.name}</DialogTitle>
       <FormError error={result.error || query.error} />
-      {!query.fetching && !query.error && !item && (
-        <p>Záznam nebyl nalezen.</p>
-      )}
+      {!query.fetching && !query.error && !item && <p>Záznam nebyl nalezen.</p>}
 
       <div>
         {item?.user?.uEmail}, {item?.user?.uLogin}
-      </div>
-      <div>
-        <b>Přístupové údaje pro osobu {item?.person?.name}</b>
       </div>
 
       <DatePickerElement control={control} name="since" label="Platné od" clearable />

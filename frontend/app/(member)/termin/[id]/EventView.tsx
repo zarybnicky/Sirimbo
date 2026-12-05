@@ -155,12 +155,9 @@ export function EventView({
         selected={tab === 'attendance' ? 'registrations' : tab}
         onSelect={setTab}
       >
-        {(event.summary || event.description) && (
+        {event.description && (
           <Tab id="info" title="Info">
-            <div className="flex flex-col gap-3">
-              <RichTextView value={event.summary} />
-              <RichTextView value={event.description} />
-            </div>
+            <RichTextView value={event.description} />
           </Tab>
         )}
 

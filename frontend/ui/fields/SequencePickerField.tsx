@@ -4,18 +4,16 @@ import { ChevronDown, X } from 'lucide-react';
 import { useState } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import {
-  useController,
   type Control,
   type FieldPathByValue,
   type FieldValues,
+  useController,
 } from 'react-hook-form';
-
-export type PickerOption = { value: string; label: string };
 
 type Props<T extends FieldValues, Output extends FieldValues> = {
   name: FieldPathByValue<T, string[] | null | undefined>;
   control: Control<T, unknown, Output>;
-  options: PickerOption[];
+  options: { value: string; label: string }[];
   emptyText?: string;
   disabled?: boolean;
   className?: string;

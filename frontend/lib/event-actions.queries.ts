@@ -128,14 +128,13 @@ export interface ICopyEventMetadataQuery {
   result: ICopyEventMetadataResult;
 }
 
-const copyEventMetadataIR: any = {"usedParamSet":{"sourceIds":true,"copyIds":true},"params":[{"name":"sourceIds","required":true,"transform":{"type":"scalar"},"locs":[{"a":141,"b":151}]},{"name":"copyIds","required":true,"transform":{"type":"scalar"},"locs":[{"a":164,"b":172}]}],"statement":"update event copy\nset summary = source.summary,\n    description = source.description,\n    cover_image_id = source.cover_image_id\nfrom unnest(:sourceIds!::bigint[], :copyIds!::bigint[]) mapping(source_id, copy_id)\njoin event source on source.id = mapping.source_id\nwhere copy.id = mapping.copy_id"};
+const copyEventMetadataIR: any = {"usedParamSet":{"sourceIds":true,"copyIds":true},"params":[{"name":"sourceIds","required":true,"transform":{"type":"scalar"},"locs":[{"a":111,"b":121}]},{"name":"copyIds","required":true,"transform":{"type":"scalar"},"locs":[{"a":134,"b":142}]}],"statement":"update event copy\nset description = source.description,\n    cover_image_id = source.cover_image_id\nfrom unnest(:sourceIds!::bigint[], :copyIds!::bigint[]) mapping(source_id, copy_id)\njoin event source on source.id = mapping.source_id\nwhere copy.id = mapping.copy_id"};
 
 /**
  * Query generated from SQL:
  * ```
  * update event copy
- * set summary = source.summary,
- *     description = source.description,
+ * set description = source.description,
  *     cover_image_id = source.cover_image_id
  * from unnest(:sourceIds!::bigint[], :copyIds!::bigint[]) mapping(source_id, copy_id)
  * join event source on source.id = mapping.source_id

@@ -16,6 +16,7 @@ import Link from 'next/link';
 
 export function AuthButton() {
   const auth = useAuth();
+  const { user, persons } = auth;
   const memberMenu = useMemberMenu();
 
   if (!auth.isLoggedIn) {
@@ -41,6 +42,27 @@ export function AuthButton() {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
+        {persons.length === 0 ? (
+          <DropdownMenuLink href="/profil">
+            {user?.uEmail ?? auth.email}
+          </DropdownMenuLink>
+        ) : (
+          persons.map(({ id, name }) => (
+            <DropdownMenuLink key={id} href={`/profil?person=${id}`}>
+              {name}
+            </DropdownMenuLink>
+          ))
+        )}
+        {user?.pendingApplications.map(({ id, firstName, lastName }) => (
+          <DropdownMenuLink key={id} href={`/profil?person=applications&application=${id}`}>
+            <span className="group-aria-[current=page]:underline">
+              {firstName} {lastName} (Čeká na schválení)
+            </span>
+          </DropdownMenuLink>
+        ))}
+
+        <div role="separator" className="border border-b border-accent-9/20 shrink-0" />
+
         {memberMenu.map((item) =>
           item.type === 'separator' ? (
             <div key={item.title} role="separator" className="border border-b border-accent-9/20 shrink-0" />

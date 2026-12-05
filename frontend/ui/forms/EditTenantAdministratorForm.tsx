@@ -59,23 +59,19 @@ export function EditTenantAdministratorForm({ id }: { id: string }) {
 
   return (
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
-      <DialogTitle>Upravit správcovství</DialogTitle>
+      <DialogTitle>
+        Upravit administrátora {item?.person?.name} v klubu {item?.tenantName}
+      </DialogTitle>
       <FormError error={result.error || query.error} />
-      {!query.fetching && !query.error && !item && (
-        <p>Záznam nebyl nalezen.</p>
-      )}
-
-      <div className="prose prose-accent">
-        <h4>
-          Administrátor {item?.person?.name} v klubu {item?.tenantName}
-        </h4>
-      </div>
+      {!query.fetching && !query.error && !item && <p>Záznam nebyl nalezen.</p>}
 
       <DatePickerElement control={control} name="since" label="Členství od" />
       <DatePickerElement control={control} name="until" label="Členství do" clearable />
 
       <div className="flex flex-wrap gap-4">
-        <SubmitButton control={control} disabled={!item || !!query.error}>Uložit</SubmitButton>
+        <SubmitButton control={control} disabled={!item || !!query.error}>
+          Uložit
+        </SubmitButton>
       </div>
     </form>
   );

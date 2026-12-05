@@ -4741,6 +4741,7 @@ export type Event = {
   shareToken: Maybe<Scalars['String']['output']>;
   since: Scalars['Datetime']['output'];
   stats: EventStat;
+  /** @deprecated true */
   summary: Maybe<Scalars['String']['output']>;
   /** Reads and enables pagination through a set of `EventTargetCohort`. */
   targetCohortsList: Array<EventTargetCohort>;

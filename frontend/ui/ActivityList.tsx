@@ -1,19 +1,19 @@
-import { calendarDateParser, CalendarViews, type CalendarView } from '@/calendar/CalendarViews';
+import {
+  calendarDateParser,
+  type CalendarView,
+  CalendarViews,
+} from '@/calendar/CalendarViews';
 import { DateNavigator } from '@/calendar/DateNavigator';
 import { ViewPicker } from '@/calendar/ViewPicker';
 import {
+  type CalendarFilters,
   calendarTypes,
   useCalendarData,
-  type CalendarFilters,
 } from '@/calendar/useCalendarData';
-import type { EventRegistrationAttendanceFragment } from '@/graphql/Event';
 import { useAuth } from '@/lib/auth';
 import { cn } from '@/lib/cn';
-import { compareText } from '@/lib/compare';
-import { AttendanceStatsLink } from '@/ui/AttendanceStats';
 import { BirthdayChip } from '@/ui/BirthdayChip';
 import { CompetitionEventCard } from '@/ui/Competitions';
-import { attendanceIcons } from '@/ui/EventAttendance';
 import { EventButton } from '@/ui/EventButton';
 import { FacetFilter } from '@/ui/FacetFilter';
 import { FormError } from '@/ui/form';
@@ -30,10 +30,16 @@ import {
 } from 'date-fns';
 import { ArrowRight, Calendar, ChevronDown, List, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { parseAsArrayOf, parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
+import {
+  parseAsArrayOf,
+  parseAsString,
+  parseAsStringLiteral,
+  useQueryStates,
+} from 'nuqs';
 import * as React from 'react';
 import { Dialog, DialogContent, DialogTrigger } from './dialog';
 import { EventForm } from './event-form/EventForm';
+import { AttendanceSummary } from '@/ui/EventAttendance.tsx';
 
 const monthView = {
   ...CalendarViews.month,
@@ -79,9 +85,13 @@ export const ActivityList = React.memo(function ActivityList({
   const [defaultDate] = React.useState(() => new Date());
   const [{ date, v: viewKey, types, trainers }, setFilters] = useQueryStates(
     {
-      date: calendarDateParser.withDefault(defaultDate).withOptions({ clearOnDefault: false }),
+      date: calendarDateParser
+        .withDefault(defaultDate)
+        .withOptions({ clearOnDefault: false }),
       v: parseAsStringLiteral(activityViewKeys).withDefault('month'),
-      types: parseAsArrayOf(parseAsStringLiteral(calendarTypes)).withDefault(calendarTypes),
+      types: parseAsArrayOf(parseAsStringLiteral(calendarTypes)).withDefault(
+        calendarTypes,
+      ),
       trainers: parseAsArrayOf(parseAsString).withDefault([]),
     },
     { history: 'push' },
@@ -147,32 +157,28 @@ export const ActivityList = React.memo(function ActivityList({
             void setFilters({ date: new Date() });
           }}
         />
-        <ViewPicker view={viewKey} setView={(v) => setFilters({ v })} views={activityViewKeys} />
+        <ViewPicker
+          view={viewKey}
+          setView={(v) => setFilters({ v })}
+          views={activityViewKeys}
+        />
         <h4 className="text-lg tracking-tight flex-1">{capitalize(view.label(range))}</h4>
         <div className="flex flex-wrap gap-1">
           <button
             type="button"
-            aria-expanded={trainersOpen}
             className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
             onClick={() => setTrainersOpen((open) => !open)}
           >
             Trenéři{trainers.length > 0 && ` (${trainers.length})`}
-            <ChevronDown
-              className={cn('size-3', trainersOpen && 'rotate-180')}
-              aria-hidden
-            />
+            <ChevronDown className={cn('size-3', trainersOpen && 'rotate-180')} />
           </button>
           <button
             type="button"
-            aria-expanded={typesOpen}
             className={buttonCls({ display: 'compact', variant: 'facet', size: 'sm' })}
             onClick={() => setTypesOpen((open) => !open)}
           >
             Typy{types.length !== calendarTypes.length && ' (1)'}
-            <ChevronDown
-              className={cn('size-3', typesOpen && 'rotate-180')}
-              aria-hidden
-            />
+            <ChevronDown className={cn('size-3', typesOpen && 'rotate-180')} />
           </button>
         </div>
       </div>
@@ -215,145 +221,92 @@ export const ActivityList = React.memo(function ActivityList({
             : null}
       </div>
       <div className="scroll-mt-20">
-        {days.map(({ date: day, events, competitions, birthdays }) => {
-          const dayDate = new Date(day);
-          return (
-            <section
-              key={day}
-              ref={day === today ? todayMarker : undefined}
-              className="scroll-mt-20"
-            >
-              {(events.length > 0 || competitions.length > 0 || birthdays.length > 0) && (
-                <div className="mb-2 flex flex-col gap-1">
-                  <div className="flex justify-between flex-wrap items-center gap-2">
-                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
-                      <h4 className="md:text-lg tracking-tight">
-                        {capitalize(longDayFormatter.format(dayDate))}
-                      </h4>
-                      {birthdays.map((x) => (
-                        <BirthdayChip key={x.id} person={x.person} />
-                      ))}
-                    </div>
-                    <div className="flex gap-1">
-                      {auth.canCreateEvent && (
-                        <Dialog modal={false}>
-                          <DialogTrigger.Plain
-                            type="button"
-                            className={buttonCls({ display: 'none', variant: 'none' })}
-                          >
-                            <Plus />
-                          </DialogTrigger.Plain>
-                          <DialogContent className="sm:max-w-xl">
-                            <EventForm
-                              date={dayDate}
-                              after={events.at(-1)}
-                              events={events}
-                            />
-                          </DialogContent>
-                        </Dialog>
-                      )}
-                      <Link
-                        href={`/rozpis?v=agenda&date=${format(day, 'yyyy-MM-dd')}`}
-                        className={buttonCls({ display: 'none', variant: 'none' })}
-                      >
-                        <span className="relative inline-block size-5 align-middle">
-                          <List className="size-4!" />
-                          <ArrowRight className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1" />
-                        </span>
-                      </Link>
-                      <Link
-                        href={`/rozpis?v=week&date=${format(day, 'yyyy-MM-dd')}`}
-                        className={buttonCls({ display: 'none', variant: 'none' })}
-                      >
-                        <span className="relative inline-block size-5 align-middle">
-                          <Calendar className="size-4!" />
-                          <ArrowRight className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1" />
-                        </span>
-                      </Link>
-                    </div>
+        {days.map(({ date: day, events, competitions, birthdays }) => (
+          <section
+            key={day}
+            ref={day === today ? todayMarker : undefined}
+            className="scroll-mt-20"
+          >
+            {(events.length > 0 || competitions.length > 0 || birthdays.length > 0) && (
+              <div className="mb-2 flex flex-col gap-1">
+                <div className="flex justify-between flex-wrap items-center gap-2">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
+                    <h4 className="md:text-lg tracking-tight">
+                      {capitalize(longDayFormatter.format(new Date(day)))}
+                    </h4>
+                    {birthdays.map((x) => (
+                      <BirthdayChip key={x.id} person={x.person} />
+                    ))}
                   </div>
-
-                  {competitions.map((x) => (
-                    <CompetitionEventCard key={x.id} {...x} className="mb-0" />
-                  ))}
-                  {events.length > 0 && (
-                    <div
-                      className={cardCls({
-                        className: 'rounded-lg border-neutral-6 border p-0',
-                      })}
+                  <div className="flex gap-1">
+                    {auth.canCreateEvent && (
+                      <Dialog modal={false}>
+                        <DialogTrigger.Plain
+                          type="button"
+                          className={buttonCls({ display: 'none', variant: 'none' })}
+                        >
+                          <Plus />
+                        </DialogTrigger.Plain>
+                        <DialogContent className="sm:max-w-xl">
+                          <EventForm
+                            date={new Date(day)}
+                            after={events.at(-1)}
+                            events={events}
+                          />
+                        </DialogContent>
+                      </Dialog>
+                    )}
+                    <Link
+                      href={`/rozpis?v=agenda&date=${format(day, 'yyyy-MM-dd')}`}
+                      className={buttonCls({ display: 'none', variant: 'none' })}
                     >
-                      {events.map((e) => (
-                        <EventButton
-                          key={e.id}
-                          event={e}
-                          viewer={viewerId ? 'auto' : 'neutral'}
-                          viewerId={viewerId}
-                          suffix={
-                            e.type !== 'LESSON' && (
-                              <AttendanceSummary
-                                eventId={e.id}
-                                items={e.attendance}
-                                compact={!!cohortId}
-                                future={new Date(e.since).getTime() > Date.now()}
-                              />
-                            )
-                          }
-                        />
-                      ))}
-                    </div>
-                  )}
+                      <span className="relative inline-block size-5 align-middle">
+                        <List className="size-4!" />
+                        <ArrowRight className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1" />
+                      </span>
+                    </Link>
+                    <Link
+                      href={`/rozpis?v=week&date=${format(day, 'yyyy-MM-dd')}`}
+                      className={buttonCls({ display: 'none', variant: 'none' })}
+                    >
+                      <span className="relative inline-block size-5 align-middle">
+                        <Calendar className="size-4!" />
+                        <ArrowRight className="absolute right-0 bottom-0 size-2.5! rounded-xs bg-neutral-1" />
+                      </span>
+                    </Link>
+                  </div>
                 </div>
-              )}
-            </section>
-          );
-        })}
+
+                {competitions.map((x) => (
+                  <CompetitionEventCard key={x.id} {...x} className="mb-0" />
+                ))}
+                {events.length > 0 && (
+                  <div className={cardCls()}>
+                    {events.map((e) => (
+                      <EventButton
+                        key={e.id}
+                        event={e}
+                        viewer={viewerId ? 'auto' : 'neutral'}
+                        viewerId={viewerId}
+                        suffix={
+                          e.type !== 'LESSON' && (
+                            <AttendanceSummary
+                              eventId={e.id}
+                              items={e.attendance}
+                              compact={!!cohortId}
+                              future={new Date(e.since).getTime() > Date.now()}
+                            />
+                          )
+                        }
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        ))}
       </div>
     </>
   );
 });
-
-function AttendanceSummary({
-  eventId,
-  items = [],
-  compact,
-  future,
-}: {
-  items:
-    Pick<EventRegistrationAttendanceFragment, 'id' | 'status' | 'person'>[] | undefined;
-  compact: boolean;
-  future: boolean;
-  eventId: string;
-}) {
-  if (compact) {
-    return future ? null : (
-      <AttendanceStatsLink
-        eventId={eventId}
-        stats={{
-          total: items.length,
-          attended: items.filter(({ status }) => status === 'ATTENDED').length,
-          notExcused: items.filter(({ status }) => status === 'NOT_EXCUSED').length,
-          unknown: items.filter(({ status }) => !status || status === 'UNKNOWN').length,
-        }}
-      />
-    );
-  }
-  return (
-    <div className="inline-flex flex-wrap items-center justify-end gap-3 text-sm">
-      {items
-        .filter(({ status }) => !future || (status !== null && status !== 'UNKNOWN'))
-        .toSorted((a, b) => compareText(a.person?.name ?? '', b.person?.name ?? ''))
-        .map(({ id, person, status }) => {
-          const Icon = status ? attendanceIcons[status] : null;
-          return (
-            <span
-              key={id}
-              className="inline-flex items-center gap-1 whitespace-nowrap text-neutral-11"
-            >
-              {person?.firstName ?? person?.name}
-              {Icon && <Icon className="size-4 shrink-0" />}
-            </span>
-          );
-        })}
-    </div>
-  );
-}

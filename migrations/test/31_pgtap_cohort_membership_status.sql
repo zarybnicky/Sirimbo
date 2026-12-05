@@ -533,7 +533,6 @@ SELECT tap.ok(
       AND child.registration_period = '(,)'::tstzrange
       AND child.enable_notes = true
       AND child.description = ''
-      AND child.summary = ''
       AND child.files_legacy = ''
       AND 2900002 = any(child.manager_person_ids)
   ),
@@ -744,7 +743,6 @@ SELECT tap.ok(
       AND copy.until = original.until + interval '1 week'
       AND copy.name = original.name
       AND copy.description = original.description
-      AND copy.summary = original.summary
       AND copy.files_legacy = original.files_legacy
       AND EXISTS (
         SELECT 1

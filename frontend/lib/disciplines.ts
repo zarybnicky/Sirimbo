@@ -2,14 +2,17 @@ import type { TrainingDiscipline } from '@/graphql';
 import { z } from 'zod';
 
 export const disciplineSchema = z.enum(['STANDARD', 'LATIN', 'CONDITIONING']);
-export const disciplineOptions: { value: TrainingDiscipline; label: string }[] = [
-  { value: 'STANDARD', label: 'STT' },
-  { value: 'LATIN', label: 'LAT' },
-  { value: 'CONDITIONING', label: 'Kondi' },
-];
+export const disciplines: { [key in TrainingDiscipline]: string } = {
+  STANDARD: 'STT',
+  LATIN: 'LAT',
+  CONDITIONING: 'Kondi',
+};
+export const disciplineOptions: { value: TrainingDiscipline; label: string }[] =
+  Object.entries(disciplines).map(([value, label]) => ({
+    value: value as TrainingDiscipline,
+    label,
+  }));
 
 export function formatDisciplines(values: readonly (TrainingDiscipline | null)[]) {
-  return values
-    .flatMap((value) => disciplineOptions.find((x) => x.value === value)?.label ?? [])
-    .join('/');
+  return values.flatMap((x) => (x ? disciplines[x] : [])).join('/');
 }

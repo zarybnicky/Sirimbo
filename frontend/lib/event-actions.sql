@@ -51,8 +51,7 @@ where source.id = :sourceId!;
 
 /* @name CopyEventMetadata */
 update event copy
-set summary = source.summary,
-    description = source.description,
+set description = source.description,
     cover_image_id = source.cover_image_id
 from unnest(:sourceIds!::bigint[], :copyIds!::bigint[]) mapping(source_id, copy_id)
 join event source on source.id = mapping.source_id

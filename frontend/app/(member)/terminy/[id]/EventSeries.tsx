@@ -3,7 +3,11 @@
 import { formatDisciplines } from '@/lib/disciplines';
 import { DotSeparated } from '@/ui/DotSeparated';
 
-import { EventSeriesDocument, UpdateEventSeriesDocument, type EventSeriesQuery } from '@/graphql/Event';
+import {
+  EventSeriesDocument,
+  type EventSeriesQuery,
+  UpdateEventSeriesDocument,
+} from '@/graphql/Event';
 import { useAuth } from '@/lib/auth';
 import { useActions } from '@/lib/actions';
 import { eventActions } from '@/lib/actions/event';
@@ -19,11 +23,11 @@ import {
   numericDateWithYearFormatter,
   shortTimeFormatter,
 } from '@/ui/format';
-import { AttendanceStatsLink } from '@/ui/AttendanceStats';
 import { EntityLink } from '@/ui/EntityLink';
 import Link from 'next/link';
 import React from 'react';
 import { useQuery } from 'urql';
+import { AttendanceStatsLink } from '@/ui/EventAttendance.tsx';
 
 type SeriesEvent = NonNullable<EventSeriesQuery['eventSeries']>['eventsList'][number];
 type Detail = {
@@ -128,7 +132,10 @@ export function EventSeries({
             value={series.name}
             placeholder="(Bez názvu)"
             trim
-            editable={auth.isAdmin || series.eventsList.some((event) => auth.canManageEvent(event))}
+            editable={
+              auth.isAdmin ||
+              series.eventsList.some((event) => auth.canManageEvent(event))
+            }
           />
         }
         breadcrumbLabel={formatEventSeriesType(series.eventsList)}
@@ -235,11 +242,13 @@ function EventRow({
       </DotSeparated>
 
       {auth.canManageEvent(event) &&
-        (!event.isCancelled || event.stats.attended > 0 || event.stats.notExcused > 0) && (
-        <div className="col-start-4 row-start-1">
-          <AttendanceStatsLink eventId={event.id} stats={event.stats} />
-        </div>
-      )}
+        (!event.isCancelled ||
+          event.stats.attended > 0 ||
+          event.stats.notExcused > 0) && (
+          <div className="col-start-4 row-start-1">
+            <AttendanceStatsLink eventId={event.id} stats={event.stats} />
+          </div>
+        )}
     </div>
   );
 }

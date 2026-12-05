@@ -29,8 +29,6 @@ const Form = z.object({
   lessonCounts: z.array(z.number().min(0)),
 });
 
-type FormValues = z.infer<typeof Form>;
-
 export function EventRegistrationForm({
   event,
   participant,
@@ -49,7 +47,8 @@ export function EventRegistrationForm({
   const registration = 'lessonRequestsList' in participant ? participant : undefined;
   const { personId, coupleId } = participant;
   const enableDetails = event.type !== 'LESSON' && event.type !== 'GROUP';
-  const readOnly = !event.registrationInfo.registrationOpen && !auth.canManageEvent(event);
+  const readOnly =
+    !event.registrationInfo.registrationOpen && !auth.canManageEvent(event);
   const requestCounts = Object.fromEntries(
     registration?.lessonRequestsList.map((x) => [x.trainerId, x.lessonCount]) ?? [],
   );
@@ -60,7 +59,7 @@ export function EventRegistrationForm({
     : [];
   const showNotes = enableDetails && (event.enableNotes || !!registration?.note);
   const hasFields = showNotes || lessonTrainers.length > 0;
-  const { control, handleSubmit } = useForm<FormValues>({
+  const { control, handleSubmit } = useForm<z.infer<typeof Form>>({
     resolver: zodResolver(Form),
     defaultValues: {
       note: registration?.note ?? '',
@@ -68,7 +67,7 @@ export function EventRegistrationForm({
     },
   });
 
-  const save = async (values: FormValues) => {
+  const save = async (values: z.infer<typeof Form>) => {
     const result = await setRegistration({
       input: {
         eventId: event.id,

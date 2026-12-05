@@ -136,7 +136,7 @@ export function EventForm(input: EventFormProps) {
       type: type ?? 'LESSON',
       since: '',
       until: '',
-      summary: null,
+      description: null,
       capacity: 0,
       capacityUnit: 'REGISTRATIONS',
       shareToken: null,
