@@ -11,12 +11,12 @@ import {
 } from '@/ui/dropdown';
 import { MembershipApplicationForm } from '@/ui/forms/MembershipApplicationForm';
 import { PageHeader } from '@/ui/PageHeader';
-import { PersonView } from '@/ui/PersonView';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import { Check, ChevronDown } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import { useCallback } from 'react';
 import { useQuery } from 'urql';
+import { PersonView } from '@/app/(member)/clenove/[id]/PersonView.tsx';
 
 export function Profile() {
   const auth = useAuth();

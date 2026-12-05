@@ -90,22 +90,19 @@ export default React.memo(function TimeGrid({
   const allDayEvents = React.useMemo(
     () =>
       events.filter(
-        (event) =>
-          event.kind === 'birthday' ||
-          (event.kind === 'event' && event.instance.type === 'CAMP'),
+        (x) =>
+          x.kind === 'birthday' || (x.kind === 'event' && x.instance.type === 'CAMP'),
       ),
     [events],
   );
   const timedEvents = React.useMemo(
     () =>
       events.filter(
-        (event) =>
-          event.kind !== 'birthday' &&
-          (event.kind !== 'event' || event.instance.type !== 'CAMP'),
+        (x) =>
+          x.kind !== 'birthday' && (x.kind !== 'event' || x.instance.type !== 'CAMP'),
       ),
     [events],
   );
-  const hasAllDayEvents = allDayEvents.length > 0;
 
   const grid = React.useMemo(
     () => buildGrid(range, resources, timedEvents, backgroundEvents),
@@ -121,13 +118,12 @@ export default React.memo(function TimeGrid({
         );
         if (columns.length === 0) return [];
 
-        const allDayRange = columns.map(({ date }) => date);
         return [
           {
             resource,
             rIdx,
             columns,
-            allDayRange,
+            allDayRange: columns.map(({ date }) => date),
             allDayEvents: allDayEvents.filter((event) =>
               columns.some(({ date }) => eventInRange(event, { start: date, end: date })),
             ),
@@ -159,8 +155,8 @@ export default React.memo(function TimeGrid({
             ? columns
             : [{ resource: undefined, events: [], backgroundEvents: [] }],
         allDayRange: [date],
-        allDayEvents: allDayEvents.filter((event) =>
-          eventInRange(event, { start: date, end: date }),
+        allDayEvents: allDayEvents.filter((x) =>
+          eventInRange(x, { start: date, end: date }),
         ),
       };
     });
@@ -193,7 +189,7 @@ export default React.memo(function TimeGrid({
                     <DayButton key={+date} today={today} date={date} />
                   ))}
                 </div>
-                {hasAllDayEvents && (
+                {allDayEvents.length > 0 && (
                   <AllDayEventLane range={allDayRange} events={allDayEvents} />
                 )}
               </div>
@@ -214,7 +210,7 @@ export default React.memo(function TimeGrid({
                     </div>
                   ))}
                 </div>
-                {hasAllDayEvents && (
+                {allDayEvents.length > 0 && (
                   <AllDayEventLane range={allDayRange} events={allDayEvents} />
                 )}
               </div>

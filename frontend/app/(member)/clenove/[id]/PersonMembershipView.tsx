@@ -24,7 +24,7 @@ import { userProxyActions } from '@/lib/actions/userProxy';
 import { ActionRow } from '@/ui/ActionRow';
 import { ActionGroup } from '@/ui/ActionGroup';
 import { accessCredentialActions } from '@/lib/actions/accessCredential';
-import { EntityLink } from './EntityLink';
+import { EntityLink } from '@/ui/EntityLink';
 
 export const PersonMembershipView = memo(function PersonMembershipView({
   item,

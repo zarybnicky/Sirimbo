@@ -1,9 +1,9 @@
 import { PersonMembershipsDocument } from '@/graphql/Person';
 import { executeGraphql } from '@/lib/server/graphql';
-import { PersonView } from '@/ui/PersonView';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { PersonView } from './PersonView';
 
 type Props = {
   params: Promise<{ id: string }>;

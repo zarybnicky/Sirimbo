@@ -1,14 +1,14 @@
 import { memo } from 'react';
 import type { EventWithAttendanceQuery } from '@/graphql/Event';
-import { useActionMap } from '@/lib/actions';
-import { eventRegistrationActions } from '@/lib/actions/event';
-import { ActionGroup } from '@/ui/ActionGroup';
-import { EventAttendance } from '@/ui/EventAttendance';
-import { Table } from '@/ui/Table';
-import { formatDateOnly } from '@/ui/format';
-import { EntityLink } from '@/ui/EntityLink';
 import { useAuth } from '@/lib/auth';
 import { compareText } from '@/lib/compare';
+import { useActionMap } from '@/lib/actions';
+import { eventRegistrationActions } from '@/lib/actions/event';
+import { Table } from '@/ui/Table';
+import { ActionGroup } from '@/ui/ActionGroup';
+import { EntityLink } from '@/ui/EntityLink';
+import { formatDateOnly } from '@/ui/format';
+import { EventAttendance } from '@/ui/EventAttendance';
 
 export const EventRegistrations = memo(function EventRegistrations({
   event,
@@ -87,8 +87,7 @@ export const EventRegistrations = memo(function EventRegistrations({
                 )}
                 {canEditAttendance && event.seriesInfo && event.seriesInfo.length > 1 && (
                   <div className="text-xs text-neutral-9">
-                    Poslední účast:{' '}
-                    {formatDateOnly(x.lastAttended) || '-'}
+                    Poslední účast: {formatDateOnly(x.lastAttended) || '-'}
                   </div>
                 )}
                 {auth.canManageEvent(event) && (

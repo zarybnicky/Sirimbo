@@ -45,13 +45,13 @@ export function AccessEventList({ locationId }: { locationId?: string }) {
             </b>
             {event.person ? (
               <EntityLink type="person" entity={event.person} />
-            ) : event.code !== '00000000' ? (
+            ) : event.code === '00000000' ? (
+              <PowerIcon className="inline size-3 -mt-0.75 text-accent-11" />
+            ) : (
               <>
                 {mifareCodeToLabel(event.code)}
                 <code className="ml-2 text-neutral-11">{event.code}</code>
               </>
-            ) : (
-              <PowerIcon className="inline size-3 -mt-0.75 text-accent-11" />
             )}
           </span>
           <DotSeparated className="ml-auto text-neutral-11 tabular-nums">

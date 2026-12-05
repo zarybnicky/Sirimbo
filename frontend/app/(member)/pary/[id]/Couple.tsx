@@ -37,8 +37,6 @@ export function Couple({
     parseAsString.withOptions({ history: 'push' }),
   );
 
-  const personIds = [item.manId, item.womanId];
-
   return (
     <>
       <PageHeader
@@ -98,7 +96,7 @@ export function Couple({
 
       <TabMenu selected={tab} onSelect={setTab}>
         <Tab id="activity" title="Tréninky">
-          <ActivityList personIds={personIds} />
+          <ActivityList personIds={[item.manId, item.womanId]} />
         </Tab>
 
         <Tab id="fed" title="Soutěže">

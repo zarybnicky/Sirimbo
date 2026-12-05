@@ -1,10 +1,8 @@
 'use client';
 
-import { DotSeparated } from '@/ui/DotSeparated';
-
 import {
   PersonMembershipsDocument,
-  type PersonMembershipsQuery,
+  PersonMembershipsQuery,
   UpdatePersonDocument,
 } from '@/graphql/Person';
 import { useActions } from '@/lib/actions';
@@ -13,21 +11,22 @@ import { useAuth } from '@/lib/auth';
 import { ActivityList } from '@/ui/ActivityList';
 import { CompetitionHistory } from '@/ui/Competitions';
 import { formatAgeGroup, formatClass, getBestCstsProgress } from '@/ui/csts';
+import { DotSeparated } from '@/ui/DotSeparated';
+import { EditableImage } from '@/ui/EditableImage';
 import { EntityLink } from '@/ui/EntityLink';
 import { FederationCategoryProgress } from '@/ui/FederationCategoryProgress';
 import { FederationRankings } from '@/ui/FederationRankings';
 import { PageHeader } from '@/ui/PageHeader';
-import { EditableImage } from '@/ui/EditableImage';
 import { PersonActivityBadges } from '@/ui/PersonActivityBadges';
-import { PersonMembershipView } from '@/ui/PersonMembershipView';
-import { PersonPaymentsView } from '@/ui/PersonPaymentsView';
-import { PersonWorkReportView } from '@/ui/PersonWorkReportView';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import { SiFacebook, SiInstagram } from '@icons-pack/react-simple-icons';
 import { Globe, Music2 } from 'lucide-react';
 import { parseAsString, useQueryState } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
+import { PersonMembershipView } from './PersonMembershipView';
+import { PersonPaymentsView } from './PersonPaymentsView';
+import { PersonWorkReportView } from './PersonWorkReportView';
 
 export const PersonView = React.memo(function PersonView({
   initialPerson,
@@ -50,8 +49,7 @@ export const PersonView = React.memo(function PersonView({
   );
 
   const item = data?.person ?? initialPerson;
-  const isAdminOrCurrentPerson =
-    auth.isMyPerson(id) || auth.canManagePerson(item);
+  const isAdminOrCurrentPerson = auth.isMyPerson(id) || auth.canManagePerson(item);
 
   const actions = useActions(personActions, item);
   const sttProgress = getBestCstsProgress(
@@ -80,9 +78,7 @@ export const PersonView = React.memo(function PersonView({
     ).values(),
   ].flatMap((progress) => {
     const competitor = progress[0]?.competitor;
-    return competitor
-      ? { ...competitor, categoryProgressesList: progress }
-      : [];
+    return competitor ? { ...competitor, categoryProgressesList: progress } : [];
   });
 
   const subtitleParts = [

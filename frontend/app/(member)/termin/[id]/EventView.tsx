@@ -12,7 +12,6 @@ import {
 } from '@/graphql/Event';
 import { eventActions } from '@/lib/actions/event';
 import { useActions } from '@/lib/actions';
-import { EventRegistrations } from '@/ui/EventRegistrations';
 import { Layout } from '@/ui/Layout';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import { PageHeader } from '@/ui/PageHeader';
@@ -35,6 +34,7 @@ import { ListFormat } from '@/ui/ListFormat';
 import { EntityLink, getEntityLink } from '@/ui/EntityLink';
 import { DotSeparated } from '@/ui/DotSeparated';
 import { useListHref } from '@/ui/ListItem';
+import { EventRegistrations } from './EventRegistrations';
 
 export function EventView({
   initialEvent,
