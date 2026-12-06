@@ -41,10 +41,11 @@ export type EditorProps = {
   onBlur?: () => void;
   value: string;
   enableImageUpload?: boolean;
+  readOnly?: boolean;
 };
 
 export default function Editor(props: EditorProps) {
-  const { name, onChange, onBlur, value, enableImageUpload = false } = props;
+  const { name, onChange, onBlur, value, enableImageUpload = false, readOnly } = props;
 
   const [editor, setEditor] = React.useState<ClassicEditor | null>(null);
   const [libraryOpen, setLibraryOpen] = React.useState(false);
@@ -80,6 +81,7 @@ export default function Editor(props: EditorProps) {
       <input type="hidden" name={name} value={value} />
       <CKEditor
         editor={ClassicEditor}
+        disabled={readOnly}
         config={{
           licenseKey: 'GPL',
           plugins: [

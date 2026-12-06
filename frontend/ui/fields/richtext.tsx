@@ -20,6 +20,7 @@ type RichTextEditorProps<T extends FieldValues> = {
   label?: React.ReactNode;
   helperText?: React.ReactNode;
   enableImageUpload?: boolean;
+  readOnly?: boolean;
 };
 
 export function RichTextEditor<T extends FieldValues>({
@@ -29,6 +30,7 @@ export function RichTextEditor<T extends FieldValues>({
   className,
   helperText,
   enableImageUpload,
+  readOnly,
 }: RichTextEditorProps<T>) {
   const { field, fieldState } = useController({ name, control });
 
@@ -42,6 +44,7 @@ export function RichTextEditor<T extends FieldValues>({
           onBlur={field.onBlur}
           value={field.value ?? ''}
           enableImageUpload={enableImageUpload}
+          readOnly={readOnly}
         />
         {fieldState.error && <FieldErrorIcon />}
       </div>

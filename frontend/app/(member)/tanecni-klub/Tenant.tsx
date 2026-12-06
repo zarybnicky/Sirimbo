@@ -2,7 +2,7 @@
 
 import { TrainerActivity } from './TrainerActivity';
 import { MembershipApplicationsDocument } from '@/graphql/MembershipApplication';
-import { TenantDocument } from '@/graphql/Tenant';
+import { TenantDocument, UpdateTenantDocument } from '@/graphql/Tenant';
 import { useActionMap, useActions } from '@/lib/actions';
 import { locationActions } from '@/lib/actions/location';
 import { tenantActions } from '@/lib/actions/tenant';
@@ -10,13 +10,13 @@ import { useAuth } from '@/lib/auth';
 import { ActionRow } from '@/ui/ActionRow';
 import { DefinitionList } from '@/ui/DefinitionList';
 import { Dialog, DialogContent, DialogTrigger } from '@/ui/dialog';
+import { EditableTextArea } from '@/ui/EditableTextArea';
 import { formatAddress, numericFullFormatter } from '@/ui/format';
 import { LocationForm } from '@/ui/forms/LocationForm';
 import { MembershipApplicationForm } from '@/ui/forms/MembershipApplicationForm';
 import Image from '@/ui/Image';
 import { PageHeader } from '@/ui/PageHeader';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
-import { RichTextView } from '@/ui/RichTextView';
 import { badgeCls, buttonCls } from '@/ui/style';
 import { InfoIcon, PinIcon } from 'lucide-react';
 import Link from 'next/link';
@@ -85,12 +85,16 @@ export function Tenant() {
         )}
       </PageHeader>
 
-      <h2 className="mt-3 mb-1 text-lg font-bold">O klubu</h2>
-      {tenant.description?.trim() ? (
-        <RichTextView value={tenant.description} />
-      ) : auth.isAdmin ? (
-        <p className="text-sm text-neutral-10">(Nevyplněno)</p>
-      ) : null}
+      <EditableTextArea
+        heading={<h2 className="text-lg font-bold">O klubu</h2>}
+        mutation={UpdateTenantDocument}
+        id={tenant.id}
+        field="description"
+        value={tenant.description}
+        editable={auth.canManageTenant({ tenantId: tenant.id })}
+        placeholder={auth.isAdmin ? '(Nevyplněno)' : ''}
+        keepEmptyString
+      />
 
       {!!applications?.membershipApplicationsList?.length && (
         <h2 className="mt-3 mb-1 text-lg font-bold">Přihlášky k členství</h2>
