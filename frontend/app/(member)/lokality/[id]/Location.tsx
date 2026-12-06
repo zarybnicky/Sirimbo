@@ -1,14 +1,14 @@
 'use client';
 
-import { LocationDocument, type LocationFragment } from '@/graphql/Location';
+import { LocationDocument, type LocationFragment, UpdateLocationDocument } from '@/graphql/Location';
 import type { EventWithTrainerFragment } from '@/graphql/Event';
 import { useActions } from '@/lib/actions';
 import { locationActions } from '@/lib/actions/location';
 import { AccessEventList } from '@/ui/AccessEventList';
+import { EditableTextArea } from '@/ui/EditableTextArea';
 import { EventButton } from '@/ui/EventButton';
 import { LocationMap } from './LocationMap.tsx';
 import { LocationAddress } from './LocationAddress.tsx';
-import { RichTextView } from '@/ui/RichTextView';
 import { badgeCls } from '@/ui/style';
 import { PageHeader } from '@/ui/PageHeader';
 import { Tab, TabMenu } from '@/ui/TabMenu';
@@ -110,7 +110,17 @@ export function Location({
             </>
           )}
 
-          <h2 className="mt-4 mb-2 text-lg font-bold">O místu</h2>
+          <EditableTextArea
+            className="mt-4 mb-2"
+            heading={<h2 className="text-lg font-bold">O místu</h2>}
+            mutation={UpdateLocationDocument}
+            id={location.id}
+            field="description"
+            value={location.description}
+            editable={auth.isAdmin}
+            placeholder="(Nevyplněno)"
+            keepEmptyString
+          />
           <div
             className={
               location.latitude && location.longitude
@@ -123,19 +133,12 @@ export function Location({
                 map={{ lat: location.latitude, lng: location.longitude, zoom: 14 }}
               />
             )}
-            <div>
-              {location.description?.trim() ? (
-                <RichTextView className="mb-2" value={location.description} />
-              ) : (
-                <p className="text-sm mb-2 text-neutral-10">(Nevyplněno)</p>
-              )}
-              <LocationAddress
-                address={location.address}
-                latitude={location.latitude}
-                longitude={location.longitude}
-                showMissingAddress={auth.isAdmin}
-              />
-            </div>
+            <LocationAddress
+              address={location.address}
+              latitude={location.latitude}
+              longitude={location.longitude}
+              showMissingAddress={auth.isAdmin}
+            />
           </div>
 
           <h2 className="mt-4 mb-2 text-lg font-bold">Fotografie</h2>

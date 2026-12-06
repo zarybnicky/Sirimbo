@@ -1,34 +1,34 @@
 import {
   createEventDefaults,
-  type CreateEventDefaults,
   editEventDefaults,
   splitIntoLessonRanges,
+  type CreateEventDefaults,
 } from '@/calendar/eventDefaults';
-import { type EventWithTrainerFragment, SaveEventsDocument } from '@/graphql/Event';
+import { eventTypes, formPreviewAtom } from '@/calendar/state';
+import { SaveEventsDocument, type EventWithTrainerFragment } from '@/graphql/Event';
 import { useAuth, useTenantConfig } from '@/lib/auth';
 import { keyIsNonNull } from '@/lib/truthyFilter';
 import { Checkbox, CheckboxField } from '@/ui/fields/checkbox';
 import { ComboboxButton } from '@/ui/fields/Combobox';
 import { RadioGroupField } from '@/ui/fields/RadioGroupField.tsx';
-import { EventDisciplinesField } from './DisciplinesField';
 import { TextField } from '@/ui/fields/text';
 import { FormError, useFormResult } from '@/ui/form';
 import { formatEventName, formatEventType, shortTimeFormatter } from '@/ui/format';
 import { SubmitButton } from '@/ui/submit';
 import { zodResolver } from '@hookform/resolvers/zod';
-import React from 'react';
 import { useSetAtom } from 'jotai';
-import { eventTypes, formPreviewAtom } from '@/calendar/state';
+import React from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useMutation } from 'urql';
-import { EventOverlapWarning, useEventOverlaps } from './useEventOverlaps';
 import { DateTimeRangeField } from './DateTimeRangeField';
-import { InstanceListField } from './InstanceListField.tsx';
+import { EventDisciplinesField } from './DisciplinesField';
+import { InstanceListField } from './InstanceListField';
 import { LocationField } from './LocationField';
-import { ParticipantListField } from './ParticipantListField.tsx';
-import { TrainerListField } from './TrainerListField.tsx';
+import { ParticipantListField } from './ParticipantListField';
+import { TrainerListField } from './TrainerListField';
+import { EventFormSchema, type EventFormInput, type EventFormType } from './types';
 import { useEventFormOptions } from './useEventFormOptions';
-import { type EventFormInput, EventFormSchema, type EventFormType } from './types';
+import { EventOverlapWarning, useEventOverlaps } from './useEventOverlaps';
 
 const eventTypeOptions = eventTypes.map((type) => ({
   id: type,

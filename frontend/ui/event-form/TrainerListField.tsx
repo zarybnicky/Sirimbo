@@ -5,7 +5,7 @@ import { TextField } from '@/ui/fields/text';
 import { Checkbox } from '@/ui/fields/checkbox';
 import { useController, useFieldArray, useWatch } from 'react-hook-form';
 import type { EventFormControl } from '@/ui/event-form/types';
-import { EventOverlapWarning } from '@/ui/event-form/useEventOverlaps.tsx';
+import { EventOverlapWarning } from '@/ui/event-form/useEventOverlaps';
 
 export type EventTrainerOption = {
   id: string;

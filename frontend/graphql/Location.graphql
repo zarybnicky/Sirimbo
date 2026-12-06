@@ -67,6 +67,15 @@ query Location(
   }
 }
 
+mutation UpdateLocation($id: BigInt!, $patch: LocationPatch!) {
+  updateLocation(input: { id: $id, patch: $patch }) {
+    location {
+      id
+      description
+    }
+  }
+}
+
 mutation UpsertLocation($input: UpsertLocationInput!) {
   upsertLocation(input: $input) {
     result {

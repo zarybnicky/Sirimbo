@@ -4,8 +4,7 @@ import { addMinutes, addWeeks } from 'date-fns';
 import { Plus, X } from 'lucide-react';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import { DateTimeRangeField } from './DateTimeRangeField';
-import React from 'react';
-import { EventOverlapWarning } from '@/ui/event-form/useEventOverlaps.tsx';
+import { EventOverlapWarning } from '@/ui/event-form/useEventOverlaps';
 
 export function InstanceListField({
   control,
