@@ -92,7 +92,7 @@ export function Tenant() {
         field="description"
         value={tenant.description}
         editable={auth.canManageTenant({ tenantId: tenant.id })}
-        placeholder={auth.isAdmin ? '(Nevyplněno)' : ''}
+        placeholder="(Nevyplněno)"
         keepEmptyString
       />
 

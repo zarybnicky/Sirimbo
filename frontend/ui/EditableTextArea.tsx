@@ -91,6 +91,9 @@ export function EditableTextArea<Result, Patch extends object>({
     );
   }
 
+  const hasContent = Boolean(saved.value?.trim()) && saved.value !== '[]';
+  if (!editable && !hasContent) return null;
+
   return (
     <section className={className}>
       <header className="mb-1 flex flex-wrap items-center gap-2">
@@ -108,7 +111,7 @@ export function EditableTextArea<Result, Patch extends object>({
           </button>
         )}
       </header>
-      {saved.value?.trim() && saved.value !== '[]' ? (
+      {hasContent ? (
         <RichTextView value={saved.value} />
       ) : placeholder ? (
         <p className="text-sm text-neutral-10">{placeholder}</p>

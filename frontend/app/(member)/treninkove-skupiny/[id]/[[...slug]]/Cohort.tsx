@@ -11,10 +11,10 @@ import { useQuery } from 'urql';
 import { cohortActions } from '@/lib/actions/cohort';
 import { cohortMembershipActions } from '@/lib/actions/cohortMembership';
 import { useActionMap, useActions } from '@/lib/actions';
-import { RichTextView } from '@/ui/RichTextView';
 import { formatAgeGroup, formatClass, getBestCstsProgress } from '@/ui/csts';
 import { PageHeader } from '@/ui/PageHeader';
 import { EditableImage } from '@/ui/EditableImage';
+import { EditableTextArea } from '@/ui/EditableTextArea';
 import { PersonActivityBadges } from '@/ui/PersonActivityBadges';
 import { PeopleAccessOverview } from '@/ui/PeopleAccessOverview';
 import React from 'react';
@@ -60,10 +60,6 @@ export function Cohort({
   });
   const cohort = data?.cohort ?? initialCohort;
   const memberCount = data?.cohort?.cohortMembershipsList?.length ?? initialMemberCount;
-  const description = React.useMemo(
-    () => cohort.description?.replaceAll('&nbsp;', ' ').replaceAll('<br /> ', ''),
-    [cohort.description],
-  );
   const actions = useActions(cohortActions, cohort);
 
   return (
@@ -75,7 +71,7 @@ export function Cohort({
             id={cohort.id}
             field="imageId"
             value={cohort.image}
-            editable={actions.some((action) => action.id === 'cohort.edit')}
+            editable={auth.isAdmin}
           />
         }
         title={cohort.name}
@@ -94,7 +90,16 @@ export function Cohort({
 
       <TabMenu selected={tab} onSelect={setTab}>
         <Tab id="members" title="Info">
-          <RichTextView value={description} />
+          <EditableTextArea
+            heading={<h2 className="text-lg font-semibold">O skupině</h2>}
+            mutation={UpdateCohortDocument}
+            id={cohort.id}
+            field="description"
+            value={cohort.description}
+            editable={auth.isAdmin}
+            placeholder="(Nevyplněno)"
+            keepEmptyString
+          />
           {(auth.isMember || auth.isTrainer) && <CohortMembers cohortId={cohort.id} />}
         </Tab>
         <Tab id="activity" title="Tréninky" requireMember>
