@@ -241,14 +241,11 @@ function EventRow({
         ))}
       </DotSeparated>
 
-      {auth.canManageEvent(event) &&
-        (!event.isCancelled ||
-          event.stats.attended > 0 ||
-          event.stats.notExcused > 0) && (
-          <div className="col-start-4 row-start-1">
-            <AttendanceStatsLink eventId={event.id} stats={event.stats} />
-          </div>
-        )}
+      {auth.canManageEvent(event) && !event.isCancelled && (
+        <div className="col-start-4 row-start-1">
+          <AttendanceStatsLink eventId={event.id} stats={event.stats} />
+        </div>
+      )}
     </div>
   );
 }

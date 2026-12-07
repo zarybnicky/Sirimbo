@@ -46,7 +46,8 @@ function partitionActions<Id extends string>(
   if (variant === 'row') {
     return {
       primary: [],
-      buckets: menuActions.length > 0 ? [{ key: 'more' as const, items: menuActions }] : [],
+      buckets:
+        menuActions.length > 0 ? [{ key: 'more' as const, items: menuActions }] : [],
     };
   }
 
@@ -146,7 +147,7 @@ export function ActionGroup<Id extends string = string>({
 
   return (
     <div
-      className={cn('inline-flex items-center gap-2', className)}
+      className={cn('inline-flex items-stretch gap-2', className)}
       onClick={(e) => {
         if (e.currentTarget.contains(e.target as Node)) e.stopPropagation();
       }}

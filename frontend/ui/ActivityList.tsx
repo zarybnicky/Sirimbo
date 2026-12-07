@@ -39,7 +39,6 @@ import {
 import * as React from 'react';
 import { Dialog, DialogContent, DialogTrigger } from './dialog';
 import { EventForm } from './event-form/EventForm';
-import { AttendanceSummary } from '@/ui/EventAttendance.tsx';
 
 const monthView = {
   ...CalendarViews.month,
@@ -288,16 +287,7 @@ export const ActivityList = React.memo(function ActivityList({
                         event={e}
                         viewer={viewerId ? 'auto' : 'neutral'}
                         viewerId={viewerId}
-                        suffix={
-                          e.type !== 'LESSON' && (
-                            <AttendanceSummary
-                              eventId={e.id}
-                              items={e.attendance}
-                              compact={!!cohortId}
-                              future={new Date(e.since).getTime() > Date.now()}
-                            />
-                          )
-                        }
+                        attendance={cohortId ? 'compact' : e.attendance}
                       />
                     ))}
                   </div>

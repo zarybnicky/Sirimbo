@@ -122,14 +122,7 @@ export function EventView({
           }
           breadcrumbs={[
             { title: 'Události', href: useListHref('/akce', ['listSearch', 'tab']) },
-            ...(event.parentId
-              ? [
-                  getEntityLink('event', {
-                    id: event.parentId,
-                    name: event.parent?.name ?? 'Soustředění',
-                  }),
-                ]
-              : []),
+            ...(event.parent ? [getEntityLink('event', event.parent)] : []),
             ...(event.seriesId
               ? [
                   {

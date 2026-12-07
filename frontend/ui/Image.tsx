@@ -11,18 +11,8 @@ function fileImageLoader({ src, width }: ImageLoaderProps) {
 
 export default function Image({
   src,
-  loader,
+  loader = typeof src === 'string' && src.startsWith('/f/') ? fileImageLoader : undefined,
   ...props
 }: ComponentProps<typeof NextImage>) {
-  return (
-    <NextImage
-      {...props}
-      src={src}
-      // File requests need the browser's session and tenant cookies.
-      loader={
-        loader ??
-        (typeof src === 'string' && src.startsWith('/f/') ? fileImageLoader : undefined)
-      }
-    />
-  );
+  return <NextImage {...props} src={src} loader={loader} />;
 }

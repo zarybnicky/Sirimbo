@@ -1,5 +1,8 @@
 import { formatDisciplines } from '@/lib/disciplines';
-import type { EventWithTrainerFragment } from '@/graphql/Event';
+import type {
+  EventRegistrationAttendanceFragment,
+  EventWithTrainerFragment,
+} from '@/graphql/Event';
 import { EventSummary } from '@/ui/EventSummary';
 import { cn } from '@/lib/cn';
 import {
@@ -12,8 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import { useAuth } from '@/lib/auth';
 import { differenceInMinutes } from 'date-fns';
 import { EventConflictsBadge } from '@/calendar/EventConflictsBadge';
-import * as React from 'react';
-import { AttendanceStatsLink } from '@/ui/EventAttendance.tsx';
+import { AttendanceStatsLink, AttendanceSummary } from '@/ui/EventAttendance.tsx';
 
 export function EventButton({
   event,
@@ -22,15 +24,14 @@ export function EventButton({
   viewerId,
   showDate,
   attendance,
-  suffix,
 }: {
   event: EventWithTrainerFragment;
   id?: string;
   showDate?: boolean;
   viewer: EventViewer | 'auto';
   viewerId?: string;
-  attendance?: 'inline';
-  suffix?: React.ReactNode;
+  attendance?:
+    'compact' | Pick<EventRegistrationAttendanceFragment, 'id' | 'status' | 'person'>[];
 }) {
   const auth = useAuth();
   const start = new Date(event.since);
@@ -84,13 +85,17 @@ export function EventButton({
             <div className={cn('min-w-0 grow', event.isCancelled ? 'line-through' : '')}>
               {name}
             </div>
-            {suffix ? <div className="shrink-0">{suffix}</div> : null}
             <EventConflictsBadge eventId={event.id} className="text-accent-11" />
-            {attendance === 'inline' &&
-              event.type === 'GROUP' &&
-              auth.canManageEvent(event) && (
+            {event.type !== 'LESSON' &&
+              (attendance === 'compact' ? (
                 <AttendanceStatsLink eventId={event.id} stats={event.stats} />
-              )}
+              ) : Array.isArray(attendance) ? (
+                <AttendanceSummary
+                  items={attendance}
+                  // eslint-disable-next-line react-hooks/purity
+                  future={new Date(event.since).getTime() > Date.now()}
+                />
+              ) : null)}
             {duration < 210 && <div className="text-neutral-11">{duration}&apos;</div>}
           </div>
         </PopoverTrigger>

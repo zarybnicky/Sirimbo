@@ -77,22 +77,11 @@ export function EventAttendance({
     </div>
   );
 }
-export function AttendanceStats({
-  stats,
-  className,
-}: {
-  stats: EventWithTrainerFragment['stats'];
-  className?: string;
-}) {
+
+export function AttendanceStats({ stats }: { stats: EventWithTrainerFragment['stats'] }) {
   return (
-    <span
-      className={cn(
-        'inline-flex h-5 shrink-0 overflow-hidden rounded-lg border border-neutral-6 bg-neutral-1 text-[11px] font-medium leading-3 tabular-nums',
-        className,
-      )}
-    >
+    <span className="h-full flex shrink-0 overflow-hidden bg-neutral-1 text-[11px] font-medium leading-3 tabular-nums">
       <span
-        title="zúčastnilo se"
         className={cn(
           'inline-flex min-w-7 items-center justify-center gap-0.5 border-l border-neutral-6 px-1 first:border-l-0',
           'bg-green-3 text-green-11',
@@ -102,7 +91,6 @@ export function AttendanceStats({
         <span>{stats.attended}</span>
       </span>
       <span
-        title="nezúčastnilo se"
         className={cn(
           'inline-flex min-w-7 items-center justify-center gap-0.5 border-l border-neutral-6 px-1 first:border-l-0',
           'bg-danger-3 text-danger-11',
@@ -113,7 +101,6 @@ export function AttendanceStats({
       </span>
       {stats.unknown > 0 && (
         <span
-          title="nezadáno"
           className={cn(
             'inline-flex min-w-7 items-center justify-center gap-0.5 border-l border-neutral-6 px-1 first:border-l-0',
             'bg-neutral-2 text-neutral-11',
@@ -130,54 +117,33 @@ export function AttendanceStats({
 export function AttendanceStatsLink({
   eventId,
   stats,
-  className,
 }: {
   eventId: string;
   stats: EventWithTrainerFragment['stats'];
-  className?: string;
 }) {
   return (
     <Link
       href={`/termin/${eventId}?tab=registrations`}
-      className={cn(
-        'inline-flex shrink-0 rounded-lg shadow-sm hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-8',
-        className,
-      )}
+      className={buttonCls({
+        variant: 'outline',
+        size: 'sm',
+        className: 'h-6 p-0 overflow-hidden hover:brightness-90',
+      })}
       onClick={(e) => e.stopPropagation()}
     >
-      <AttendanceStats
-        stats={stats}
-        className="flex h-6 border-accent-7 hover:border-accent-9"
-      />
+      <AttendanceStats stats={stats} />
     </Link>
   );
 }
 
 export function AttendanceSummary({
-  eventId,
   items = [],
-  compact,
   future,
 }: {
   items:
     Pick<EventRegistrationAttendanceFragment, 'id' | 'status' | 'person'>[] | undefined;
-  compact: boolean;
   future: boolean;
-  eventId: string;
 }) {
-  if (compact) {
-    return future ? null : (
-      <AttendanceStatsLink
-        eventId={eventId}
-        stats={{
-          total: items.length,
-          attended: items.filter(({ status }) => status === 'ATTENDED').length,
-          notExcused: items.filter(({ status }) => status === 'NOT_EXCUSED').length,
-          unknown: items.filter(({ status }) => !status || status === 'UNKNOWN').length,
-        }}
-      />
-    );
-  }
   return (
     <div className="inline-flex flex-wrap items-center justify-end gap-3 text-sm">
       {items

@@ -9,6 +9,7 @@ import { ActionGroup } from '@/ui/ActionGroup';
 import { EntityLink } from '@/ui/EntityLink';
 import { formatDateOnly } from '@/ui/format';
 import { EventAttendance } from '@/ui/EventAttendance';
+import { cn } from '@/lib/cn.ts';
 
 export const EventRegistrations = memo(function EventRegistrations({
   event,
@@ -50,7 +51,7 @@ export const EventRegistrations = memo(function EventRegistrations({
         <span key="attendee" className="sr-only">
           Účastník
         </span>,
-        auth.canManageEvent(event) && rows.length > 0 && (
+        auth.canManageEvent(event) && attendees.length > 0 && (
           <div key="attendance" className="flex justify-center gap-2">
             <span className="rounded-full bg-green-3 px-3 py-2 tabular-nums text-sm font-medium text-green-11">
               {attendees.filter((r) => r.status === 'ATTENDED').length}
@@ -69,7 +70,10 @@ export const EventRegistrations = memo(function EventRegistrations({
         >
           <td>
             <div
-              className={`flex items-center gap-3 ${x.parentRegistrationId ? 'pl-8' : 'pl-1'}`}
+              className={cn(
+                'flex items-center gap-3',
+                x.parentRegistrationId ? 'pl-8' : 'pl-1',
+              )}
             >
               <ActionGroup
                 actions={registrationActionMap.get(x.id) ?? []}

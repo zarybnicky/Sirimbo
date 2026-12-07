@@ -106,7 +106,7 @@ export const MyEventsList = React.memo(function MyEventsList() {
       </div>
       <div className="flex flex-wrap flex-col gap-x-2">
         {days.map(({ date, events, competitions, birthdays }) => (
-          <div key={date} className={cardCls({className: 'p-0.5'})}>
+          <div key={date} className={cardCls({ className: 'p-0.5' })}>
             <div className="ml-2 flex justify-between flex-wrap items-center gap-2">
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
                 <h4 className="md:text-lg tracking-tight">
@@ -170,7 +170,7 @@ export const MyEventsList = React.memo(function MyEventsList() {
                   {!!location && location !== previousLocation && (
                     <div className="ml-2.5 mt-1 text-sm text-accent-11">{location}</div>
                   )}
-                  <EventButton event={event} viewer="auto" attendance="inline" />
+                  <EventButton event={event} viewer="auto" attendance={auth.canManageEvent(event) ? 'compact' : undefined} />
                 </React.Fragment>
               );
             })}
