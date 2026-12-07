@@ -22,7 +22,7 @@ function Agenda({ events }: ViewProps): React.ReactNode {
     return [...Map.groupBy(events, (x) => +startOfDay(x.start))]
       .toSorted(([a], [b]) => a - b)
       .map(([date, items]) => {
-        const events = items.filter((x) => x.kind === 'event').map((x) => x.instance);
+        const events = items.filter((x) => x.kind === 'event').map((x) => x.event);
         return {
           date,
           events,
@@ -89,7 +89,7 @@ function Agenda({ events }: ViewProps): React.ReactNode {
               </div>
             )}
             {groups.map((x) => (
-              <GroupLesson key={x.id} instance={x} />
+              <GroupLesson key={x.id} event={x} />
             ))}
             {lessons.map(([ids, items]) => (
               <LessonGroup key={ids} items={items} />
@@ -101,32 +101,30 @@ function Agenda({ events }: ViewProps): React.ReactNode {
   );
 }
 
-function GroupLesson({ instance }: { instance: EventWithTrainerFragment }) {
+function GroupLesson({ event }: { event: EventWithTrainerFragment }) {
   return (
     <div
-      id={`event-${instance.id}`}
+      id={`event-${event.id}`}
       className={cardCls({
         className:
-          'relative group min-w-[200px] w-full sm:w-72 rounded-lg border-accent-7 border' +
-          (instance.targetCohortsList && instance.targetCohortsList.length > 0
-            ? ' pl-5'
-            : ' pl-3'),
+          'relative group min-w-50 w-full sm:w-72 rounded-lg border-accent-7 border' +
+          (!!event.targetCohortsList?.length ? ' pl-5' : ' pl-3'),
       })}
     >
       <EventConflictsBadge
-        eventId={instance.id}
+        eventId={event.id}
         className="absolute right-3 top-3 text-accent-11"
       />
-      {!!instance.targetCohortsList?.length && (
+      {!!event.targetCohortsList?.length && (
         <div className="absolute rounded-l-lg overflow-hidden opacity-80 border-r border-neutral-6 shadow-xs inset-y-0 left-0 flex flex-col">
-          {instance.targetCohortsList
+          {event.targetCohortsList
             .flatMap((x) => x.cohort?.colorRgb || [])
             .map((c) => (
               <div key={c} className="flex-1 w-2" style={{ backgroundColor: c }} />
             ))}
         </div>
       )}
-      <EventSummary event={instance} />
+      <EventSummary event={event} />
     </div>
   );
 }
@@ -163,17 +161,17 @@ function LessonGroup({ items }: { items: EventWithTrainerFragment[] }) {
         )}
       </div>
 
-      {items.map((instance, i) => {
-        const loc = instance.location?.name || instance.locationText;
+      {items.map((event, i) => {
+        const loc = event.location?.name || event.locationText;
         const prev = i === 0 ? null : items.at(i - 1);
         const prevLoc = prev ? prev.location?.name || prev.locationText : null;
 
         return (
-          <React.Fragment key={instance.id}>
+          <React.Fragment key={event.id}>
             {loc !== prevLoc && !!loc && (
               <div className="ml-2.5 not-first:mt-1 text-sm text-accent-11">{loc}</div>
             )}
-            <EventButton id={`event-${instance.id}`} event={instance} viewer="trainer" />
+            <EventButton id={`event-${event.id}`} event={event} viewer="trainer" />
           </React.Fragment>
         );
       })}

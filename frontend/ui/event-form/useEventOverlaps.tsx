@@ -4,7 +4,7 @@ import { AlertTriangle } from 'lucide-react';
 import { unique } from 'remeda';
 import { useQuery } from 'urql';
 
-type DraftInstance = {
+type DraftEvent = {
   since: string;
   until: string;
   itemId?: string | null;
@@ -12,8 +12,8 @@ type DraftInstance = {
   personIds: string[];
 };
 
-export function useEventOverlaps(instances: DraftInstance[], parentId?: string | null) {
-  const active = instances.filter(
+export function useEventOverlaps(drafts: DraftEvent[], parentId?: string | null) {
+  const active = drafts.filter(
     (x) => !x.isCancelled && Date.parse(x.since) < Date.parse(x.until),
   );
   const personIds = unique(active.flatMap((x) => x.personIds)).toSorted();
@@ -31,37 +31,37 @@ export function useEventOverlaps(instances: DraftInstance[], parentId?: string |
     variables: { personIds, range: { start, end } },
     pause: paused,
   });
-  if (paused || fetching || error) return { byPerson: {}, byInstance: [] };
+  if (paused || fetching || error) return { byPerson: {}, byEvent: [] };
 
   const byPerson: Record<string, string[]> = {};
-  const byInstance: string[][] = instances.map(() => []);
+  const byEvent: string[][] = drafts.map(() => []);
 
   for (const event of data?.eventsList ?? []) {
-    if (event.id === parentId || instances.some((x) => x.itemId === event.id)) continue;
+    if (event.id === parentId || drafts.some((x) => x.itemId === event.id)) continue;
     const participants = new Map(
       [...event.eventTrainersList, ...event.registrationsList].flatMap((x) =>
         x.personId ? [[x.personId, x.person?.name] as const] : [],
       ),
     );
 
-    for (const [index, instance] of instances.entries()) {
+    for (const [index, draft] of drafts.entries()) {
       if (
-        !active.includes(instance) ||
-        (instance.itemId && event.parentId === instance.itemId) ||
-        Date.parse(event.since) >= Date.parse(instance.until) ||
-        Date.parse(event.until) <= Date.parse(instance.since)
+        !active.includes(draft) ||
+        (draft.itemId && event.parentId === draft.itemId) ||
+        Date.parse(event.since) >= Date.parse(draft.until) ||
+        Date.parse(event.until) <= Date.parse(draft.since)
       )
         continue;
-      for (const id of new Set(instance.personIds)) {
+      for (const id of new Set(draft.personIds)) {
         const name = participants.get(id);
         if (!name) continue;
         const line = `${name}: ${formatEventName(event)} (${dateTimeFormatter.formatRange(new Date(event.since), new Date(event.until))})`;
         (byPerson[id] ??= []).push(line);
-        byInstance[index]!.push(line);
+        byEvent[index]!.push(line);
       }
     }
   }
-  return { byPerson, byInstance };
+  return { byPerson, byEvent };
 }
 
 export function EventOverlapWarning({ lines }: { lines?: string[] }) {

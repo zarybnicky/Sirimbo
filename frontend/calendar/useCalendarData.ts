@@ -1,6 +1,6 @@
 import { federationCalendarDays } from './competitions';
 import { addDays, format, startOfDay } from 'date-fns';
-import type { CompetitionParticipantCondition } from '@/graphql';
+import type { CalendarFilterInput, CompetitionParticipantCondition } from '@/graphql';
 import {
   CalendarDataDocument,
   type CalendarDataQueryVariables,
@@ -9,9 +9,9 @@ import {
 import React from 'react';
 import { useClient, useQuery } from 'urql';
 import {
-  type CalendarClubEvent,
-  type CalendarCompetitionEvent,
+  type CalendarCompetition,
   type CalendarEvent,
+  type CalendarItem,
   type CalendarTrainer,
   type DateRange,
   type Resource,
@@ -73,31 +73,22 @@ export type CalendarFilters = {
 
 const competitionResource: Resource = {
   type: 'competition',
-  resourceTitle: 'Soutěže',
+  name: 'Soutěže',
 };
-
-const calendarDay = (date: string) => ({
-  start: new Date(`${date}T00:00:00`),
-  end: new Date(`${date}T23:59:00`),
-});
 
 function prepareVariables(
   range: DateRange,
-  variables: CalendarDataQueryVariables,
+  variables: Partial<CalendarDataQueryVariables>,
 ): CalendarDataQueryVariables {
   const start = startOfDay(range.since);
   const end = addDays(startOfDay(range.until), 1);
-  const overlaps = { start: start.toISOString(), end: end.toISOString() };
-  const dates = {
-    since: format(start, 'yyyy-MM-dd'),
-    until: format(end, 'yyyy-MM-dd'),
-  };
-
   return {
     ...variables,
-    ...overlaps,
-    ...dates,
-    overlaps,
+    overlaps: { start: start.toISOString(), end: end.toISOString() },
+    start: start.toISOString(),
+    end: end.toISOString(),
+    since: format(start, 'yyyy-MM-dd'),
+    until: format(end, 'yyyy-MM-dd'),
   };
 }
 
@@ -106,13 +97,13 @@ export function useCalendarData({
   date,
   filters,
   savedSearch,
-  withSavedSearches = false,
   parentId,
   availableTrainers,
   withFacets = true,
   withAttendance = false,
-  withCompetitions = false,
+  withSavedSearches = false,
   withBirthdays = false,
+  withCompetitions = false,
   withOtherTenantCompetitors = false,
 }: {
   view: CalendarView;
@@ -129,66 +120,43 @@ export function useCalendarData({
   withOtherTenantCompetitors?: boolean;
 }) {
   const auth = useAuth();
-  const onlyConflicts = filters.conflicts;
-  const filterOnlyMine = auth.isLoggedIn && !!filters.participants.onlyMine;
-  const showAllResources = filters.columns === 'all';
   const client = useClient();
   const range = React.useMemo(() => view.range(date), [view, date]);
   const trainerIds = availableTrainers
     ? filters.trainers.filter((id) => availableTrainers.some((t) => t.id === id))
     : filters.trainers;
 
-  const { personIds, cohortId, coupleId } = filters.participants;
-  const variables: CalendarDataQueryVariables = {
-    savedSearch: savedSearch?.id,
-    filter: savedSearch
-      ? undefined
-      : {
-          types: allEventTypes.filter((type) => filters.types.includes(type)),
-          trainerIds: trainerIds.length > 0 ? trainerIds : undefined,
-          locationIds: filters.location.length > 0 ? filters.location : undefined,
-          parentId,
-          participantIds: personIds,
-          coupleId,
-          cohortId,
-          onlyMine: filterOnlyMine,
-          relevantOnly: filters.relevantOnly,
-          canRegister: filters.canRegister ? true : undefined,
-        },
-  };
+  const variablesFilter: CalendarFilterInput | undefined = savedSearch
+    ? undefined
+    : {
+        types: allEventTypes.filter((type) => filters.types.includes(type)),
+        trainerIds: trainerIds.length > 0 ? trainerIds : undefined,
+        locationIds: filters.location.length > 0 ? filters.location : undefined,
+        parentId,
+        participantIds: filters.participants.personIds,
+        coupleId: filters.participants.coupleId,
+        cohortId: filters.participants.cohortId,
+        onlyMine: auth.isLoggedIn && !!filters.participants.onlyMine,
+        relevantOnly: filters.relevantOnly,
+        canRegister: filters.canRegister ? true : undefined,
+      };
 
   const [{ data, fetching, error, operation }] = useQuery({
     query: CalendarDataDocument,
     variables: prepareVariables(range, {
-      ...variables,
+      filter: variablesFilter,
+      savedSearch: savedSearch?.id,
       withFacets,
-      withConflicts: auth.isLoggedIn,
       withAttendance,
       withCompetitions,
       withBirthdays,
       withSavedSearches,
       withOtherTenantCompetitors: withOtherTenantCompetitors && withCompetitions,
-      withParticipantOptions: auth.isLoggedIn,
+      withConflicts: auth.isLoggedIn,
     }),
   });
 
-  const people = savedSearch?.condition ?? variables.filter;
-  const onlyMine = !!people?.onlyMine;
-  const hasPersonFilter =
-    onlyMine ||
-    people?.participantIds != null ||
-    people?.cohortId != null ||
-    people?.coupleId != null;
-
-  const effectiveGroupBy = onlyMine
-    ? 'none'
-    : filters.groupBy === 'day-trainer'
-      ? 'trainer'
-      : filters.groupBy === 'day-room'
-        ? 'room'
-        : filters.groupBy;
   const queryVariables = operation?.variables;
-
   React.useEffect(() => {
     if (!queryVariables || !view.nav) return;
     const prev = prepareVariables(view.range(view.nav(date, -1)), queryVariables);
@@ -203,6 +171,21 @@ export function useCalendarData({
     }, 100);
     return () => clearTimeout(timeout);
   }, [client, date, queryVariables, view]);
+
+  const people = savedSearch?.condition ?? variablesFilter;
+  const hasPersonFilter =
+    !!people?.onlyMine ||
+    people?.participantIds != null ||
+    people?.cohortId != null ||
+    people?.coupleId != null;
+
+  const effectiveGroupBy = people?.onlyMine
+    ? 'none'
+    : filters.groupBy === 'day-trainer'
+      ? 'trainer'
+      : filters.groupBy === 'day-room'
+        ? 'room'
+        : filters.groupBy;
 
   return React.useMemo(() => {
     const trainers =
@@ -232,7 +215,7 @@ export function useCalendarData({
           trainers: trainers
             .filter(
               ({ id }) =>
-                showAllResources ||
+                filters.columns === 'all' ||
                 !data ||
                 !!counts.trainer?.[id] ||
                 filters.trainers.includes(id),
@@ -264,7 +247,7 @@ export function useCalendarData({
         }
       : { types: [], trainers: [], participants: [], cohorts: [], locations: [] };
 
-    const calendarEvents: CalendarEvent[] = [];
+    const calendarEvents: CalendarItem[] = [];
     const resources = new Map<string, Resource>();
     const addResource = (resource: Resource) => {
       const key = resourceKey(resource);
@@ -272,55 +255,58 @@ export function useCalendarData({
       return key;
     };
 
-    const conflicts = data?.eventConflictsList ?? [];
-    const conflictingIds = new Set(conflicts.flatMap(({ first, second }) => [first?.id, second?.id]));
-    const events = (data?.eventsList ?? []).filter(
-      (event) => !onlyConflicts || conflictingIds.has(event.id),
-    ) as CalendarClubEvent['instance'][];
-    for (const instance of events) {
+    const conflictingIds = new Set(
+      (data?.eventConflictsList ?? []).flatMap((x) => [x.first?.id, x.second?.id]),
+    );
+    const events = ((filters.conflicts
+      ? data?.eventsList?.filter((e) => conflictingIds.has(e.id))
+      : data?.eventsList) ?? []) as CalendarEvent['event'][];
+
+    for (const event of events) {
       let eventResources: Resource[] = [];
       if (effectiveGroupBy === 'trainer') {
-        eventResources = instance.eventTrainersList.map(({ person, personId }) => ({
+        eventResources = event.eventTrainersList.map(({ person, personId }) => ({
           type: 'person',
           id: personId,
-          resourceTitle: person?.name || '',
+          name: person?.name || '',
         }));
       } else if (effectiveGroupBy === 'room') {
-        const { location, locationText } = instance;
+        const { location, locationText } = event;
         if (location?.id) {
           eventResources.push({
             type: 'location',
             id: location.id,
-            resourceTitle: location.name,
+            name: location.name,
           });
         } else if (locationText) {
           eventResources.push({
             type: 'locationText',
             id: locationText,
-            resourceTitle: locationText,
+            name: locationText,
           });
         }
       }
       if (effectiveGroupBy !== 'none' && eventResources.length === 0) {
-        eventResources.push({ type: 'unassigned', resourceTitle: '-' });
+        eventResources.push({ type: 'unassigned', name: '-' });
       }
       calendarEvents.push({
         kind: 'event',
-        id: instance.id,
-        instance,
-        start: new Date(instance.since),
-        end: new Date(instance.until),
+        id: event.id,
+        event,
+        start: new Date(event.since),
+        end: new Date(event.until),
         resourceKeys: eventResources.map(addResource),
       });
     }
 
-    const competitions: CalendarCompetitionEvent[] = federationCalendarDays(
+    const competitions: CalendarCompetition[] = federationCalendarDays(
       data?.federationEvents?.nodes,
     ).map(({ date, event, participations, selected, officials }) => ({
       kind: 'competition',
       id: `competition:${date}:${event.id}`,
       title: event.name ?? '',
-      ...calendarDay(date),
+      start: new Date(`${date}T00:00:00`),
+      end: new Date(`${date}T23:59:00`),
       resourceKeys: effectiveGroupBy === 'none' ? [] : [resourceKey(competitionResource)],
       entries: participations,
       collapsedEntries: hasPersonFilter
@@ -336,17 +322,17 @@ export function useCalendarData({
     calendarEvents.push(...competitions);
 
     for (const person of data?.birthdays?.nodes ?? []) {
-      if (person.date) {
-        const date = person.date;
-        calendarEvents.push({
-          kind: 'birthday',
-          id: `birthday:${person.id}:${date}`,
-          person,
-          date,
-          ...calendarDay(date),
-          resourceKeys: [],
-        });
-      }
+      const { date } = person;
+      if (!date) continue;
+      calendarEvents.push({
+        kind: 'birthday',
+        id: `birthday:${person.id}:${date}`,
+        person,
+        date,
+        start: new Date(`${date}T00:00:00`),
+        end: new Date(`${date}T23:59:00`),
+        resourceKeys: [],
+      });
     }
 
     if (effectiveGroupBy === 'trainer') {
@@ -354,7 +340,7 @@ export function useCalendarData({
         addResource({
           type: 'person',
           id: trainer.id,
-          resourceTitle: trainer.name,
+          name: trainer.name,
         });
       }
     }
@@ -364,8 +350,10 @@ export function useCalendarData({
     return {
       range,
       events,
-      calendarEvents: onlyConflicts ? calendarEvents.filter((event) => event.kind === 'event') : calendarEvents,
-      conflicts,
+      calendarEvents: filters.conflicts
+        ? calendarEvents.filter((event) => event.kind === 'event')
+        : calendarEvents,
+      conflicts: data?.eventConflictsList ?? [],
       savedSearches: data?.eventSavedSearchesList ?? [],
       fetching,
       error,
@@ -378,18 +366,18 @@ export function useCalendarData({
             resource.type !== 'person' ||
             operation.variables.filter.trainerIds.includes(resource.id),
         )
-        .toSorted((a, b) => compareText(a.resourceTitle, b.resourceTitle)),
+        .toSorted((a, b) => compareText(a.name, b.name)),
     };
   }, [
     availableTrainers,
     withFacets,
     data,
-    onlyConflicts,
+    filters.conflicts,
     filters.trainers,
     filters.location,
     filters.participants.personIds,
     filters.participants.cohortId,
-    showAllResources,
+    filters.columns,
     auth,
     effectiveGroupBy,
     hasPersonFilter,

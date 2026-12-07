@@ -61,8 +61,8 @@ const Form = z.object({
   ),
   facebookUrl: url,
   websiteUrl: url,
-  cstsId: z.number().int().positive().nullish(),
-  wdsfId: z.number().int().positive().nullish(),
+  cstsId: z.number().int().positive().nullish().prefault(null),
+  wdsfId: z.number().int().positive().nullish().prefault(null),
   taxIdentificationNumber: z
     .string()
     .regex(/^(?:\d{9,10})?$/, 'Neplatné rodné číslo')
@@ -111,21 +111,14 @@ export function EditPersonForm({ id }: { id: string }) {
     if (birthDate) setValue('birthDate', birthDate, { shouldDirty: true });
   };
 
-  const onSubmit = async (values: z.infer<typeof Form>) => {
-    const result = await update({
-      id,
-      patch: {
-        ...values,
-        cstsId: values.cstsId ?? null,
-        wdsfId: values.wdsfId ?? null,
-      },
-    });
+  const onSubmit = async (patch: z.infer<typeof Form>) => {
+    const result = await update({ id, patch });
     if (!result.error) onSuccess();
   };
 
   return (
     <form className="grid lg:grid-cols-2 gap-2" onSubmit={handleSubmit(onSubmit)}>
-      <FormError error={query.error || result.error} />
+      <FormError error={result.error || query.error} />
 
       <TextField control={control} name="prefixTitle" label="Titul před jménem" />
       <TextField control={control} name="suffixTitle" label="Titul za jménem" />

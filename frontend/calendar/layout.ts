@@ -1,11 +1,11 @@
-import type { CalendarEvent } from './types';
+import type { CalendarItem } from './types';
 import type { TimeSlotMetrics } from './TimeSlotMetrics';
 
 const MIN = 60_000;
 
 type Item = {
   id: number;
-  event: CalendarEvent;
+  event: CalendarItem;
   since: number; // ms (clamped to visible range)
   until: number; // ms (clamped)
   top: number; // %
@@ -15,7 +15,7 @@ type Item = {
 
 function trainerKeyOf(it: Item): string {
   if (it.event.kind !== 'event') return '';
-  const trainers = it.event.instance.eventTrainersList;
+  const trainers = it.event.event.eventTrainersList;
   if (!trainers || trainers.length === 0) return '';
   return trainers
     .map((t) => t.personId)
@@ -24,11 +24,11 @@ function trainerKeyOf(it: Item): string {
 }
 
 export function layoutEvents(
-  events: CalendarEvent[],
+  events: CalendarItem[],
   slotMetrics: TimeSlotMetrics,
   minimumStartDifference: number,
 ): {
-  event: CalendarEvent;
+  event: CalendarItem;
   style: { top: number; width: number; height: number; xOffset: number };
 }[] {
   const epsMs = (minimumStartDifference ?? 0) * MIN;
@@ -50,7 +50,7 @@ export function layoutEvents(
     .toSorted((a, b) => a.since - b.since || b.until - a.until);
 
   const out: {
-    event: CalendarEvent;
+    event: CalendarItem;
     style: { top: number; width: number; height: number; xOffset: number };
   }[] = [];
 
@@ -68,8 +68,8 @@ export function layoutEvents(
     if (it.event.kind === 'birthday') {
       return `birthday:${it.event.id}`;
     }
-    if (it.event.instance.type !== 'LESSON') {
-      return `type:${it.event.instance.id}`;
+    if (it.event.event.type !== 'LESSON') {
+      return `type:${it.event.id}`;
     }
     return trainerKeyOf(it);
   };
@@ -81,7 +81,7 @@ export function layoutEvents(
     for (const it of group) {
       const key = rankKeyOf(it);
       if (key && !eventRank.has(key)) {
-        if (it.event.kind !== 'event' || it.event.instance.type !== 'LESSON') {
+        if (it.event.kind !== 'event' || it.event.event.type !== 'LESSON') {
           eventRank.set(key, nextGroupRank--);
         } else {
           eventRank.set(key, nextTrainerRank++);

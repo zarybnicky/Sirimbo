@@ -1,5 +1,12 @@
-import { addDays, startOfDay, differenceInCalendarDays, subMilliseconds, min, max } from 'date-fns';
-import type { CalendarEvent } from './types';
+import {
+  addDays,
+  differenceInCalendarDays,
+  max,
+  min,
+  startOfDay,
+  subMilliseconds,
+} from 'date-fns';
+import type { CalendarItem } from './types';
 
 export function merge(date: Date, time: Date): Date {
   const result = new Date(date);
@@ -20,13 +27,13 @@ export function endOfRange(dateRange: Date[]) {
 }
 
 export type Segment = {
-  event: CalendarEvent;
+  event: CalendarItem;
   span: number;
   left: number;
   right: number;
 };
 
-export function eventSegments(event: CalendarEvent, range: Date[]): Segment {
+export function eventSegments(event: CalendarItem, range: Date[]): Segment {
   const { first, last } = endOfRange(range);
 
   const start = max([startOfDay(event.start), first]);

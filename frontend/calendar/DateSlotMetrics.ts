@@ -1,5 +1,5 @@
-import { eventSegments, endOfRange, eventLevels } from './common';
-import type { CalendarEvent } from './types';
+import { endOfRange, eventLevels, eventSegments } from './common';
+import type { CalendarItem } from './types';
 
 export type DateSlotMetrics = ReturnType<typeof getSlotMetrics>;
 
@@ -10,7 +10,7 @@ export const getSlotMetrics = ({
   minRows,
 }: {
   range: Date[];
-  events: CalendarEvent[];
+  events: CalendarItem[];
   maxRows: number;
   minRows: number;
 }) => {
@@ -36,11 +36,11 @@ export const getSlotMetrics = ({
       return range[slotNumber]!;
     },
 
-    continuesPrior({ start }: CalendarEvent) {
+    continuesPrior({ start }: CalendarItem) {
       return start < first;
     },
 
-    continuesAfter({ start, end }: CalendarEvent) {
+    continuesAfter({ start, end }: CalendarItem) {
       return end > last || (+start === +end && end >= last);
     },
   };

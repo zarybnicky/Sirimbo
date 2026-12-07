@@ -1,5 +1,5 @@
 import React, { useCallback } from 'react';
-import type { CalendarEvent, DragDirection } from './types';
+import type { CalendarEvent, CalendarItem, DragDirection } from './types';
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import { EventSummary } from '@/ui/EventSummary';
 import { useAtomValue, useSetAtom } from 'jotai';
@@ -14,7 +14,7 @@ import { useAuth } from '@/lib/auth';
 type CalendarCellProps = {
   style?: React.CSSProperties;
   className?: string;
-  event: CalendarEvent;
+  event: CalendarItem;
   continuesPrior: boolean;
   continuesAfter: boolean;
 };
@@ -31,7 +31,7 @@ function BirthdayCell({
   event,
   continuesPrior,
   continuesAfter,
-}: CalendarCellProps & { event: Extract<CalendarEvent, { kind: 'birthday' }> }) {
+}: CalendarCellProps & { event: Extract<CalendarItem, { kind: 'birthday' }> }) {
   return (
     <div
       style={style}
@@ -59,7 +59,7 @@ function CompetitionCell({
   event,
   continuesPrior,
   continuesAfter,
-}: CalendarCellProps & { event: Extract<CalendarEvent, { kind: 'competition' }> }) {
+}: CalendarCellProps & { event: Extract<CalendarItem, { kind: 'competition' }> }) {
   return (
     <div
       style={style}
@@ -75,7 +75,9 @@ function CompetitionCell({
     >
       <div className="rbc-event-content px-1 py-0.5 text-[0.68rem] font-semibold leading-tight">
         {event.title}
-        {!!event.officials?.length && <span className="ml-1 font-normal">(Funkcionáři)</span>}
+        {!!event.officials?.length && (
+          <span className="ml-1 font-normal">(Funkcionáři)</span>
+        )}
       </div>
     </div>
   );
@@ -87,22 +89,25 @@ function EventCell({
   event,
   continuesPrior,
   continuesAfter,
-}: CalendarCellProps & { event: Extract<CalendarEvent, { kind: 'event' }> }) {
+}: CalendarCellProps & { event: CalendarEvent }) {
   const auth = useAuth();
-  const { instance } = event;
-  const canEdit = auth.canManageEvent(instance);
+  const canEdit = auth.canManageEvent(event.event);
   const isDragging = useAtomValue(isDraggingAtom);
 
   const setDragSubject = useSetAtom(dragSubjectAtom);
   const getCurrentEvent = useCallback(
-    (v: DragSubject) => (v?.event?.instance.id === instance.id ? v : null),
-    [instance.id],
+    (v: DragSubject) => (v?.event?.event.id === event.id ? v : null),
+    [event.id],
   );
   const currentDragSubject = useAtomValue(selectAtom(dragSubjectAtom, getCurrentEvent));
 
   const onTouchOrMouse = React.useCallback(
     (e: React.TouchEvent | React.MouseEvent) => {
-      if (!canEdit || (e as React.MouseEvent).button || ('touches' in e && e.touches.length !== 1)) {
+      if (
+        !canEdit ||
+        (e as React.MouseEvent).button ||
+        ('touches' in e && e.touches.length !== 1)
+      ) {
         return;
       }
       const resizeDirection = (e.target as HTMLElement).dataset.resize;
@@ -135,17 +140,18 @@ function EventCell({
             'rbc-nondraggable': !canEdit,
             'rbc-drag-preview': event.__isPreview,
             'rbc-dragged-event': isDragging && currentDragSubject && !event.__isPreview,
-            'pl-3': event.instance.targetCohortsList && event.instance.targetCohortsList.length > 0,
+            'pl-3':
+              event.event.targetCohortsList && event.event.targetCohortsList.length > 0,
             relative: true,
           })}
         >
           <EventConflictsBadge
-            eventId={event.instance.id}
+            eventId={event.event.id}
             className="absolute right-1 top-1 text-accent-11 drop-shadow-sm"
           />
-          {!!event.instance.targetCohortsList?.length && (
+          {!!event.event.targetCohortsList?.length && (
             <div className="absolute rounded-l-lg overflow-hidden border-r border-neutral-6 shadow-xs inset-y-0 left-0 flex flex-col">
-              {event.instance.targetCohortsList
+              {event.event.targetCohortsList
                 .flatMap((x) => x.cohort?.colorRgb || [])
                 .map((color) => (
                   <div
@@ -165,9 +171,9 @@ function EventCell({
           )}
 
           <div
-            className={`rbc-event-content${instance.isCancelled ? ' line-through' : ''}`}
+            className={`rbc-event-content${event.event.isCancelled ? ' line-through' : ''}`}
           >
-            {formatEventName(event.instance)}
+            {formatEventName(event.event)}
           </div>
 
           {!continuesAfter && canEdit && (
@@ -180,7 +186,7 @@ function EventCell({
       </PopoverTrigger>
 
       <PopoverContent>
-        <EventSummary event={instance} />
+        <EventSummary event={event.event} />
       </PopoverContent>
     </Popover>
   );

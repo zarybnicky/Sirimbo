@@ -13,7 +13,7 @@ import {
   externalDragSubjectAtom,
   isDraggingAtom,
 } from '@/calendar/state';
-import type { CalendarClubEvent, InteractionInfo } from '@/calendar/types';
+import type { CalendarEvent, InteractionInfo } from '@/calendar/types';
 import { FormError } from '@/ui/form';
 import { formatEventName } from '@/ui/format';
 import { useAuth } from '@/lib/auth';
@@ -51,7 +51,7 @@ export const CampSchedule = React.memo(function CampSchedule({
   const requestCount = registrations.reduce((n, x) => n + x.lessonRequestsList.length, 0);
   const [requestsOpen, setRequestsOpen] = React.useState<boolean>();
   const saveEvents = useMutation(SaveEventsDocument)[1];
-  const deleteInstance = useMutation(DeleteEventDocument)[1];
+  const deleteEvent = useMutation(DeleteEventDocument)[1];
   const [groupBy] = useQueryState(
     'groupBy',
     parseAsStringLiteral(calendarGroupBy).withDefault('day-trainer'),
@@ -126,9 +126,9 @@ export const CampSchedule = React.memo(function CampSchedule({
       if (result.error) throw result.error;
     },
   );
-  const removeLesson = useAsyncCallback(async ({ instance }: CalendarClubEvent) => {
-    if (instance.parentId !== id || instance.type !== 'LESSON') return;
-    const result = await deleteInstance({ id: instance.id });
+  const removeLesson = useAsyncCallback(async ({ event }: CalendarEvent) => {
+    if (event.parentId !== id || event.type !== 'LESSON') return;
+    const result = await deleteEvent({ id: event.id });
     if (result.error) throw result.error;
   });
   const requestError = scheduleRequest.error || removeLesson.error;
@@ -139,8 +139,8 @@ export const CampSchedule = React.memo(function CampSchedule({
   const dragPreview = React.useRef<HTMLDivElement>(null);
   const draggedLesson =
     dragSubject?.action === 'move' &&
-    dragSubject.event?.instance.parentId === id &&
-    dragSubject.event.instance.type === 'LESSON'
+    dragSubject.event?.event.parentId === id &&
+    dragSubject.event.event.type === 'LESSON'
       ? dragSubject.event
       : null;
 
@@ -172,7 +172,7 @@ export const CampSchedule = React.memo(function CampSchedule({
           className="rbc-event pointer-events-none fixed left-0 top-0 z-50 truncate opacity-0 shadow-lg"
           style={{ width: 'max-content', maxWidth: '16rem' }}
         >
-          {formatEventName(draggedLesson.instance) || '-'}
+          {formatEventName(draggedLesson.event) || '-'}
         </div>
       )}
       <div
@@ -243,7 +243,9 @@ export const CampSchedule = React.memo(function CampSchedule({
   );
 });
 
-type ScheduledLesson = NonNullable<EventWithAttendanceQuery['event']>['childEventsList'][number];
+type ScheduledLesson = NonNullable<
+  EventWithAttendanceQuery['event']
+>['childEventsList'][number];
 
 function scheduledTrainers(
   registration: EventRegistrationFragment,

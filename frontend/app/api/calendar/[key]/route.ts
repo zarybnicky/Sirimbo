@@ -52,7 +52,6 @@ export async function GET(
             withCompetitions: !!search.with_competitions && !search.can_register,
             withEvents: pages.length === 0,
             withCalendarExport: true,
-            withRegistrationOptions: false,
             withFacets: false,
             withBirthdays:
               pages.length === 0 && !!search.with_birthdays && !search.can_register,

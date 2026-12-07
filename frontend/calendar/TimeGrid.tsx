@@ -17,7 +17,7 @@ import {
   minTimeAtom,
 } from './state';
 import {
-  type CalendarEvent,
+  type CalendarItem,
   type DateRange,
   type Resource,
   resourceKey,
@@ -29,21 +29,21 @@ import { dayFormatter } from '@/ui/format';
 type Grid = {
   days: readonly Date[];
   resources: readonly (Resource | undefined)[];
-  events: CalendarEvent[][][]; // [r][d]
-  bg: CalendarEvent[][][]; // [r][d]
+  events: CalendarItem[][][]; // [r][d]
+  bg: CalendarItem[][][]; // [r][d]
 };
 
 type DayResourceColumn = {
   resource: Resource | undefined;
-  events: CalendarEvent[];
-  backgroundEvents: CalendarEvent[];
+  events: CalendarItem[];
+  backgroundEvents: CalendarItem[];
 };
 
 type DayResourceGroup = {
   date: Date;
   columns: readonly DayResourceColumn[];
   allDayRange: readonly Date[];
-  allDayEvents: readonly CalendarEvent[];
+  allDayEvents: readonly CalendarItem[];
 };
 
 export default React.memo(function TimeGrid({
@@ -90,16 +90,14 @@ export default React.memo(function TimeGrid({
   const allDayEvents = React.useMemo(
     () =>
       events.filter(
-        (x) =>
-          x.kind === 'birthday' || (x.kind === 'event' && x.instance.type === 'CAMP'),
+        (x) => x.kind === 'birthday' || (x.kind === 'event' && x.event.type === 'CAMP'),
       ),
     [events],
   );
   const timedEvents = React.useMemo(
     () =>
       events.filter(
-        (x) =>
-          x.kind !== 'birthday' && (x.kind !== 'event' || x.instance.type !== 'CAMP'),
+        (x) => x.kind !== 'birthday' && (x.kind !== 'event' || x.event.type !== 'CAMP'),
       ),
     [events],
   );
@@ -181,7 +179,7 @@ export default React.memo(function TimeGrid({
               >
                 {resource && (
                   <div className="rbc-row">
-                    <div className="rbc-header">{resource.resourceTitle}</div>
+                    <div className="rbc-header">{resource.name}</div>
                   </div>
                 )}
                 <div className={cn('rbc-row', grid.days.length <= 1 && 'hidden')}>
@@ -206,7 +204,7 @@ export default React.memo(function TimeGrid({
                 <div className={cn('rbc-row', grid.resources.length <= 1 && 'hidden')}>
                   {columns.map(({ resource }) => (
                     <div key={resourceKey(resource)} className="rbc-header">
-                      {resource?.resourceTitle ?? ''}
+                      {resource?.name}
                     </div>
                   ))}
                 </div>
@@ -269,7 +267,7 @@ const AllDayEventLane = React.memo(function AllDayEventLane({
   events,
 }: {
   range: readonly Date[];
-  events: readonly CalendarEvent[];
+  events: readonly CalendarItem[];
 }) {
   const [expanded, setExpanded] = React.useState(false);
   const slotMetrics = React.useMemo(
@@ -302,8 +300,8 @@ const AllDayEventLane = React.memo(function AllDayEventLane({
 function buildGrid(
   { since, until }: DateRange,
   resources: readonly Resource[],
-  events: readonly CalendarEvent[],
-  bgEvents: readonly CalendarEvent[],
+  events: readonly CalendarItem[],
+  bgEvents: readonly CalendarItem[],
 ): Grid {
   const days = eachDayOfInterval({ start: since, end: until });
   const viewStart = days[0]!;
@@ -321,7 +319,7 @@ function buildGrid(
 
   const init = () =>
     Array.from({ length: resourceList.length }, () =>
-      Array.from({ length: days.length }, () => [] as CalendarEvent[]),
+      Array.from({ length: days.length }, () => [] as CalendarItem[]),
     );
 
   const gridEvents = init();
@@ -329,7 +327,7 @@ function buildGrid(
 
   const dateRange = { start: viewStart, end: viewEnd };
 
-  const distribute = (src: readonly CalendarEvent[], out: CalendarEvent[][][]) => {
+  const distribute = (src: readonly CalendarItem[], out: CalendarItem[][][]) => {
     for (const ev of src) {
       if (!eventInRange(ev, dateRange)) continue;
 

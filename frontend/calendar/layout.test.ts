@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { layoutEvents } from './layout.ts';
 import { getSlotMetrics } from './TimeSlotMetrics.ts';
-import type { CalendarEvent } from './types.ts';
+import type { CalendarItem } from './types.ts';
 import type { EventType } from '@/graphql/Event.js';
 
 // ---- Helpers ----
@@ -29,7 +29,7 @@ function ev(
     trainers?: string[];
     eventId?: string;
   } = {},
-): CalendarEvent {
+): CalendarItem {
   const id = String(nextId++);
   return {
     kind: 'event',
@@ -37,7 +37,7 @@ function ev(
     end: new Date(`${DAY}T${end}`),
     resourceKeys: [],
     id: `inst-${id}`,
-    instance: {
+    event: {
       id: `inst-${id}`,
       type: opts.type ?? 'LESSON',
       eventTrainersList: (opts.trainers ?? []).map((personId) => ({ personId }) as any),
@@ -45,13 +45,13 @@ function ev(
   };
 }
 
-function layout(events: CalendarEvent[], eps = 5) {
+function layout(events: CalendarItem[], eps = 5) {
   return layoutEvents(events, metrics(), eps);
 }
 
 type Style = { top: number; width: number; height: number; xOffset: number };
 
-function stylesOf(events: CalendarEvent[], eps = 5): Style[] {
+function stylesOf(events: CalendarItem[], eps = 5): Style[] {
   return layout(events, eps).map((r) => r.style);
 }
 
@@ -256,7 +256,7 @@ describe('rank and type priority', () => {
       ev('10:00', '11:00', { trainers: ['b'] }),
     ]);
     const group = result.find(
-      (r) => r.event.kind === 'event' && r.event.instance.type === 'GROUP',
+      (r) => r.event.kind === 'event' && r.event.event.type === 'GROUP',
     );
     assert.equal(group!.style.xOffset, 0);
   });
@@ -278,7 +278,7 @@ describe('rank and type priority', () => {
       const r = result.find(
         (r) =>
           r.event.kind === 'event' &&
-          r.event.instance.eventTrainersList?.some((t: any) => t.personId === trainerId) &&
+          r.event.event.eventTrainersList?.some((t: any) => t.personId === trainerId) &&
           r.event.start.getHours() === hour,
       );
       return r!.style.xOffset;
@@ -312,7 +312,7 @@ describe('rank and type priority', () => {
       const r = result.find(
         (r) =>
           r.event.kind === 'event' &&
-          r.event.instance.eventTrainersList?.some((t: any) => t.personId === trainerId) &&
+          r.event.event.eventTrainersList?.some((t: any) => t.personId === trainerId) &&
           r.event.start.getHours() === hour,
       );
       return r!.style.xOffset;
@@ -375,7 +375,7 @@ describe('randomized', () => {
     const types = ['LESSON', 'LESSON', 'LESSON', 'GROUP'] satisfies EventType[];
 
     for (let trial = 0; trial < 50; trial++) {
-      const events: CalendarEvent[] = [];
+      const events: CalendarItem[] = [];
       const count = 5 + Math.floor(Math.random() * 20);
 
       for (let i = 0; i < count; i++) {
@@ -405,10 +405,7 @@ describe('randomized', () => {
 
       // Invariant 1: no overflow
       for (const { style } of result) {
-        assert.ok(
-          style.xOffset >= 0,
-          `trial ${trial}: negative xOffset`,
-        );
+        assert.ok(style.xOffset >= 0, `trial ${trial}: negative xOffset`);
         assert.ok(
           style.xOffset + style.width <= 100.01,
           `trial ${trial}: overflow past 100%`,
@@ -492,7 +489,7 @@ describe('full afternoon schedule', () => {
   const allEvents = [fialova, a1, b1, c1, d1, a2, b2, d2, a3, c3, zlata, a4, d3];
 
   const result = layout(allEvents);
-  const styleOf = (e: CalendarEvent) => result.find((r) => r.event === e)!.style;
+  const styleOf = (e: CalendarItem) => result.find((r) => r.event === e)!.style;
 
   // ---- Structural invariants ----
 
@@ -662,7 +659,7 @@ describe('degenerate cases', () => {
       .filter(
         (r) =>
           r.event.kind === 'event' &&
-          r.event.instance.eventTrainersList?.some((t: any) => t.personId === 'A'),
+          r.event.event.eventTrainersList?.some((t: any) => t.personId === 'A'),
       )
       .map((r) => r.style.xOffset);
     assert.equal(new Set(aOffsets).size, 1);
@@ -671,7 +668,7 @@ describe('degenerate cases', () => {
       .filter(
         (r) =>
           r.event.kind === 'event' &&
-          r.event.instance.eventTrainersList?.some((t: any) => t.personId === 'B'),
+          r.event.event.eventTrainersList?.some((t: any) => t.personId === 'B'),
       )
       .map((r) => r.style.xOffset);
     assert.equal(new Set(bOffsets).size, 1);

@@ -495,16 +495,14 @@ query CalendarData(
   $withConflicts: Boolean! = false
   $start: Datetime
   $end: Datetime
-  $withParticipantOptions: Boolean! = false
   $withAttendance: Boolean! = false
   $withEvents: Boolean! = true
   $withCalendarExport: Boolean! = false
-  $withRegistrationOptions: Boolean! = true
   $registrationLimit: Int = 3
   $offset: Int! = 0
+  $withBirthdays: Boolean! = true
   $withCompetitions: Boolean! = true
   $withOtherTenantCompetitors: Boolean! = false
-  $withBirthdays: Boolean! = true
 ) {
   eventConflictsList(startRange: $start, endRange: $end, calendarFilter: $filter, savedSearch: $savedSearch) @include(if: $withConflicts) {
     ...EventConflict
@@ -519,7 +517,7 @@ query CalendarData(
     orderBy: [SINCE_ASC, ID_ASC]
   ) @include(if: $withEvents) @_required {
     ...EventWithPeople
-    ...EventRegistrationOptions @include(if: $withRegistrationOptions)
+    ...EventRegistrationOptions @skip(if: $withCalendarExport)
     registrations(
       condition: { parentRegistrationId: null, registrationStatus: ACTIVE, excludeCohortSource: true }
       first: $registrationLimit
@@ -648,7 +646,7 @@ query CalendarData(
     people(
       condition: { membership: { state: CURRENT } }
       orderBy: [LAST_NAME_ASC, FIRST_NAME_ASC]
-    ) @include(if: $withParticipantOptions) @_required {
+    ) @_required {
       nodes {
         id name
       }

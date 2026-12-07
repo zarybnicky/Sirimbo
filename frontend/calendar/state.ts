@@ -7,7 +7,7 @@ import type { CalendarGroupBy } from './useCalendarData';
 import type { EventSavedSearchFragment } from '@/graphql/Event';
 import type { CreateEventDefaults } from './eventDefaults';
 import type {
-  CalendarClubEvent,
+  CalendarEvent,
   DragAction,
   DragDirection,
   InteractionInfo,
@@ -54,22 +54,27 @@ export const savedSearchAtom = atom(
 export const isDraggingAtom = atom(false);
 
 export const formPreviewAtom = atom<{
-  events: CalendarClubEvent[];
+  events: CalendarEvent[];
   resourceKeys: string[];
 } | null>(null);
 
-export function formPreviewFor(resource: ResourceRef | undefined, since: Date, until: Date) {
+export function formPreviewFor(
+  resource: ResourceRef | undefined,
+  since: Date,
+  until: Date,
+) {
   return selectAtom(formPreviewAtom, (preview) =>
     preview &&
     (!resource || preview.resourceKeys.includes(resourceKey(resource))) &&
     preview.events.some((event) => event.start < until && event.end > since)
-      ? preview : null,
+      ? preview
+      : null,
   );
 }
 
 export type DragSubject = null | {
   action: DragAction;
-  event?: CalendarClubEvent | null;
+  event?: CalendarEvent | null;
   direction?: DragDirection | null;
 };
 export const dragSubjectAtom = atom<DragSubject>(null);
@@ -96,9 +101,9 @@ export function readExternalDragSubject(
   }
 }
 export const dragListenersAtom = atom<{
-  onMove?: (event: CalendarClubEvent, info: InteractionInfo) => void;
-  onResize?: (event: CalendarClubEvent, info: InteractionInfo) => void;
-  onRemove?: (event: CalendarClubEvent) => void | Promise<void>;
+  onMove?: (event: CalendarEvent, info: InteractionInfo) => void;
+  onResize?: (event: CalendarEvent, info: InteractionInfo) => void;
+  onRemove?: (event: CalendarEvent) => void | Promise<void>;
   onDropFromOutside?: (
     subject: ExternalDragSubject,
     info: InteractionInfo,
@@ -111,10 +116,10 @@ export const calendarConflictsAtom = atom<Record<string, CalendarEventConflict[]
 
 const emptyConflicts: CalendarEventConflict[] = [];
 
-export const calendarConflictsFor = (instanceId: string | null | undefined) =>
+export const calendarConflictsFor = (eventId: string | null | undefined) =>
   selectAtom(calendarConflictsAtom, (conflicts) => {
-    if (!instanceId) return emptyConflicts;
-    return conflicts[instanceId] ?? emptyConflicts;
+    if (!eventId) return emptyConflicts;
+    return conflicts[eventId] ?? emptyConflicts;
   });
 
 export { eventTypes } from './types.ts';

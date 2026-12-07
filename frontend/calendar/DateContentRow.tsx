@@ -1,4 +1,4 @@
-import { addDays, addMilliseconds, startOfDay, isSameDay, isSameMonth } from 'date-fns';
+import { addDays, addMilliseconds, isSameDay, isSameMonth, startOfDay } from 'date-fns';
 import { useLayoutEffect } from '@radix-ui/react-use-layout-effect';
 import React from 'react';
 import BackgroundCells from './BackgroundCells';
@@ -7,16 +7,21 @@ import EventEndingRow from './EventEndingRow';
 import EventRow from './EventRow';
 import Selection, { getBoundsForNode, getSlotAtX, pointInBox } from './Selection';
 import { eventInRange, eventSegments, merge, type Segment } from './common';
-import type { CalendarEvent, Resource } from './types';
+import type { CalendarItem, Resource } from './types';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
-import { formPreviewFor, dragListenersAtom, dragSubjectAtom, isDraggingAtom } from './state';
+import {
+  dragListenersAtom,
+  dragSubjectAtom,
+  formPreviewFor,
+  isDraggingAtom,
+} from './state';
 import { cn } from '@/lib/cn';
 import { numericDateFormatter } from '@/ui/format';
 
 type DateContentRowProps = {
   date: Date;
   range: Date[];
-  events: CalendarEvent[];
+  events: CalendarItem[];
   resource?: Resource;
   containerRef: React.RefObject<HTMLDivElement | null>;
 };
@@ -32,10 +37,12 @@ function DateContentRow({
   const eventRowRef = React.useRef<HTMLDivElement>(null);
   const draggableRef = React.useRef<HTMLDivElement>(null);
 
-  const preview = useAtomValue(React.useMemo(
-    () => formPreviewFor(resource, range[0]!, addDays(range.at(-1)!, 1)),
-    [resource, range],
-  ));
+  const preview = useAtomValue(
+    React.useMemo(
+      () => formPreviewFor(resource, range[0]!, addDays(range.at(-1)!, 1)),
+      [resource, range],
+    ),
+  );
   const isDragging = useAtomValue(isDraggingAtom);
   const store = useStore();
   const setIsDragging = useSetAtom(isDraggingAtom);
@@ -241,11 +248,14 @@ function DateContentRow({
     }
   }, [renderForMeasure, containerRef]);
 
-  const previewSegments = segment ? [segment]
+  const previewSegments = segment
+    ? [segment]
     : !isDragging
-      ? preview?.events
-          .filter((event) => eventInRange(event, { start: range[0]!, end: range.at(-1)! }))
-          .map((event) => eventSegments(event, range)) ?? []
+      ? (preview?.events
+          .filter((event) =>
+            eventInRange(event, { start: range[0]!, end: range.at(-1)! }),
+          )
+          .map((event) => eventSegments(event, range)) ?? [])
       : [];
 
   return (

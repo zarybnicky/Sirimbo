@@ -48,7 +48,7 @@ import {
   type ExternalDragSubject,
 } from './state';
 import {
-  type CalendarClubEvent,
+  type CalendarEvent,
   type CalendarTrainer,
   type DateRange,
   type InteractionInfo,
@@ -78,7 +78,7 @@ export function Calendar({
     subject: ExternalDragSubject,
     info: InteractionInfo,
   ) => void | Promise<void>;
-  onRemove?: (event: CalendarClubEvent) => void | Promise<void>;
+  onRemove?: (event: CalendarEvent) => void | Promise<void>;
   availableTrainers?: readonly CalendarTrainer[];
   defaultGroupBy?: CalendarGroupBy;
   scrollView?: boolean;
@@ -165,11 +165,11 @@ export function Calendar({
       onRemove,
       onDropFromOutside,
       ...(canManageEvents && {
-        async onMove({ instance }: CalendarClubEvent, info: InteractionInfo) {
+        async onMove({ event }: CalendarEvent, info: InteractionInfo) {
           const { resource } = info;
           await moveEvent({
             input: {
-              id: instance.id,
+              id: event.id,
               since: info.start.toISOString(),
               until: info.end.toISOString(),
               trainerPersonId: resource?.type === 'person' ? resource.id : null,
@@ -178,10 +178,10 @@ export function Calendar({
             },
           });
         },
-        async onResize({ instance }: CalendarClubEvent, { start, end }: InteractionInfo) {
+        async onResize({ event }: CalendarEvent, { start, end }: InteractionInfo) {
           await moveEvent({
             input: {
-              id: instance.id,
+              id: event.id,
               since: start.toISOString(),
               until: end.toISOString(),
             },

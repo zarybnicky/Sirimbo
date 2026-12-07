@@ -22,21 +22,19 @@ export type CalendarTrainer = {
 type CalendarItemBase = {
   start: Date;
   end: Date;
+  id: string;
   resourceKeys: readonly string[];
 };
 
-export type CalendarClubEvent = CalendarItemBase & {
+export type CalendarEvent = CalendarItemBase & {
   kind: 'event';
-  id: string;
-  instance: EventWithTrainerFragment & Pick<
-    NonNullable<CalendarDataQuery['eventsList']>[number], 'attendance'
-  >;
+  event: EventWithTrainerFragment &
+    Pick<NonNullable<CalendarDataQuery['eventsList']>[number], 'attendance'>;
   __isPreview?: boolean;
 };
 
-export type CalendarCompetitionEvent = CalendarItemBase & {
+export type CalendarCompetition = CalendarItemBase & {
   kind: 'competition';
-  id: string;
   title: string;
   event: NonNullable<CalendarDataQuery['federationEvents']>['nodes'][number];
   date: string;
@@ -46,9 +44,8 @@ export type CalendarCompetitionEvent = CalendarItemBase & {
   collapsedOfficials: readonly CompetitionOfficialAssignment[];
 };
 
-export type CalendarBirthdayEvent = CalendarItemBase & {
+export type CalendarBirthday = CalendarItemBase & {
   kind: 'birthday';
-  id: string;
   person: {
     id: string;
     name: string;
@@ -58,14 +55,13 @@ export type CalendarBirthdayEvent = CalendarItemBase & {
   date: string;
 };
 
-export type CalendarEvent =
-  CalendarClubEvent | CalendarCompetitionEvent | CalendarBirthdayEvent;
+export type CalendarItem = CalendarEvent | CalendarCompetition | CalendarBirthday;
 
 export type ResourceRef =
   | { type: 'person' | 'location' | 'locationText'; id: string }
   | { type: 'competition' | 'unassigned' };
 
-export type Resource = ResourceRef & { resourceTitle: string };
+export type Resource = ResourceRef & { name: string };
 
 export function resourceKey(resource?: ResourceRef): string {
   if (!resource) return '__nothing__';
@@ -74,8 +70,8 @@ export function resourceKey(resource?: ResourceRef): string {
 
 export type ViewProps = {
   range: DateRange;
-  events: readonly CalendarEvent[];
-  backgroundEvents: readonly CalendarEvent[];
+  events: readonly CalendarItem[];
+  backgroundEvents: readonly CalendarItem[];
   resources: readonly Resource[];
   primary?: 'resource' | 'day';
   showAllResources?: boolean;

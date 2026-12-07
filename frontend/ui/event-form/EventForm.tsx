@@ -1,11 +1,11 @@
 import {
   createEventDefaults,
+  type CreateEventDefaults,
   editEventDefaults,
   splitIntoLessonRanges,
-  type CreateEventDefaults,
 } from '@/calendar/eventDefaults';
 import { eventTypes, formPreviewAtom } from '@/calendar/state';
-import { SaveEventsDocument, type EventWithTrainerFragment } from '@/graphql/Event';
+import { type EventWithTrainerFragment, SaveEventsDocument } from '@/graphql/Event';
 import { useAuth, useTenantConfig } from '@/lib/auth';
 import { keyIsNonNull } from '@/lib/truthyFilter';
 import { Checkbox, CheckboxField } from '@/ui/fields/checkbox';
@@ -26,7 +26,7 @@ import { InstanceListField } from './InstanceListField';
 import { LocationField } from './LocationField';
 import { ParticipantListField } from './ParticipantListField';
 import { TrainerListField } from './TrainerListField';
-import { EventFormSchema, type EventFormInput, type EventFormType } from './types';
+import { type EventFormInput, EventFormSchema, type EventFormType } from './types';
 import { useEventFormOptions } from './useEventFormOptions';
 import { EventOverlapWarning, useEventOverlaps } from './useEventOverlaps';
 
@@ -223,7 +223,7 @@ export function EventForm(input: EventFormProps) {
           start: new Date(x.since),
           end: new Date(x.until),
           resourceKeys,
-          instance: { ...draft, since: x.since, until: x.until },
+          event: { ...draft, since: x.since, until: x.until },
         })),
       resourceKeys: resourceKeys.length > 0 ? resourceKeys : ['unassigned'],
     });
@@ -248,7 +248,9 @@ export function EventForm(input: EventFormProps) {
   const trainerIds = (trainers ?? []).map((x) => x.personId);
   const participantIds = (registrations ?? [])
     .filter((x) => !x.isCancelled)
-    .flatMap((x) => x.personId ?? participants.get(`couple:${x.coupleId}`)?.personIds ?? []);
+    .flatMap(
+      (x) => x.personId ?? participants.get(`couple:${x.coupleId}`)?.personIds ?? [],
+    );
   const overlaps = useEventOverlaps(
     isSplitting
       ? lessonRanges.map(({ since, until }) => ({
@@ -380,7 +382,7 @@ export function EventForm(input: EventFormProps) {
                     {shortTimeFormatter.formatRange(range.since, range.until)}
                   </span>
                   <div className="flex items-center gap-2">
-                    <EventOverlapWarning lines={overlaps.byInstance[index]} />
+                    <EventOverlapWarning lines={overlaps.byEvent[index]} />
                     <ComboboxButton
                       disabled={!ready}
                       value={splitIds[key] ?? null}
@@ -429,7 +431,7 @@ export function EventForm(input: EventFormProps) {
             label={'Název (nepovinný)'}
             placeholder={formatEventName({ ...draft, name: null }, 'neutral')}
           />
-          <InstanceListField control={control} conflicts={overlaps.byInstance} />
+          <InstanceListField control={control} conflicts={overlaps.byEvent} />
           <fieldset disabled={!ready} className="min-w-0 space-y-2">
             <LocationField
               control={control}

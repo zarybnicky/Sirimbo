@@ -129,7 +129,7 @@ export const ActivityList = React.memo(function ActivityList({
       .toSorted(([a], [b]) => a - b)
       .map(([date, items]) => ({
         date,
-        events: items.filter((x) => x.kind === 'event').map((x) => x.instance),
+        events: items.filter((x) => x.kind === 'event').map((x) => x.event),
         competitions: items.filter((x) => x.kind === 'competition'),
         birthdays: items.filter((x) => x.kind === 'birthday'),
       }));

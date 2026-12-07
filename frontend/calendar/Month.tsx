@@ -3,7 +3,12 @@ import React from 'react';
 import DateContentRow from './DateContentRow';
 import { weekdayFormatter } from '@/ui/format';
 import type { ViewProps } from './types';
-import { eachDayOfInterval, startOfDay, differenceInCalendarDays, subMilliseconds } from 'date-fns';
+import {
+  differenceInCalendarDays,
+  eachDayOfInterval,
+  startOfDay,
+  subMilliseconds,
+} from 'date-fns';
 
 function MonthView({ range: { since, until }, events }: ViewProps) {
   const today = new Date();
@@ -15,7 +20,7 @@ function MonthView({ range: { since, until }, events }: ViewProps) {
   }, [since, until]);
   const weekEvents = React.useMemo(() => {
     const monthEvents = events.filter(
-      (e) => e.kind !== 'event' || e.instance.type !== 'LESSON',
+      (e) => e.kind !== 'event' || e.event.type !== 'LESSON',
     );
     return weeks.map((week) => {
       const start = week[0];

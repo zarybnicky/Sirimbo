@@ -1,4 +1,4 @@
-import { addDays, addMilliseconds, addMinutes, isSameDay, min, max } from 'date-fns';
+import { addDays, addMilliseconds, addMinutes, isSameDay, max, min } from 'date-fns';
 import { useLayoutEffect } from '@radix-ui/react-use-layout-effect';
 import React from 'react';
 import { NowIndicator } from './NowIndicator';
@@ -12,13 +12,18 @@ import Selection, {
 } from './Selection';
 import TimeGridEvent from './TimeGridEvent';
 import { getSlotMetrics } from './TimeSlotMetrics';
-import { resourceKey, type CalendarEvent, type CalendarClubEvent, type Resource } from './types';
+import {
+  type CalendarEvent,
+  type CalendarItem,
+  type Resource,
+  resourceKey,
+} from './types';
 import { useAuth } from '@/lib/auth';
 import {
   dragListenersAtom,
-  formPreviewFor,
   dragSubjectAtom,
   externalDragSubjectAtom,
+  formPreviewFor,
   isDraggingAtom,
   maxTimeAtom,
   minTimeAtom,
@@ -52,8 +57,8 @@ function pointTargetsDate(
 type DayColumnProps = {
   date: Date;
   resource?: Resource;
-  events: CalendarEvent[];
-  backgroundEvents: CalendarEvent[];
+  events: CalendarItem[];
+  backgroundEvents: CalendarItem[];
   gridRef: React.RefObject<HTMLDivElement | null>;
 };
 
@@ -68,7 +73,7 @@ type BackgroundSelectionState = {
   endDate?: Date;
 };
 type EventSelectionState = {
-  event?: CalendarClubEvent;
+  event?: CalendarEvent;
   top?: number;
   height?: number;
 };
@@ -81,10 +86,12 @@ function DayColumn({
   gridRef,
 }: DayColumnProps) {
   const columnRef = React.useRef<HTMLDivElement>(null);
-  const preview = useAtomValue(React.useMemo(
-    () => formPreviewFor(resource, date, addDays(date, 1)),
-    [resource, date],
-  ));
+  const preview = useAtomValue(
+    React.useMemo(
+      () => formPreviewFor(resource, date, addDays(date, 1)),
+      [resource, date],
+    ),
+  );
   const isDragging = useAtomValue(isDraggingAtom);
   const eventOffsetTopRef = React.useRef<number>(0);
   const setIsDragging = useSetAtom(isDraggingAtom);
@@ -164,12 +171,14 @@ function DayColumn({
           return EMPTY;
         }
         const { startDate, endDate } = selectionState(point, backgroundState);
-        onCreate?.(defaultsFromSlot({
-          start: startDate,
-          end: endDate,
-          resource,
-          action: 'click',
-        }));
+        onCreate?.(
+          defaultsFromSlot({
+            start: startDate,
+            end: endDate,
+            resource,
+            action: 'click',
+          }),
+        );
         return EMPTY;
       });
     });
@@ -178,12 +187,14 @@ function DayColumn({
       setBackgroundState((backgroundState) => {
         if (!backgroundState.selecting) return backgroundState;
         const { startDate, endDate } = backgroundState;
-        onCreate?.(defaultsFromSlot({
-          start: startDate!,
-          end: endDate!,
-          resource,
-          action: 'select',
-        }));
+        onCreate?.(
+          defaultsFromSlot({
+            start: startDate!,
+            end: endDate!,
+            resource,
+            action: 'select',
+          }),
+        );
         return EMPTY;
       });
     });
@@ -442,9 +453,18 @@ function DayColumn({
   }, [events, slotMetrics]);
 
   const eventPreviews = eventState.event
-    ? [{ event: eventState.event, top: eventState.top ?? 0, height: eventState.height ?? 0 }]
+    ? [
+        {
+          event: eventState.event,
+          top: eventState.top ?? 0,
+          height: eventState.height ?? 0,
+        },
+      ]
     : !isDragging && !backgroundState.selecting
-      ? preview?.events.map((event) => ({ event, ...slotMetrics.getRange(event.start, event.end) })) ?? []
+      ? (preview?.events.map((event) => ({
+          event,
+          ...slotMetrics.getRange(event.start, event.end),
+        })) ?? [])
       : [];
 
   const isToday = isSameDay(date, new Date());
@@ -477,49 +497,59 @@ function DayColumn({
       ))}
 
       <div className="absolute inset-0 mr-1 md:mr-2 lg:mr-4">
-        {backgroundEventsInRange.map(({ event, style }) => event.kind === 'event' && (
-          <TimeGridEvent
-            isBackgroundEvent
-            key={event.id}
-            style={style}
-            event={event}
-            slotMetrics={slotMetrics}
-          />
-        ))}
-        {eventsInRange.map(({ event, style }) => event.kind === 'competition' ? (
-          <div
-            key="competitions"
-            style={{
-              top: `${style.top}%`,
-              width: `${style.width}%`,
-              height: `${style.height}%`,
-              left: `${style.xOffset}%`,
-            }}
-            className="@container/competition rbc-event absolute max-h-full min-h-5 overflow-y-auto bg-transparent p-0 text-green-12"
-          >
-            <div className="flex flex-col gap-2">
-              {competitions.map((x) => (
-                <CompetitionEventCard key={x.id} {...x} />
-              ))}
+        {backgroundEventsInRange.map(
+          ({ event, style }) =>
+            event.kind === 'event' && (
+              <TimeGridEvent
+                isBackgroundEvent
+                key={event.id}
+                style={style}
+                event={event}
+                slotMetrics={slotMetrics}
+              />
+            ),
+        )}
+        {eventsInRange.map(({ event, style }) =>
+          event.kind === 'competition' ? (
+            <div
+              key="competitions"
+              style={{
+                top: `${style.top}%`,
+                width: `${style.width}%`,
+                height: `${style.height}%`,
+                left: `${style.xOffset}%`,
+              }}
+              className="@container/competition rbc-event absolute max-h-full min-h-5 overflow-y-auto bg-transparent p-0 text-green-12"
+            >
+              <div className="flex flex-col gap-2">
+                {competitions.map((x) => (
+                  <CompetitionEventCard key={x.id} {...x} />
+                ))}
+              </div>
             </div>
-          </div>
-        ) : event.kind === 'event' && (
-          <TimeGridEvent
-            key={event.id}
-            style={style}
-            event={event}
-            slotMetrics={slotMetrics}
-          />
-        ))}
-        {eventPreviews.map(({ event, top, height }) => height > 0 && (
-          <TimeGridEvent
-            key={event.id}
-            event={event}
-            className="rbc-drag-preview pointer-events-none z-10"
-            style={{ top, height, width: 100, xOffset: 0 }}
-            slotMetrics={slotMetrics}
-          />
-        ))}
+          ) : (
+            event.kind === 'event' && (
+              <TimeGridEvent
+                key={event.id}
+                style={style}
+                event={event}
+                slotMetrics={slotMetrics}
+              />
+            )
+          ),
+        )}
+        {eventPreviews.map(
+          ({ event, top, height }) =>
+            height > 0 && (
+              <TimeGridEvent
+                key={event.id}
+                event={event}
+                className="rbc-drag-preview pointer-events-none z-10"
+                style={{ top, height, width: 100, xOffset: 0 }}
+                slotMetrics={slotMetrics}
+              />
+            ),
+        )}
       </div>
 
       {backgroundState.startDate && backgroundState.endDate && (
@@ -527,7 +557,10 @@ function DayColumn({
           className="rbc-drag-preview pointer-events-none absolute z-10 w-full p-0.75 text-xs bg-neutral-9 text-white"
           style={{ top: backgroundState.top, height: backgroundState.height }}
         >
-          {shortTimeFormatter.formatRange(backgroundState.startDate, backgroundState.endDate)}
+          {shortTimeFormatter.formatRange(
+            backgroundState.startDate,
+            backgroundState.endDate,
+          )}
         </div>
       )}
       <NowIndicator date={date} slotMetrics={slotMetrics} />
