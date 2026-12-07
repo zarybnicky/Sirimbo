@@ -34,13 +34,10 @@ export function DateField<T extends FieldValues>({
   className,
   helperText,
   clearable = false,
-  valueMode = 'date-object',
+  valueMode = 'datetime',
 }: DateInputProps<T> & Extras) {
   const { field, fieldState } = useController<T>({ control, name });
-  const inputValue = formatDatePickerValue(
-    field.value as Date | string | null,
-    valueMode,
-  );
+  const inputValue = formatDatePickerValue(field.value, valueMode);
 
   return (
     <div className={className}>

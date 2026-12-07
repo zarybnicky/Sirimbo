@@ -9,8 +9,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 const Form = z.object({
-  since: z.date().nullish(),
-  until: z.date().nullish(),
+  since: z.iso.datetime({ offset: true }).nullable().prefault(null),
+  until: z.iso.datetime({ offset: true }).nullable().prefault(null),
 });
 
 export function EditUserProxyForm({ id }: { id: string }) {
@@ -23,8 +23,8 @@ export function EditUserProxyForm({ id }: { id: string }) {
     resolver: zodResolver(Form),
     values: item
       ? {
-          since: item.since ? new Date(item.since) : undefined,
-          until: item.until ? new Date(item.until) : undefined,
+          since: item.since,
+          until: item.until,
         }
       : undefined,
     resetOptions: {
@@ -34,15 +34,9 @@ export function EditUserProxyForm({ id }: { id: string }) {
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof Form>) => {
+  const onSubmit = async (patch: z.infer<typeof Form>) => {
     if (!item || query.error) return;
-    const result = await update({
-      id,
-      patch: {
-        since: values.since ? values.since.toISOString() : null,
-        until: values.until ? values.until.toISOString() : null,
-      },
-    });
+    const result = await update({ id, patch });
     if (result.error) {
       setError('root.server', { message: result.error.message });
       return;

@@ -31,7 +31,7 @@ const Form = z.object({
     z.string().nullable().default(null),
   ),
   isVisible: z.boolean().prefault(false),
-  publishedAt: z.date().nullable().prefault(null),
+  publishedAt: z.iso.datetime({ offset: true }).nullable().prefault(null),
   attachmentIds: z.array(z.string()).prefault([]),
 });
 
@@ -53,7 +53,7 @@ export function ArticleForm({ id = '' }: { id?: string }) {
       atText: data?.atText ?? '',
       titlePhotoUrl: data?.titlePhotoUrl ?? '',
       isVisible: data?.isVisible ?? false,
-      publishedAt: data?.publishedAt ? new Date(data.publishedAt) : null,
+      publishedAt: data?.publishedAt ?? null,
       attachmentIds:
         data?.explicitAttachments.nodes.flatMap((x) => x.file?.id ?? []) ?? [],
     },
@@ -80,7 +80,7 @@ export function ArticleForm({ id = '' }: { id?: string }) {
           body: values.atText,
           titlePhotoUrl: values.titlePhotoUrl,
           isVisible,
-          publishedAt: values.publishedAt?.toISOString() ?? null,
+          publishedAt: values.publishedAt,
         },
         attachments: values.attachmentIds,
       },

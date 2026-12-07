@@ -59,8 +59,8 @@ const Form = z
     personId: z.string().min(1, 'Vyberte osobu'),
     label: mifareLabelSchema,
     code: mifareCodeSchema,
-    since: z.date(),
-    until: z.date().nullish(),
+    since: z.iso.datetime({ offset: true }),
+    until: z.iso.datetime({ offset: true }).nullable().prefault(null),
   })
   .superRefine((value, ctx) => {
     const label = mifareLabelSchema.safeParse(value.label);
@@ -95,8 +95,8 @@ export function AccessCredentialForm({
       personId: credential?.person?.id ?? personId ?? '',
       label: credential?.label ?? mifareCodeToLabel(initialCode) ?? '',
       code: credential?.code ?? initialCode ?? '',
-      since: credential ? new Date(credential.since) : new Date(),
-      until: credential?.until ? new Date(credential.until) : null,
+      since: credential?.since ?? new Date().toISOString(),
+      until: credential?.until ?? null,
     },
   });
   const [createResult, create] = useMutation(CreateAccessCredentialDocument);
@@ -106,22 +106,12 @@ export function AccessCredentialForm({
     [data?.people?.nodes],
   );
 
-  const onSubmit = async (values: z.infer<typeof Form>) => {
-    const value = {
-      label: values.label,
-      code: values.code,
-      since: values.since.toISOString(),
-      until: values.until?.toISOString() ?? null,
-    };
+  const onSubmit = async ({ personId, ...values }: z.infer<typeof Form>) => {
     const result = credential
-      ? await update({ id: credential.id, patch: value })
+      ? await update({ id: credential.id, patch: values })
       : await create({
           input: {
-            accessCredential: {
-              ...value,
-              personId: values.personId,
-              kind: 'MIFARE',
-            },
+            accessCredential: { ...values, personId, kind: 'MIFARE' },
           },
         });
     if (!result.error) onSuccess();

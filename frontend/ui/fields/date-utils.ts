@@ -1,19 +1,6 @@
 const DATE_INPUT_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-export type DatePickerMode = 'date-object' | 'date' | 'datetime';
-
-function formatDateInputValue(value: Date | string | null) {
-  if (!value) return '';
-
-  const date = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(date.valueOf())) return '';
-
-  return [
-    date.getUTCFullYear(),
-    (date.getUTCMonth() + 1).toString().padStart(2, '0'),
-    date.getUTCDate().toString().padStart(2, '0'),
-  ].join('-');
-}
+export type DatePickerMode = 'date' | 'datetime';
 
 function parseDateInputValue(value: string) {
   const match = DATE_INPUT_RE.exec(value);
@@ -39,32 +26,28 @@ function parseDateInputValue(value: string) {
 }
 
 export function formatDatePickerValue(
-  value: Date | string | null,
+  value: string | null | undefined,
   valueMode: DatePickerMode,
 ) {
+  if (!value) return '';
+
   if (valueMode === 'date') {
-    if (!value) return '';
-    if (typeof value === 'string') {
-      return parseDateInputValue(value) ? value : '';
-    }
+    return parseDateInputValue(value) ? value : '';
   }
 
-  return formatDateInputValue(value);
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) return '';
+
+  return [
+    date.getUTCFullYear(),
+    (date.getUTCMonth() + 1).toString().padStart(2, '0'),
+    date.getUTCDate().toString().padStart(2, '0'),
+  ].join('-');
 }
 
 export function parseDatePickerValue(value: string, valueMode: DatePickerMode) {
-  if (!value) return null;
-
-  if (valueMode === 'date') {
-    return parseDateInputValue(value) ? value : null;
-  }
-
   const parsed = parseDateInputValue(value);
   if (!parsed) return null;
 
-  if (valueMode === 'datetime') {
-    return parsed.toISOString();
-  }
-
-  return parsed;
+  return valueMode === 'date' ? value : parsed.toISOString();
 }

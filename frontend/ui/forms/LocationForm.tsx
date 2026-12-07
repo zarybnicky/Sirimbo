@@ -35,11 +35,11 @@ const Form = z.object({
     .nullish(),
 });
 
-export function LocationForm({ id = '' }: { id?: string }) {
+export function LocationForm({ id }: { id?: string }) {
   const { onSuccess } = useFormResult();
   const [query] = useQuery({
     query: LocationDocument,
-    variables: { id },
+    variables: { id: id ?? '' },
     pause: !id,
   });
   const [{ data: fileData }] = useQuery({ query: FileListDocument });
@@ -106,7 +106,7 @@ export function LocationForm({ id = '' }: { id?: string }) {
     }
     const saved = await upsert({
       input: {
-        details: { id: id || undefined, ...location },
+        details: { id, ...location },
         imageIds,
         coverImageId,
       },

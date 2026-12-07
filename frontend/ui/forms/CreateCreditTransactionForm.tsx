@@ -13,7 +13,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 const Form = z.object({
-  date: z.date(),
+  date: z.iso.datetime(),
   amount: z.number().positive('Zadejte kladnou částku'),
   description: z.string().nullish().prefault(null),
 });
@@ -27,7 +27,7 @@ export function CreateCreditTransactionForm({ personId }: { personId: string }) 
   const { onSuccess } = useFormResult();
   const { control, handleSubmit } = useForm({
     defaultValues: {
-      date: new Date(),
+      date: new Date().toISOString(),
       amount: 0,
       description: null,
     },
@@ -43,7 +43,7 @@ export function CreateCreditTransactionForm({ personId }: { personId: string }) 
 
     const result = await create({
       input: {
-        vDate: values.date.toISOString(),
+        vDate: values.date,
         vPersonId: person.id,
         vCurrency: currency,
         vAmount: (isDeposit ? values.amount : -values.amount).toString(),

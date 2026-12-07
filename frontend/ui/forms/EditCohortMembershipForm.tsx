@@ -12,8 +12,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 const Form = z.object({
-  since: z.date({ error: 'Zadejte začátek členství' }),
-  until: z.date().nullish(),
+  since: z.iso.datetime({ offset: true, error: 'Zadejte začátek členství' }),
+  until: z.iso.datetime({ offset: true }).nullable().prefault(null),
 });
 
 export function EditCohortMembershipForm({ id }: { id: string }) {
@@ -30,8 +30,8 @@ export function EditCohortMembershipForm({ id }: { id: string }) {
     resolver: zodResolver(Form),
     values: item
       ? {
-          since: new Date(item.since),
-          until: item.until ? new Date(item.until) : undefined,
+          since: item.since,
+          until: item.until ?? undefined,
         }
       : undefined,
     resetOptions: {
@@ -41,15 +41,9 @@ export function EditCohortMembershipForm({ id }: { id: string }) {
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof Form>) => {
+  const onSubmit = async (patch: z.infer<typeof Form>) => {
     if (!item || query.error) return;
-    const result = await update({
-      id,
-      patch: {
-        since: values.since.toISOString(),
-        until: values.until ? values.until.toISOString() : null,
-      },
-    });
+    const result = await update({ id, patch });
     if (result.error) {
       setError('root.server', { message: result.error.message });
       return;
@@ -59,15 +53,11 @@ export function EditCohortMembershipForm({ id }: { id: string }) {
 
   return (
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
-      <DialogTitle>Upravit členství ve skupině</DialogTitle>
+      <DialogTitle>
+        Upravit členství {item?.person?.name} ve skupině {item?.cohort?.name}
+      </DialogTitle>
       <FormError error={result.error || query.error} />
       {!query.fetching && !query.error && !item && <p>Záznam nebyl nalezen.</p>}
-
-      <div>
-        <b>
-          {item?.person?.name} ve skupině {item?.cohort?.name}
-        </b>
-      </div>
 
       <DateField control={control} name="since" label="Členství od" />
       <DateField control={control} name="until" label="Členství do" clearable />

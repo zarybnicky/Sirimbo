@@ -17,8 +17,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 const Form = z.object({
   disciplines: z.array(disciplineSchema).prefault([]),
-  since: z.date().nullish().prefault(null),
-  until: z.date().nullish().prefault(null),
+  since: z.iso.datetime({ offset: true }).nullable().prefault(null),
+  until: z.iso.datetime({ offset: true }).nullable().prefault(null),
   memberPrice: z.number().optional().nullish().prefault(null),
   guestPrice: z.number().optional().nullish().prefault(null),
   memberPayout: z.number().optional().nullish().prefault(null),
@@ -43,8 +43,8 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
     values: item
       ? {
           disciplines: item.disciplines.filter((x) => x !== null),
-          since: item.since ? new Date(item.since) : null,
-          until: item.until ? new Date(item.until) : null,
+          since: item.since ?? null,
+          until: item.until ?? null,
           memberPrice: Number.parseFloat(item.memberPrice45MinAmount || '0') || null,
           guestPrice: Number.parseFloat(item.guestPrice45MinAmount || '0') || null,
           memberPayout: Number.parseFloat(item.memberPayout45MinAmount || '0') || null,
@@ -67,8 +67,8 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
       id,
       patch: {
         disciplines: [...new Set(values.disciplines)].toReversed(),
-        since: values.since ? values.since.toISOString() : null,
-        until: values.until ? values.until.toISOString() : null,
+        since: values.since,
+        until: values.until,
         memberPrice45Min: values.memberPrice
           ? { amount: values.memberPrice.toString(), currency: 'CZK' }
           : null,

@@ -60,7 +60,7 @@ const Form = ApplicationForm.extend({
   isMember: z.boolean(),
   isTrainer: z.boolean(),
   isAdmin: z.boolean(),
-  joinDate: z.date(),
+  joinDate: z.iso.datetime(),
   cohortIds: z.array(z.string()),
 });
 
@@ -88,7 +88,7 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
       isMember: true,
       isTrainer: false,
       isAdmin: false,
-      joinDate: new Date(),
+      joinDate: new Date().toISOString(),
       cohortIds: [],
     },
   });
@@ -158,7 +158,7 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
         isMember: values.isMember,
         isTrainer: values.isTrainer,
         isAdmin: values.isAdmin,
-        joinDate: values.joinDate.toISOString(),
+        joinDate: values.joinDate,
         cohortIds: values.cohortIds,
       },
     });

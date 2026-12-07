@@ -20,13 +20,13 @@ const Form = z
   .object({
     man: z.string().min(1, 'Vyberte partnera'),
     woman: z.string().min(1, 'Vyberte partnerku'),
-    since: z.date().nullish().prefault(null),
-    until: z.date().nullish().prefault(null),
+    since: z.iso.datetime({ offset: true }).nullish().prefault(null),
+    until: z.iso.datetime({ offset: true }).nullish().prefault(null),
   })
-  .refine((values) => !values.since || !values.until || values.until > values.since, {
-    path: ['until'],
-    message: 'Konec musí být po začátku.',
-  });
+  .refine(
+    ({ since, until }) => !since || !until || Date.parse(until) > Date.parse(since),
+    { path: ['until'], message: 'Konec musí být po začátku.' },
+  );
 
 export function CreateCoupleForm({
   person: initialPerson,
@@ -71,8 +71,8 @@ export function CreateCoupleForm({
       man: couple?.manId ?? (initialPerson?.gender === 'MAN' ? initialPerson.id : ''),
       woman:
         couple?.womanId ?? (initialPerson?.gender === 'WOMAN' ? initialPerson.id : ''),
-      since: couple?.since ? new Date(couple.since) : new Date(),
-      until: couple?.until ? new Date(couple.until) : null,
+      since: couple?.since ?? new Date().toISOString(),
+      until: couple?.until ?? null,
     },
   });
   const [manId, womanId] = useWatch({ control, name: ['man', 'woman'] });
@@ -120,8 +120,8 @@ export function CreateCoupleForm({
         couple: {
           manId: values.man,
           womanId: values.woman,
-          since: values.since?.toISOString(),
-          until: values.until?.toISOString(),
+          since: values.since ?? undefined,
+          until: values.until ?? undefined,
         },
       },
     });

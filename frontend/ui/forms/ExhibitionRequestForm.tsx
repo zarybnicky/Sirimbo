@@ -16,7 +16,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 const Form = z.object({
-  date: z.date({ error: 'Zadejte termín' }),
+  date: z.iso.datetime({ error: 'Zadejte termín' }),
   time: z.string().min(1, 'Zadejte čas'),
   location: z.string().min(1, 'Zadejte místo'),
   event: z.string().min(1, 'Zadejte název akce'),
@@ -37,11 +37,10 @@ export function ExhibitionRequestForm() {
     if (typeof fbq !== 'undefined') {
       fbq('track', 'SubmitApplication');
     }
-    const url = window.location.toString();
     const result = await submit({
       type: 'Zájemce o vystoupení',
+      url: window.location.toString(),
       data,
-      url,
     });
     if (!result.error) toast.success('Brzy se vám ozveme!');
   };

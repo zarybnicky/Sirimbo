@@ -188,13 +188,12 @@ export function PaymentGroups() {
     reset,
     formState: { isDirty },
   } = useForm<Values>({
-    defaultValues: loaded.defaults,
+    values: loaded.defaults,
+    resetOptions: { keepDirtyValues: true },
   });
 
   const dates = useWatch({ control, name: 'dates' });
-  React.useLayoutEffect(() => {
-    reset(loaded.defaults, { keepDirtyValues: true });
-  }, [loaded.defaults, reset]);
+
   const rows = React.useMemo<Row[]>(
     () =>
       loaded.people.map((person) => ({

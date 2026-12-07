@@ -13,7 +13,7 @@ import { z } from 'zod';
 
 const Form = z.object({
   tenantId: z.string().min(1, 'Vyberte klub'),
-  since: z.date(),
+  since: z.iso.datetime(),
 });
 
 export function AddToOtherTenantForm({ personId }: { personId: string }) {
@@ -21,7 +21,7 @@ export function AddToOtherTenantForm({ personId }: { personId: string }) {
   const { onSuccess } = useFormResult();
   const { control, setError, handleSubmit } = useForm({
     resolver: zodResolver(Form),
-    defaultValues: { tenantId: '', since: new Date() },
+    defaultValues: { tenantId: '', since: new Date().toISOString() },
   });
   const [tenants] = useQuery({ query: TenantsDocument });
   const [result, create] = useMutation(CreateTenantMembershipDocument);
@@ -34,7 +34,7 @@ export function AddToOtherTenantForm({ personId }: { personId: string }) {
 
   const onSubmit = async ({ tenantId, since }: z.infer<typeof Form>) => {
     const response = await create({
-      input: { tenantMembership: { personId, tenantId, since: since.toISOString() } },
+      input: { tenantMembership: { personId, tenantId, since } },
     });
     if (response.error) {
       setError('root.server', { message: response.error.message });

@@ -68,7 +68,7 @@ export function CohortForm({ id = '' }: { id?: string }) {
 
   const programOptions = [
     ...(cohortGroups?.cohortGroups?.nodes || []).map((x) => ({
-      id: x.id || null,
+      id: x.id,
       label: x.name,
     })),
     { id: null, label: 'Žádný' },

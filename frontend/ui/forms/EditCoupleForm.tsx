@@ -9,8 +9,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 const Form = z.object({
-  since: z.date().nullish().prefault(null),
-  until: z.date().nullish().prefault(null),
+  since: z.iso.datetime({ offset: true }).nullable().prefault(null),
+  until: z.iso.datetime({ offset: true }).nullable().prefault(null),
 });
 
 export function EditCoupleForm({ id }: { id: string }) {
@@ -23,8 +23,8 @@ export function EditCoupleForm({ id }: { id: string }) {
     resolver: zodResolver(Form),
     values: item
       ? {
-          since: item.since ? new Date(item.since) : null,
-          until: item.until ? new Date(item.until) : null,
+          since: item.since ?? null,
+          until: item.until ?? null,
         }
       : undefined,
     resetOptions: {
@@ -34,15 +34,9 @@ export function EditCoupleForm({ id }: { id: string }) {
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof Form>) => {
+  const onSubmit = async (patch: z.infer<typeof Form>) => {
     if (!item || query.error) return;
-    const result = await update({
-      id,
-      patch: {
-        since: values.since ? values.since.toISOString() : null,
-        until: values.until ? values.until.toISOString() : null,
-      },
-    });
+    const result = await update({ id, patch });
     if (result.error) {
       setError('root.server', { message: result.error.message });
       return;
@@ -52,13 +46,9 @@ export function EditCoupleForm({ id }: { id: string }) {
 
   return (
     <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
-      <DialogTitle>Upravit pár</DialogTitle>
+      <DialogTitle>Upravit pár {item?.name}</DialogTitle>
       <FormError error={result.error || query.error} />
       {!query.fetching && !query.error && !item && <p>Záznam nebyl nalezen.</p>}
-
-      <div>
-        <b>{item?.name}</b>
-      </div>
 
       <DateField control={control} name="since" label="Od" clearable />
       <DateField control={control} name="until" label="Do" clearable />

@@ -94,7 +94,7 @@ const Form = z.object({
   isTrainer: z.boolean().prefault(false),
   isAdmin: z.boolean().prefault(false),
   sendInvitation: z.boolean().prefault(false),
-  joinDate: z.date(),
+  joinDate: z.iso.datetime(),
   cohortIds: z.array(z.string()).prefault([]),
 });
 
@@ -193,7 +193,7 @@ export function CreatePersonDialog({
         isMember: true,
         sendInvitation: false,
         nationality: '203',
-        joinDate: new Date(),
+        joinDate: new Date().toISOString(),
         instagramUsername: null,
         tiktokUsername: null,
         facebookUrl: null,
@@ -226,7 +226,7 @@ export function CreatePersonDialog({
         isAdmin,
         isMember,
         isTrainer,
-        joinDate: joinDate.toISOString(),
+        joinDate,
       },
     });
     if (result.error) return;
