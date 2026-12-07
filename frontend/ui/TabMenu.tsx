@@ -3,7 +3,9 @@
 import { useAuth } from '@/lib/auth';
 import type { AccessRequirements } from '@/lib/auth-claims';
 import { cn } from '@/lib/cn';
-import React, { useCallback } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import React from 'react';
 
 export interface TabProps extends AccessRequirements {
   id: string;
@@ -23,17 +25,26 @@ function collectTabs(children: React.ReactNode): TabProps[] {
   });
 }
 
-export interface TabMenuProps {
+export type TabMenuProps = {
   className?: string;
-  selected: string | null | undefined;
-  onSelect: (x: string) => void;
   children?: React.ReactNode;
-}
+} & (
+  | { queryParam: string; selected?: never; onSelect?: never }
+  | { queryParam?: never; selected: string | null | undefined; onSelect: (id: string) => void }
+);
 
-export function TabMenu({ className, children, selected, onSelect }: TabMenuProps) {
+export function TabMenu({
+  className,
+  children,
+  selected,
+  queryParam,
+  onSelect,
+}: TabMenuProps) {
   const { canAccess } = useAuth();
+  const search = useSearchParams();
+  const selectedId = queryParam === undefined ? selected : search?.get(queryParam);
   const tabs = collectTabs(children).filter(canAccess);
-  const active = tabs.find((tab) => tab.id === selected) ?? tabs[0];
+  const active = tabs.find((tab) => tab.id === selectedId) ?? tabs[0];
   if (!active) return null;
 
   return (
@@ -45,15 +56,38 @@ export function TabMenu({ className, children, selected, onSelect }: TabMenuProp
             className,
           )}
         >
-          {tabs.map((tab) => (
-            <TabButton
-              key={tab.id}
-              id={tab.id}
-              title={tab.title}
-              selected={active.id}
-              onSelect={onSelect}
-            />
-          ))}
+          {tabs.map((tab) => {
+            const isActive = tab.id === active.id;
+            const props = {
+              'aria-current': isActive ? ('page' as const) : undefined,
+              className: cn(
+                'whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm inline-flex gap-1',
+                isActive
+                  ? 'border-accent-9 text-accent-11'
+                  : 'border-transparent text-neutral-11 hover:text-neutral-12 hover:border-neutral-8',
+              ),
+            };
+            return queryParam === undefined ? (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onSelect(tab.id)}
+                {...props}
+              >
+                {tab.title}
+              </button>
+            ) : (
+              <TabLink
+                key={tab.id}
+                search={search?.toString()}
+                name={queryParam}
+                value={tab.id}
+                {...props}
+              >
+                {tab.title}
+              </TabLink>
+            );
+          })}
         </nav>
       )}
 
@@ -62,31 +96,17 @@ export function TabMenu({ className, children, selected, onSelect }: TabMenuProp
   );
 }
 
-const TabButton = React.memo(function TabButton({
-  id,
-  title,
-  onSelect,
-  selected,
-}: {
-  id: string;
-  title: React.ReactNode;
-  selected: string;
-  onSelect: (x: string) => void;
-}) {
-  const onClick = useCallback(() => onSelect(id), [id, onSelect]);
-  return (
-    <button
-      type="button"
-      key={id}
-      onClick={onClick}
-      aria-current={id === selected ? 'page' : undefined}
-      className={`whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm inline-flex gap-1 ${
-        id === selected
-          ? 'border-accent-9 text-accent-11'
-          : 'border-transparent text-neutral-11 hover:text-neutral-12 hover:border-neutral-8'
-      }`}
-    >
-      {title}
-    </button>
-  );
-});
+function TabLink({
+  search,
+  name,
+  value,
+  ...props
+}: { search?: string; name: string; value: string } & Pick<
+  React.ComponentProps<typeof Link>,
+  'aria-current' | 'className' | 'children'
+>) {
+  const params = new URLSearchParams(search);
+  params.set(name, value);
+
+  return <Link href={`?${params}`} scroll={false} prefetch={false} {...props} />;
+}

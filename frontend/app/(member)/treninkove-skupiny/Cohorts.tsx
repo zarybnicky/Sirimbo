@@ -13,22 +13,18 @@ import { cardCls } from '@/ui/style';
 import { useAuth } from '@/lib/auth';
 import { useQuery } from 'urql';
 import { Tab, TabMenu } from '@/ui/TabMenu';
-import { parseAsString, useQueryState } from 'nuqs';
 import { EntityLink } from '@/ui/EntityLink';
+import { useSearchParams } from 'next/navigation';
 
 export function Cohorts() {
   const auth = useAuth();
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsString.withOptions({ history: 'push' }),
-  );
   const [{ data: cohorts }] = useQuery({
     query: CohortListDocument,
     variables: {
       visible: true,
       archived: false,
       withDetails: true,
-      withMembers: auth.isMember && tab === 'comparison',
+      withMembers: useSearchParams()?.get('tab') === 'comparison' && auth.isMember,
     },
   });
   const cohortActionMap = useActionMap(cohortActions, cohorts?.cohortsList ?? []);
@@ -53,7 +49,7 @@ export function Cohorts() {
         }
       />
 
-      <TabMenu selected={tab} onSelect={setTab}>
+      <TabMenu queryParam="tab">
         <Tab id="list" title="Seznam">
           <div className={auth.isLoggedIn ? 'gap-4 lg:columns-2 xl:columns-2' : ''}>
             {cohorts?.cohortsList?.map((item) => (

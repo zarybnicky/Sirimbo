@@ -18,7 +18,6 @@ import { FederationRankings } from '@/ui/FederationRankings';
 import { formatAgeGroup } from '@/ui/csts';
 import { FederationCategoryProgress } from '@/ui/FederationCategoryProgress';
 import { Tab, TabMenu } from '@/ui/TabMenu';
-import { parseAsString, useQueryState } from 'nuqs';
 import { DotSeparated } from '@/ui/DotSeparated';
 import { useListHref } from '@/ui/ListItem';
 import { User } from 'lucide-react';
@@ -32,10 +31,6 @@ export function Couple({
   const [{ data }] = useQuery({ query: CoupleDocument, variables: { id } });
   const item = data?.couple ?? initialCouple;
   const actions = useActions(coupleActions, item);
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsString.withOptions({ history: 'push' }),
-  );
 
   return (
     <>
@@ -94,7 +89,7 @@ export function Couple({
         }
       />
 
-      <TabMenu selected={tab} onSelect={setTab}>
+      <TabMenu queryParam="tab">
         <Tab id="activity" title="Tréninky">
           <ActivityList personIds={[item.manId, item.womanId]} />
         </Tab>

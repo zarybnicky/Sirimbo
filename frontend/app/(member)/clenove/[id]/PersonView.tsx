@@ -21,7 +21,6 @@ import { PersonActivityBadges } from '@/ui/PersonActivityBadges';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import { SiFacebook, SiInstagram } from '@icons-pack/react-simple-icons';
 import { Globe, Music2 } from 'lucide-react';
-import { parseAsString, useQueryState } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
 import { PersonMembershipView } from './PersonMembershipView';
@@ -43,11 +42,6 @@ export const PersonView = React.memo(function PersonView({
     query: PersonMembershipsDocument,
     variables: { id },
   });
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsString.withOptions({ history: 'push' }),
-  );
-
   const item = data?.person ?? initialPerson;
   const isAdminOrCurrentPerson = auth.isMyPerson(id) || auth.canManagePerson(item);
 
@@ -188,7 +182,7 @@ export const PersonView = React.memo(function PersonView({
         </div>
       )}
 
-      <TabMenu selected={tab} onSelect={setTab}>
+      <TabMenu queryParam="tab">
         <Tab id="info" title="Členství">
           <PersonMembershipView item={item} />
         </Tab>

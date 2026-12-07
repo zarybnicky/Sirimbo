@@ -16,7 +16,6 @@ import { formatDateOnly } from '@/ui/format.ts';
 import { EditPersonForm } from '@/ui/forms/EditPersonForm';
 import { buttonCls } from '@/ui/style.tsx';
 import { Check, Undo2 } from 'lucide-react';
-import { parseAsString, useQueryState } from 'nuqs';
 import React from 'react';
 import { useMutation, useQuery } from 'urql';
 
@@ -25,12 +24,8 @@ type Person = NonNullable<MissingFederationIdCandidatesQuery['people']>['nodes']
 type Candidate = Person['federationCandidatesList'][number];
 
 export function FederationIdWidget({ federation }: { federation: Federation }) {
-  const [tab, setTab] = useQueryState(
-    'ids',
-    parseAsString.withDefault('missing').withOptions({ history: 'push' }),
-  );
   return (
-    <TabMenu selected={tab} onSelect={setTab}>
+    <TabMenu queryParam="tab">
       <Tab id="missing" title="Doplnit chybějící">
         <FederationIdBackfillWidget federation={federation} />
       </Tab>
@@ -114,10 +109,7 @@ function FederationIdBackfillWidget({ federation }: { federation: 'csts' | 'wdsf
         </div>
       )}
       {people.map((person) => (
-        <div
-          key={person.id}
-          className="grid gap-1 py-2 text-sm"
-        >
+        <div key={person.id} className="grid gap-1 py-2 text-sm">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <EntityLink type="person" entity={person} className="font-bold" />
             <DotSeparated className="text-neutral-11">
@@ -243,7 +235,10 @@ function FederationIdIssues({ federation }: { federation: Federation }) {
                       ...person.tenantMembershipsList,
                       ...person.tenantTrainersList,
                       ...person.tenantAdministratorsList,
-                    ].filter((m) => m.tenantId !== auth.currentTenantId && auth.canManageTenant(m)),
+                    ].filter(
+                      (m) =>
+                        m.tenantId !== auth.currentTenantId && auth.canManageTenant(m),
+                    ),
                     (x) => x.tenantId,
                   ),
                 ].map(([tenantId, xs]) => (

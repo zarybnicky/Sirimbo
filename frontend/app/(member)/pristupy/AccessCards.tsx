@@ -4,18 +4,12 @@ import { AccessEventList } from '@/ui/AccessEventList';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import { PageHeader } from '@/ui/PageHeader';
 import { PeopleAccessOverview } from '@/ui/PeopleAccessOverview';
-import { parseAsString, useQueryState } from 'nuqs';
 
 export function AccessCards() {
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsString.withOptions({ history: 'push' }),
-  );
-
   return (
     <>
       <PageHeader title="Přístupy" />
-      <TabMenu selected={tab} onSelect={setTab}>
+      <TabMenu queryParam="tab">
         <Tab id="people" title="Osoby">
           <PeopleAccessOverview />
         </Tab>

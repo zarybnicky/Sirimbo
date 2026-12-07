@@ -24,7 +24,7 @@ import {
   formatEventType,
 } from '@/ui/format';
 import { useAuth } from '@/lib/auth';
-import { parseAsString, useQueryState } from 'nuqs';
+import { useQueryState } from 'nuqs';
 import { useQuery } from 'urql';
 import React from 'react';
 import { EditableImage } from '@/ui/EditableImage';
@@ -51,47 +51,9 @@ export function EventView({
   });
   const event = data?.event ?? initialEvent;
   const actions = useActions(eventActions, event);
-  const primaryAction = actions.some((x) => x.id === 'event.edit')
-    ? 'event.edit'
-    : 'event.registrations';
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsString.withOptions({ history: 'push' }),
-  );
   const [signup, setSignup] = useQueryState('signup');
 
-  const trainers = event.eventTrainersList.flatMap((t) => t.person ?? []);
   const { seriesInfo } = event;
-  const { remainingCapacity, registrations: numRegistrations } = event.registrationInfo;
-  const showPayments =
-    auth.canManageEvent(event) &&
-    [event, ...event.childEventsList].some((e) => e.paymentsList.length > 0);
-  const showSchedule =
-    event.type === 'CAMP' && (auth.isLoggedIn || event.hasPublicDetails || hasShareToken);
-  const showChildEventReports =
-    auth.canManageEvent(event) && event.childEventsList.length > 0;
-  const showRegistrations =
-    auth.canManageEvent(event) || (auth.isLoggedIn && numRegistrations > 0);
-
-  const subtitleParts = [
-    event.isCancelled && 'Zrušeno',
-    dateTimeFormatter.formatRange(new Date(event.since), new Date(event.until)),
-    formatDisciplines(event.disciplines),
-    (event.location?.name || event.locationText) && (
-      <EntityLink type="event-location" entity={event} />
-    ),
-  ].filter(Boolean);
-
-  const subtitlePartsSecondary = [
-    <div className="" key="trainers">
-      <ListFormat>
-        {trainers.map((x) => (
-          <EntityLink key={x.id} type="person" entity={x} />
-        ))}
-      </ListFormat>
-    </div>,
-    !!event.capacity && `Kapacita: zbývá ${remainingCapacity} míst z ${event.capacity}`,
-  ].filter(Boolean);
 
   return (
     <Layout hideTopMenuIfLoggedIn>
@@ -134,59 +96,87 @@ export function EventView({
           ]}
           subtitle={
             <div className="flex flex-col gap-2">
-              <DotSeparated>{subtitleParts}</DotSeparated>
-              <DotSeparated>{subtitlePartsSecondary}</DotSeparated>
+              <DotSeparated>
+                {event.isCancelled && 'Zrušeno'}
+                {dateTimeFormatter.formatRange(
+                  new Date(event.since),
+                  new Date(event.until),
+                )}
+                {formatDisciplines(event.disciplines)}
+                {(event.location?.name || event.locationText) && (
+                  <EntityLink type="event-location" entity={event} />
+                )}
+              </DotSeparated>
+              <DotSeparated>
+                <div>
+                  <ListFormat>
+                    {event.eventTrainersList
+                      .flatMap((t) => t.person ?? [])
+                      .map((x) => (
+                        <EntityLink key={x.id} type="person" entity={x} />
+                      ))}
+                  </ListFormat>
+                </div>
+                {!!event.capacity &&
+                  `Zbývá ${event.registrationInfo.remainingCapacity} míst z ${event.capacity}`}
+              </DotSeparated>
             </div>
           }
           actions={actions}
-          primary={primaryAction}
+          primary={
+            actions.some((x) => x.id === 'event.edit')
+              ? 'event.edit'
+              : 'event.registrations'
+          }
         />
       </div>
 
-      <TabMenu
-        className="col-feature"
-        selected={tab === 'attendance' ? 'registrations' : tab}
-        onSelect={setTab}
-      >
+      <TabMenu className="col-feature" queryParam="tab">
         {event.description && (
           <Tab id="info" title="Info">
             <RichTextView value={event.description} />
           </Tab>
         )}
 
-        {showSchedule && (
-          <Tab id="schedule" title="Rozpis">
-            <CampSchedule event={event} />
-          </Tab>
-        )}
-        {showRegistrations && (
-          <Tab id="registrations" title={`Přihlášky (${numRegistrations})`}>
+        {event.type === 'CAMP' &&
+          (auth.isLoggedIn || event.hasPublicDetails || hasShareToken) && (
+            <Tab id="schedule" title="Rozpis">
+              <CampSchedule event={event} />
+            </Tab>
+          )}
+        {(auth.canManageEvent(event) ||
+          (auth.isLoggedIn && event.registrationInfo.registrations > 0)) && (
+          <Tab
+            id="registrations"
+            title={`Přihlášky (${event.registrationInfo.registrations})`}
+          >
             <div className="col-popout">
               <EventRegistrations event={event} />
             </div>
           </Tab>
         )}
-        {showChildEventReports && (
+        {auth.canManageEvent(event) && event.childEventsList.length > 0 && (
           <Tab id="lessons" title="Lekce">
             <div className="col-full-width relative">
               <CampLessonsTable id={event.id} />
             </div>
           </Tab>
         )}
-        {showChildEventReports && (
+        {auth.canManageEvent(event) && event.childEventsList.length > 0 && (
           <Tab id="trainers" title="Trenéři">
             <div className="col-full-width relative">
               <CampTrainersTable id={event.id} />
             </div>
           </Tab>
         )}
-        {showPayments && (
-          <Tab id="payments" title="Platby">
-            <div className="col-popout">
-              <EventPayments id={event.id} />
-            </div>
-          </Tab>
-        )}
+        {auth.canManageEvent(event) &&
+          [event, ...event.childEventsList].some((e) => e.paymentsList.length > 0) && (
+            <Tab id="payments" title="Platby">
+              <div className="col-popout">
+                <EventPayments id={event.id} />
+              </div>
+            </Tab>
+          )}
       </TabMenu>
     </Layout>
   );

@@ -24,7 +24,7 @@ import { CompetitionHistory } from '@/ui/Competitions';
 import { ActivityList } from '@/ui/ActivityList';
 import { useAuth } from '@/lib/auth';
 import { Tab, TabMenu } from '@/ui/TabMenu';
-import { parseAsString, parseAsStringLiteral, useQueryState } from 'nuqs';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { cn } from '@/lib/cn';
 import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
 import { formatCount, formatPointsAndFinals } from '@/ui/format';
@@ -47,10 +47,6 @@ export function Cohort({
   initialMemberCount: number;
 }) {
   const auth = useAuth();
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsString.withOptions({ history: 'push' }),
-  );
   const [{ data }] = useQuery({
     query: CohortDocument,
     variables: {
@@ -88,7 +84,7 @@ export function Cohort({
         actions={actions}
       />
 
-      <TabMenu selected={tab} onSelect={setTab}>
+      <TabMenu queryParam="tab">
         <Tab id="members" title="Info">
           <EditableTextArea
             heading={<h2 className="text-lg font-semibold">O skupině</h2>}

@@ -21,18 +21,9 @@ import { compareNaturalText, compareText } from '@/lib/compare';
 import { Fragment, useState } from 'react';
 import { ListHeader } from '@/ui/ListHeader';
 
-type EventTablesProps = { federation: string; eventId: string };
-
-export function EventTables(props: EventTablesProps) {
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsString
-      .withDefault('competitions')
-      .withOptions({ shallow: true, scroll: false, history: 'push' }),
-  );
-
+export function EventTables(props: { federation: string; eventId: string }) {
   return (
-    <TabMenu className="mt-4" selected={tab} onSelect={setTab}>
+    <TabMenu queryParam="tab">
       <Tab id="competitions" title="Soutěže">
         <Competitions {...props} />
       </Tab>
@@ -43,7 +34,7 @@ export function EventTables(props: EventTablesProps) {
   );
 }
 
-function Competitors({ federation, eventId }: EventTablesProps) {
+function Competitors({ federation, eventId }: { federation: string; eventId: string }) {
   const [search, setSearch] = useQueryState('listSearch', parseAsString.withDefault(''));
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   const [{ data, fetching, error }] = useQuery({
@@ -182,7 +173,7 @@ function Competitors({ federation, eventId }: EventTablesProps) {
   );
 }
 
-function Competitions({ federation, eventId }: EventTablesProps) {
+function Competitions({ federation, eventId }: { federation: string; eventId: string }) {
   const { data, fetching, error, pagination } = usePaginatedQuery({
     query: FederationEventCompetitionsDocument,
     variables: (offset) => ({

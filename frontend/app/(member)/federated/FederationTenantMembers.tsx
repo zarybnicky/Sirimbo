@@ -1,6 +1,5 @@
 'use client';
 
-import { parseAsString, useQueryState } from 'nuqs';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import { FederationIdWidget } from './FederationIdWidget';
 import {
@@ -11,13 +10,9 @@ import { useAuth } from '@/lib/auth';
 
 export function FederationTenantMembers() {
   const auth = useAuth();
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsString.withOptions({ history: 'push' }),
-  );
   if (!auth.isAdmin) return null;
   return (
-    <TabMenu selected={tab} onSelect={setTab}>
+    <TabMenu queryParam="tab">
       <Tab id="csts" title="ČSTS IDT" requireAdmin>
         <FederationIdWidget federation="csts" />
       </Tab>

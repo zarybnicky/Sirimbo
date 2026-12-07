@@ -18,7 +18,6 @@ import { PageHeader } from '@/ui/PageHeader';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import Image from '@/ui/Image';
 import Link from 'next/link';
-import { parseAsString, useQueryState } from 'nuqs';
 import * as React from 'react';
 import { useQuery } from 'urql';
 import { useAuth } from '@/lib/auth';
@@ -33,10 +32,6 @@ export function Location({
   start: string;
 }) {
   const auth = useAuth();
-  const [tab, setTab] = useQueryState(
-    'tab',
-    parseAsString.withOptions({ history: 'push' }),
-  );
   const [now, setNow] = React.useState(() => new Date(start).getTime());
   React.useEffect(() => {
     const update = () => setNow(Date.now());
@@ -84,7 +79,7 @@ export function Location({
         breadcrumbs={[{ title: 'Klub', href: '/tanecni-klub' }]}
       />
 
-      <TabMenu selected={tab} onSelect={setTab}>
+      <TabMenu queryParam="tab">
         <Tab id="overview" title="Přehled">
           <h2 className="mb-2 text-lg font-bold">Právě probíhá</h2>
           {ongoingEvents.length > 0 ? (
