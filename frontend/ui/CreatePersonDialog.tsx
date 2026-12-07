@@ -189,25 +189,18 @@ export function CreatePersonDialog({
 
   React.useEffect(() => {
     if (open) {
-      reset(
-        {
-          isMember: true,
-          sendInvitation: false,
-          nationality: '203',
-          joinDate: new Date(),
-          instagramUsername: null,
-          tiktokUsername: null,
-          facebookUrl: null,
-          websiteUrl: null,
-          cohortIds: [],
-          ...defaults,
-        },
-        {
-          keepDirtyValues: true,
-          keepTouched: true,
-          keepErrors: true,
-        },
-      );
+      reset({
+        isMember: true,
+        sendInvitation: false,
+        nationality: '203',
+        joinDate: new Date(),
+        instagramUsername: null,
+        tiktokUsername: null,
+        facebookUrl: null,
+        websiteUrl: null,
+        cohortIds: [],
+        ...defaults,
+      });
       // eslint-disable-next-line react-hooks/set-state-in-effect -- Reset both the form and its related state.
       setLinksExpanded(false);
       setCohortPickerOpen(false);
