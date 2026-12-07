@@ -8,6 +8,7 @@ import { EntityLink } from '@/ui/EntityLink';
 import { formatDiscipline } from '@/ui/csts';
 import { formatOfficialRole } from '@/ui/format';
 import { compareNaturalText } from '@/lib/compare';
+import { uniqueBy } from 'remeda';
 
 export function Officials({
   officials,
@@ -31,11 +32,10 @@ export function Officials({
         (a.person?.canonicalName ?? '').localeCompare(b.person?.canonicalName ?? ''),
     );
   const judges = showJudges
-    ? [
-        ...new Map(
-          officials.filter((x) => x.role === 'ADJUDICATOR').map((x) => [x.personId, x]),
-        ).values(),
-      ].toSorted(
+    ? uniqueBy(
+        officials.filter((x) => x.role === 'ADJUDICATOR'),
+        (x) => x.personId,
+      ).toSorted(
         (a, b) =>
           compareNaturalText(a.judgeLabel ?? '', b.judgeLabel ?? '') ||
           (a.person?.canonicalName ?? '').localeCompare(b.person?.canonicalName ?? ''),

@@ -71,9 +71,7 @@ export function FilePicker({ value, onChange, imagesOnly, title = 'Přílohy' }:
     setError(undefined);
 
     const results = await Promise.allSettled(sources.map(uploadFile));
-    const uploadedIds = results.flatMap((x) =>
-      x.status === 'fulfilled' ? [x.value.id] : [],
-    );
+    const uploadedIds = results.flatMap((x) => x.status === 'fulfilled' ? x.value.id : []);
     if (uploadedIds.length > 0) {
       onChange([...new Set([...value, ...uploadedIds])]);
       refresh({ requestPolicy: 'network-only' });

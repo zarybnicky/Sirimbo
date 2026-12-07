@@ -68,11 +68,9 @@ export function EditTenantMembershipForm({ id }: { id: string }) {
       <DateField control={control} name="since" label="Členství od" />
       <DateField control={control} name="until" label="Členství do" clearable />
 
-      <div className="flex flex-wrap gap-4">
-        <SubmitButton control={control} disabled={!item || !!query.error}>
-          Uložit
-        </SubmitButton>
-      </div>
+      <SubmitButton control={control} disabled={!item || !!query.error}>
+        Uložit
+      </SubmitButton>
     </form>
   );
 }

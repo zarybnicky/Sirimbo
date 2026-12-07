@@ -49,7 +49,7 @@ export function AddToEventScheduleForm({ eventId }: { eventId: string }) {
   };
 
   return (
-    <form className="grid gap-4" onSubmit={handleSubmit(onSubmit)}>
+    <form className="grid gap-2" onSubmit={handleSubmit(onSubmit)}>
       <DialogTitle>Přidat do rozpisu události</DialogTitle>
       <FormError error={error || updateResult.error} />
       <ComboboxField

@@ -306,9 +306,7 @@ function LessonRequests({
     .map((registration) => {
       const scheduledByTrainer = scheduledTrainers(registration, scheduledLessons);
       const requestTrainerIds = new Set(
-        registration.lessonRequestsList.flatMap(({ trainer }) =>
-          trainer?.personId ? [trainer.personId] : [],
-        ),
+        registration.lessonRequestsList.flatMap((x) => x.trainer?.personId ?? []),
       );
       const extras = [...scheduledByTrainer.entries()].filter(
         ([id]) => !requestTrainerIds.has(id),
@@ -319,9 +317,7 @@ function LessonRequests({
       ({ registration, scheduledByTrainer }) =>
         registration.lessonRequestsList.length > 0 || scheduledByTrainer.size > 0,
     );
-  const requests = registrationRows.flatMap(
-    ({ registration }) => registration.lessonRequestsList,
-  );
+  const requests = registrationRows.flatMap((x) => x.registration.lessonRequestsList);
   const lessonCount = requests.reduce((sum, x) => sum + x.lessonCount, 0);
   const scheduledCount = registrationRows.reduce(
     (sum, { scheduledByTrainer }) =>

@@ -41,9 +41,7 @@ export function EditEventDescriptionForm({ id }: { id: string }) {
         <RichTextEditor name="description" control={control} />
       </div>
 
-      <div className="flex flex-wrap gap-4">
-        <SubmitButton control={control}>Uložit</SubmitButton>
-      </div>
+      <SubmitButton control={control}>Uložit</SubmitButton>
     </form>
   );
 }

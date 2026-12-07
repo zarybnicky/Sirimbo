@@ -208,7 +208,7 @@ export function useCalendarData({
     const trainers =
       availableTrainers?.toSorted((a, b) => compareText(a.name, b.name)) ??
       (data?.tenant?.tenantTrainersList ?? [])
-        .flatMap(({ person }) => (person ? [person] : []))
+        .flatMap((x) => x.person ?? [])
         .toSorted(
           (a, b) =>
             compareText(a.lastName, b.lastName) || compareText(a.firstName, b.firstName),

@@ -352,8 +352,10 @@ function People(props: BrowserProps) {
       federation,
       search,
       ageGroup: filters.ageGroup.length > 0 ? { eqIn: filters.ageGroup } : null,
-      gender: filters.gender.length > 0
-        ? { eqIn: filters.gender.map((value) => value.toUpperCase() as Gender) } : null,
+      gender:
+        filters.gender.length > 0
+          ? { eqIn: filters.gender.map((value) => value.toUpperCase() as Gender) }
+          : null,
       nationality: filters.nationality.length > 0 ? { eqIn: filters.nationality } : null,
       offset,
     }),
@@ -501,11 +503,9 @@ function Competitors(props: BrowserProps) {
     ),
   }));
   const availableDisciplines = new Set(
-    competitors.flatMap((x) =>
-      x.categoryProgressesList.flatMap((p) =>
-        p.category ? [p.category.discipline] : [],
-      ),
-    ),
+    competitors
+      .flatMap((x) => x.categoryProgressesList)
+      .flatMap((p) => p.category?.discipline ?? []),
   );
   const disciplines = [...new Set(['Standard', 'Latin', ...availableDisciplines])].filter(
     (x) => availableDisciplines.has(x),

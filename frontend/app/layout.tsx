@@ -5,7 +5,7 @@ import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import type { ReactNode } from 'react';
-import { isTruthy } from '@/lib/truthyFilter';
+import { isTruthy } from 'remeda';
 import { UI_COOKIE } from '@/lib/ui.ts';
 
 import '../style/index.css';

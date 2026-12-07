@@ -14,6 +14,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { CoupleInput, GenderType } from '@/graphql';
 import { DateField } from '@/ui/fields/date';
+import { uniqueBy } from 'remeda';
 
 const Form = z
   .object({
@@ -51,25 +52,19 @@ export function CreateCoupleForm({
     },
   });
   const [rulesResult] = useQuery({ query: AgeGroupRulesDocument });
-  const people = [
-    ...new Map(
-      [
-        ...(peopleResult.data?.people?.nodes ?? []),
-        ...(peopleResult.data?.person ? [peopleResult.data.person] : []),
-      ].map((person) => [
-        person.id,
-        {
-          ...person,
-          label: [
-            person.name + (person.birthDate ? ` (${person.birthDate.slice(0, 4)})` : ''),
-            formatAgeGroup(person.ageGroup),
-          ]
-            .filter(Boolean)
-            .join(', '),
-        },
-      ]),
-    ).values(),
-  ];
+  const people = uniqueBy(
+    [
+      ...(peopleResult.data?.people?.nodes ?? []),
+      ...(peopleResult.data?.person ? [peopleResult.data.person] : []),
+    ],
+    (p) => p.id,
+  ).map((person) => ({
+    ...person,
+    label:
+      person.name +
+      (person.birthDate ? ` (${person.birthDate.slice(0, 4)})` : '') +
+      (person.ageGroup ? ', ' + formatAgeGroup(person.ageGroup) : ''),
+  }));
   const { control, handleSubmit, setValue } = useForm({
     resolver: zodResolver(Form),
     defaultValues: {
@@ -97,19 +92,17 @@ export function CreateCoupleForm({
         person.birthDate,
         rulesResult.data?.ageGroupsList,
       );
-      if (anchor && anchor.birthDate && !showEveryone && groups.length === 0) return [];
-      return [
-        {
-          ...person,
-          ageDifference:
-            anchor?.birthDate && person.birthDate
-              ? Math.abs(
-                  Number(anchor.birthDate.slice(0, 4)) -
-                    Number(person.birthDate.slice(0, 4)),
-                )
-              : Infinity,
-        },
-      ];
+      if (anchor?.birthDate && !showEveryone && groups.length === 0) return [];
+      return {
+        ...person,
+        ageDifference:
+          anchor?.birthDate && person.birthDate
+            ? Math.abs(
+                Number(anchor.birthDate.slice(0, 4)) -
+                  Number(person.birthDate.slice(0, 4)),
+              )
+            : Infinity,
+      };
     })
     .toSorted((a, b) => a.ageDifference - b.ageDifference);
 

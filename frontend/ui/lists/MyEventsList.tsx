@@ -170,7 +170,11 @@ export const MyEventsList = React.memo(function MyEventsList() {
                   {!!location && location !== previousLocation && (
                     <div className="ml-2.5 mt-1 text-sm text-accent-11">{location}</div>
                   )}
-                  <EventButton event={event} viewer="auto" attendance={auth.canManageEvent(event) ? 'compact' : undefined} />
+                  <EventButton
+                    event={event}
+                    viewer="auto"
+                    attendance={auth.canManageEvent(event) ? 'compact' : undefined}
+                  />
                 </React.Fragment>
               );
             })}

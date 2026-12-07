@@ -63,11 +63,9 @@ export function EditCoupleForm({ id }: { id: string }) {
       <DateField control={control} name="since" label="Od" clearable />
       <DateField control={control} name="until" label="Do" clearable />
 
-      <div className="flex flex-wrap gap-4">
-        <SubmitButton control={control} disabled={!item || !!query.error}>
-          Uložit
-        </SubmitButton>
-      </div>
+      <SubmitButton control={control} disabled={!item || !!query.error}>
+        Uložit
+      </SubmitButton>
     </form>
   );
 }

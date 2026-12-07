@@ -106,7 +106,9 @@ export function Cohort({
           <ActivityList cohortId={cohort.id} />
         </Tab>
         <Tab id="fed" title="Soutěže" requireMember>
-          <CompetitionHistory competitor={{ cohortId: cohort.id }} />
+          <div className="flex flex-col gap-2">
+            <CompetitionHistory competitor={{ cohortId: cohort.id }} />
+          </div>
         </Tab>
         <Tab id="access" title="Přístupy" requireAdmin>
           <PeopleAccessOverview cohortId={cohort.id} />

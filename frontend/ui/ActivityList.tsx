@@ -277,7 +277,7 @@ export const ActivityList = React.memo(function ActivityList({
                 </div>
 
                 {competitions.map((x) => (
-                  <CompetitionEventCard key={x.id} {...x} className="mb-0" />
+                  <CompetitionEventCard key={x.id} {...x} />
                 ))}
                 {events.length > 0 && (
                   <div className={cardCls({ className: 'p-0.5' })}>

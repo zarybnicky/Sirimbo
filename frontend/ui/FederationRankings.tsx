@@ -9,29 +9,28 @@ import {
 } from '@/ui/csts';
 import { formatDateOnly, formatRanking } from '@/ui/format';
 import { Table } from '@/ui/Table';
+import { unique } from 'remeda';
 
 function ranklistRows(entries: FederationRankingFragment[]) {
-  return entries
-    .flatMap((entry) => {
-      const snapshot = entry.snapshot;
-      const ranklist = snapshot?.ranklist;
-      if (!snapshot || !ranklist?.category || snapshot.kind === 'Nomination') return [];
-      const total = snapshot.ranklistEntriesBySnapshotId.totalCount;
-      return {
-        ...entry,
-        snapshot,
-        ranklist,
-        category: ranklist.category,
-        id: `${entry.snapshotId}:${entry.competitorId}`,
-        percentile:
-          entry.ranking > 0 && total > 0
-            ? (entry.ranking + (entry.rankingTo ?? entry.ranking)) / 2 / total
-            : null,
-        placement: formatRanking(entry),
-        total,
-      };
-    })
-    .toSorted((a, b) => compareCategories(a.category, b.category));
+  return entries.flatMap((entry) => {
+    const snapshot = entry.snapshot;
+    const ranklist = snapshot?.ranklist;
+    if (!snapshot || !ranklist?.category || snapshot.kind === 'Nomination') return [];
+    const total = snapshot.ranklistEntriesBySnapshotId.totalCount;
+    return {
+      ...entry,
+      snapshot,
+      ranklist,
+      category: ranklist.category,
+      id: `${entry.snapshotId}:${entry.competitorId}`,
+      percentile:
+        entry.ranking > 0 && total > 0
+          ? (entry.ranking + (entry.rankingTo ?? entry.ranking)) / 2 / total
+          : null,
+      placement: formatRanking(entry),
+      total,
+    };
+  });
 }
 
 export function FederationRankings({
@@ -39,11 +38,11 @@ export function FederationRankings({
 }: {
   entries: FederationRankingFragment[];
 }) {
-  const rows = ranklistRows(entries);
-  if (rows.length === 0) return null;
-  const columns = [...new Set(rows.map((row) => row.category.discipline))].toSorted(
-    compareDisciplines,
+  const rows = ranklistRows(entries).toSorted((a, b) =>
+    compareCategories(a.category, b.category),
   );
+  if (rows.length === 0) return null;
+  const columns = unique(rows.map((row) => row.category.discipline)).toSorted(compareDisciplines);
   const groups = Map.groupBy(rows, ({ ranklist, category, snapshot }) =>
     [
       ranklist.federation === 'csts' ? 'ČSTS' : ranklist.federation.toUpperCase(),

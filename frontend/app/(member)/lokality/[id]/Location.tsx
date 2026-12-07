@@ -1,6 +1,10 @@
 'use client';
 
-import { LocationDocument, type LocationFragment, UpdateLocationDocument } from '@/graphql/Location';
+import {
+  LocationDocument,
+  type LocationFragment,
+  UpdateLocationDocument,
+} from '@/graphql/Location';
 import type { EventWithTrainerFragment } from '@/graphql/Event';
 import { useActions } from '@/lib/actions';
 import { locationActions } from '@/lib/actions/location';
@@ -86,7 +90,7 @@ export function Location({
           {ongoingEvents.length > 0 ? (
             <div className="flex flex-col gap-1">
               {ongoingEvents.map((event) => (
-                <EventButton key={event.id} event={event} viewer="neutral" showDate />
+                <EventButton key={event.id} event={event} viewer="neutral" />
               ))}
             </div>
           ) : (

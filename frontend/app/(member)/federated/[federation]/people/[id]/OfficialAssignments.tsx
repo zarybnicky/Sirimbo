@@ -10,6 +10,7 @@ import { Table } from '@/ui/Table';
 import Link from 'next/link';
 import { Fragment, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
+import { unique } from 'remeda';
 
 export function OfficialAssignments({
   federation,
@@ -36,14 +37,12 @@ export function OfficialAssignments({
 
       <Table columns={['Datum', 'Soutěž', 'Role']} busy={fetching} error={error}>
         {events.map((event) => {
-          const roles = [
-            ...new Set([
-              ...event.officials.nodes.map((x) => x.role),
-              ...event.competitionsList.flatMap((comp) =>
-                comp.officials.nodes.map((x) => x.role),
-              ),
-            ]),
-          ].toSorted();
+          const roles = unique([
+            ...event.officials.nodes.map((x) => x.role),
+            ...event.competitionsList
+              .flatMap((comp) => comp.officials.nodes)
+              .map((x) => x.role),
+          ]).toSorted();
           return (
             <Fragment key={event.id}>
               <tr className="align-top">

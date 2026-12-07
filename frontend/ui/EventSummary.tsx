@@ -12,7 +12,7 @@ import { eventActions } from '@/lib/actions/event';
 import { ActionGroup } from '@/ui/ActionGroup';
 import { Clock, Coins, MapPin, User, Users } from 'lucide-react';
 import Link from 'next/link';
-import { isTruthy } from '@/lib/truthyFilter';
+import { isTruthy } from 'remeda';
 import React from 'react';
 import { startOfDay } from 'date-fns';
 import { useAuth } from '@/lib/auth';

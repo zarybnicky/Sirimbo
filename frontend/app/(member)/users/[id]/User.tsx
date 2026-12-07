@@ -88,9 +88,7 @@ export function User({ id }: { id: string }) {
           )}
 
           <section>
-            <div className="flex justify-between items-baseline flex-wrap gap-4">
-              <h2 className="text-lg font-medium">Připojené osoby</h2>
-            </div>
+            <h2 className="text-lg font-medium">Připojené osoby</h2>
             {user.userProxiesList.filter(keyIsNonNull('person')).map((item) => (
               <ActionRow
                 key={item.id}

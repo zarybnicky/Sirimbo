@@ -11,7 +11,7 @@ import {
   type EventSavedSearchFragment,
   UpdateEventSavedSearchDocument,
 } from '@/graphql/Event';
-import { isTruthy } from '@/lib/truthyFilter';
+import { isTruthy } from 'remeda';
 import { useAuth } from '@/lib/auth';
 import { FacetFilter } from '@/ui/FacetFilter';
 import { CheckboxField } from '@/ui/fields/checkbox';

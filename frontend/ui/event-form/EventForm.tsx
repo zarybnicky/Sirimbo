@@ -248,11 +248,7 @@ export function EventForm(input: EventFormProps) {
   const trainerIds = (trainers ?? []).map((x) => x.personId);
   const participantIds = (registrations ?? [])
     .filter((x) => !x.isCancelled)
-    .flatMap((x) =>
-      x.personId
-        ? [x.personId]
-        : (participants.get(`couple:${x.coupleId}`)?.personIds ?? []),
-    );
+    .flatMap((x) => x.personId ?? participants.get(`couple:${x.coupleId}`)?.personIds ?? []);
   const overlaps = useEventOverlaps(
     isSplitting
       ? lessonRanges.map(({ since, until }) => ({

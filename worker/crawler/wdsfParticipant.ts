@@ -383,11 +383,9 @@ async function loadWdsfRoundDetails(
 
   const adjudicatorExternalIds = [
     ...new Set(
-      rounds.flatMap((round) =>
-        round.dances.flatMap((dance) =>
-          dance.scores.map((score) => score.adjudicatorExternalId),
-        ),
-      ),
+      rounds.flatMap((round) => round.dances)
+        .flatMap(dance => dance.scores)
+        .flatMap(score => score.adjudicatorExternalId),
     ),
   ];
   const adjudicatorRows = adjudicatorExternalIds.length

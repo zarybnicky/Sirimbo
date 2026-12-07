@@ -12,6 +12,7 @@ import { useParams } from 'next/navigation';
 import { parseAsString, useQueryState } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
+import { uniqueBy } from 'remeda';
 
 export function CoupleList() {
   const currentId = useParams<{ id?: string }>()?.id;
@@ -21,13 +22,12 @@ export function CoupleList() {
 
   const nodes = React.useMemo(() => {
     return (data?.couplesList || []).map((item) => {
-      const cohorts = [
-        ...new Map(
-          [item.man, item.woman]
-            .flatMap((x) => x?.cohortMembershipsList ?? [])
-            .flatMap(({ cohort }) => (cohort ? [[cohort.id, cohort] as const] : [])),
-        ).values(),
-      ];
+      const cohorts = uniqueBy(
+        [item.man, item.woman]
+          .flatMap((x) => x?.cohortMembershipsList ?? [])
+          .flatMap((x) => x.cohort ?? []),
+        (c) => c.id,
+      );
       return {
         id: item.id,
         image: item.image,

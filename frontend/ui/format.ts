@@ -9,7 +9,7 @@ import {
   ScoringMethod,
 } from '@/graphql';
 import type { PaymentFragment } from '@/graphql/Payment';
-import { isTruthy } from '@/lib/truthyFilter';
+import { isTruthy } from 'remeda';
 
 const pluralRules = new Intl.PluralRules('cs-CZ');
 

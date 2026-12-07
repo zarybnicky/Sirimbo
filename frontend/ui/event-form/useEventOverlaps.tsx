@@ -1,6 +1,7 @@
 import { EventFormOverlapsDocument } from '@/graphql/EventConflicts';
 import { dateTimeFormatter, formatEventName } from '@/ui/format';
 import { AlertTriangle } from 'lucide-react';
+import { unique } from 'remeda';
 import { useQuery } from 'urql';
 
 type DraftInstance = {
@@ -15,7 +16,7 @@ export function useEventOverlaps(instances: DraftInstance[], parentId?: string |
   const active = instances.filter(
     (x) => !x.isCancelled && Date.parse(x.since) < Date.parse(x.until),
   );
-  const personIds = [...new Set(active.flatMap((x) => x.personIds))].toSorted();
+  const personIds = unique(active.flatMap((x) => x.personIds)).toSorted();
   const start =
     active.length > 0
       ? new Date(Math.min(...active.map((x) => Date.parse(x.since)))).toISOString()

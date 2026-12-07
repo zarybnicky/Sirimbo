@@ -1,4 +1,6 @@
 import {
+  type CompetitionFragment,
+  type CompetitionParticipationFragment,
   CompetitionsDocument,
   type CompetitionsQueryVariables,
   type FederationEventSummaryFragment,
@@ -25,10 +27,8 @@ import { EntityLink } from '@/ui/EntityLink';
 import {
   type CompetitionEntry,
   type CompetitionOfficialAssignment,
-  groupCompetitionEvents,
 } from '@/calendar/competitions';
 
-export { groupCompetitionEvents } from '@/calendar/competitions';
 export type {
   CompetitionEntry,
   CompetitionOfficialAssignment,
@@ -87,12 +87,15 @@ export function CompetitionEventCard({
   return (
     <div
       className={cardCls({
-        className: cn('flex flex-col rounded-lg border-green-5 bg-green-2/80', className),
+        className: cn(
+          'flex flex-col gap-1.5 rounded-lg border-green-5 bg-green-2/80',
+          className,
+        ),
       })}
     >
       <div
         className={cn(
-          'relative flex flex-col gap-1',
+          'relative flex flex-col gap-0.5',
           canExpand && 'rounded-lg p-3 hover:bg-green-4 -m-3',
         )}
       >
@@ -136,25 +139,21 @@ export function CompetitionEventCard({
         </div>
       </div>
       {groups.map(([key, entries], index) => (
-        <article
+        <CompetitionGroupContent
           key={key}
-          className="pt-1.5 pb-1 border-t border-green-6 first-of-type:border-t-0"
-        >
-          <CompetitionGroupContent
-            entries={entries}
-            event={event}
-            byCompetition={byCompetition}
-            onToggle={
-              index === 0 && canToggle ? () => setOverride(!byCompetition) : undefined
-            }
-          />
-        </article>
+          entries={entries}
+          event={event}
+          byCompetition={byCompetition}
+          onToggle={
+            index === 0 && canToggle ? () => setOverride(!byCompetition) : undefined
+          }
+        />
       ))}
       {[...Map.groupBy(visibleOfficials, (x) => x.role)]
         .toSorted(([a], [b]) => a.localeCompare(b))
         .map(([role, items]) => {
           const people = items
-            .flatMap(({ person }) => person ?? [])
+            .flatMap((x) => x.person ?? [])
             .toSorted((a, b) =>
               compareText(a.canonicalName ?? '', b.canonicalName ?? ''),
             );
@@ -162,7 +161,7 @@ export function CompetitionEventCard({
           return (
             <article
               key={role}
-              className="border-t border-green-6 first-of-type:border-t-0 pt-2 text-sm"
+              className="border-t border-green-6 first-of-type:border-t-0 text-sm"
             >
               <span className="font-medium">{formatOfficialRole(role)}: </span>
               {people.map((person, index) => (
@@ -219,7 +218,6 @@ function CompetitionGroupContent({
   byCompetition: boolean;
   onToggle?: () => void;
 }) {
-  const checkInEnd = byCompetition && entries[0]!.competition.checkInEnd;
   const showLeadingColumn = !byCompetition || entries.some((x) => x.ranking != null);
   return (
     <div
@@ -230,10 +228,10 @@ function CompetitionGroupContent({
           : 'grid-cols-[minmax(0,1fr)_max-content]',
       )}
     >
-      <h5 className="col-span-full flex items-baseline gap-2 wrap-break-word pb-1 text-sm font-medium leading-tight text-neutral-12">
-        {checkInEnd && (
+      <h5 className="col-span-full flex items-baseline gap-2 wrap-break-word mb-1 text-sm font-medium leading-tight text-neutral-12">
+        {byCompetition && !showLeadingColumn && (
           <span className="shrink-0 text-xs tabular-nums text-neutral-11">
-            {checkInEnd.slice(0, 5)}
+            {entries[0]!.competition.checkInEnd?.slice(0, 5)}
           </span>
         )}
         <span className="min-w-0 flex-1">
@@ -271,11 +269,13 @@ function CompetitionGroupContent({
           return (
             <div
               key={`${entry.competitionId}:${entry.competitorId}`}
-              className="col-span-full grid grid-cols-subgrid items-baseline py-1 text-xs"
+              className="col-span-full grid grid-cols-subgrid items-baseline ml-2 my-1 text-xs"
             >
               {showLeadingColumn && (
                 <div className="whitespace-nowrap font-semibold tabular-nums text-neutral-11">
-                  {entry.ranking != null ? (
+                  {entry.ranking == null ? (
+                    entry.competition.checkInEnd?.slice(0, 5)
+                  ) : (
                     <>
                       <span className={entry.ranking <= 3 ? 'text-accent-11' : ''}>
                         {formatRanking(entry)}
@@ -283,8 +283,6 @@ function CompetitionGroupContent({
                       {entry.competition.participantsTotal &&
                         ` z ${entry.competition.participantsTotal}`}
                     </>
-                  ) : (
-                    !byCompetition && entry.competition.checkInEnd?.slice(0, 5)
                   )}
                 </div>
               )}
@@ -359,32 +357,47 @@ export function CompetitionHistory({
 
   return (
     <>
-      <Link
-        href={`/planovani-soutezi${planningParams.size > 0 ? `?${planningParams}` : ''}`}
-        className={buttonCls({ variant: 'outline', size: 'sm', className: 'self-end' })}
-      >
-        Plánování
-      </Link>
-      {error ? (
-        <FormError error={error} />
-      ) : fetching ? (
-        <p className="text-sm text-neutral-11">Načítám...</p>
-      ) : data?.competitions?.nodes.length ? (
-        groupCompetitionEvents(data.competitions.nodes).map(
-          ({ key, event, date, entries }) => (
-            <CompetitionEventCard
-              key={key}
-              event={event}
-              date={date}
-              entries={entries}
-              showDate
-            />
-          ),
-        )
-      ) : (
-        <p className="text-sm text-neutral-11">Žádné přihlášky ani výsledky soutěží.</p>
-      )}
+      <div className="flex items-center justify-between gap-2">
+        {error ? (
+          <FormError error={error} />
+        ) : fetching ? (
+          <p className="text-sm text-neutral-11">Načítám...</p>
+        ) : !data?.competitions?.nodes.length ? (
+          <p className="text-sm text-neutral-11">Žádné přihlášky ani výsledky soutěží.</p>
+        ) : (
+          <div />
+        )}
+        <Link
+          href={`/planovani-soutezi${planningParams.size > 0 ? `?${planningParams}` : ''}`}
+          className={buttonCls({ variant: 'outline', size: 'sm', className: 'self-end' })}
+        >
+          Plánování
+        </Link>
+      </div>
+
+      {groupCompetitionEvents(data?.competitions?.nodes).map((x) => (
+        <CompetitionEventCard key={`${x.date}:${x.event?.id}`} {...x} showDate />
+      ))}
       <Pagination {...pagination} />
     </>
   );
+}
+
+type Competition = CompetitionFragment & {
+  event: FederationEventSummaryFragment | null;
+  participations: readonly CompetitionParticipationFragment[];
+};
+
+function groupCompetitionEvents(competitions: readonly Competition[] = []) {
+  return Map.groupBy(
+    competitions.flatMap((c) => c.participations.map((p) => ({ ...p, competition: c }))),
+    (x) => `${x.competition.startDate}:${x.competition.event?.id}`,
+  )
+    .values()
+    .map((entries) => {
+      const { startDate: date, event } = entries[0]!.competition;
+      return { date, event, name: event?.name ?? '', entries };
+    })
+    .toArray()
+    .toSorted((a, b) => -compareText(a.date, b.date) || compareText(a.name, b.name));
 }

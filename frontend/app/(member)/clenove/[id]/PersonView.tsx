@@ -201,7 +201,7 @@ export const PersonView = React.memo(function PersonView({
           </Tab>
         )}
         <Tab id="fed" title="Soutěže">
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
             <FederationCategoryProgress competitors={competitors} />
             <FederationRankings entries={item.federationRanklistEntries.nodes} />
             <CompetitionHistory competitor={{ personIds: [id] }} />

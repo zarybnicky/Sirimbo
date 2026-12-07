@@ -106,10 +106,9 @@ export const cstsPartnershipRegistrations: JsonLoader<z.output<typeof schema>> =
       personId: string;
       role: competitor_role;
     }>(['competitorId', 'personId', 'role'], ['competitorId', 'personId']);
-    for (const registrations of Map.groupBy(
-      parsed.collection,
-      (r) => r.competitorId,
-    ).values()) {
+
+    const byCompetitor = Map.groupBy(parsed.collection, (r) => r.competitorId);
+    for (const registrations of byCompetitor.values()) {
       const registration = registrations[0]!;
       const id = `csts:${registration.competitorId}`;
       const active = registrations.some((r) => r.state === 1)
@@ -122,16 +121,14 @@ export const cstsPartnershipRegistrations: JsonLoader<z.output<typeof schema>> =
       competitors.add({
         federation: 'csts',
         externalId: registration.competitorId.toString(),
-        label: members
-          .map((person) => `${person.name} ${person.surname}`.trim())
-          .join(' - '),
+        label: members.map((x) => `${x.name} ${x.surname}`.trim()).join(' - '),
         type,
         ageGroup: '',
         divisions: '[]',
         active: active === null ? '' : String(active),
         since:
           registrations
-            .flatMap((r) => (r.registrationDate ? [r.registrationDate] : []))
+            .flatMap((r) => r.registrationDate || [])
             .toSorted((a, b) => Date.parse(a) - Date.parse(b))[0] ?? '',
         until:
           active === false && registrations.every((r) => r.separationDate)

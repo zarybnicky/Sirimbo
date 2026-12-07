@@ -13,7 +13,7 @@ import { useActions } from '@/lib/actions';
 import { eventActions } from '@/lib/actions/event';
 import { ActionGroup } from '@/ui/ActionGroup';
 import { cn } from '@/lib/cn';
-import { isTruthy } from '@/lib/truthyFilter';
+import { isTruthy } from 'remeda';
 import { PageHeader } from '@/ui/PageHeader';
 import { EditableText } from '@/ui/EditableText';
 import { FormError } from '@/ui/form';

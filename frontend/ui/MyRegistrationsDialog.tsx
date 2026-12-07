@@ -54,7 +54,7 @@ function useRegistrationCandidates(
   });
   const registeredPeople = new Set(
     (event?.registrationsList ?? []).flatMap((r) =>
-      r.personId ? [r.personId] : r.couple ? [r.couple.manId, r.couple.womanId] : [],
+      r.personId ?? (r.couple ? [r.couple.manId, r.couple.womanId] : []),
     ),
   );
 

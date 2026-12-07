@@ -19,6 +19,7 @@ import ical, { ICalEventStatus, ICalEventTransparency } from 'ical-generator';
 import { buildPgSettings, getTenants } from '@/lib/server/tenant';
 import { calendarFeedOwner } from './calendar.queries';
 import { htmlToText } from 'html-to-text';
+import { uniqueBy } from 'remeda';
 
 type CalendarDay = ReturnType<typeof federationCalendarDays>[number];
 
@@ -148,22 +149,14 @@ export async function GET(
         days.set(key, {
           ...day,
           origin: previous?.origin ?? origin,
-          participations: [
-            ...new Map(
-              [...(previous?.participations ?? []), ...day.participations].map((p) => [
-                `${p.competitionId}:${p.competitorId}`,
-                p,
-              ]),
-            ).values(),
-          ],
-          officials: [
-            ...new Map(
-              [...(previous?.officials ?? []), ...day.officials].map((o) => [
-                `${o.role}:${o.person.id}`,
-                o,
-              ]),
-            ).values(),
-          ],
+          participations: uniqueBy(
+            [...(previous?.participations ?? []), ...day.participations],
+            (p) => `${p.competitionId}:${p.competitorId}`,
+          ),
+          officials: uniqueBy(
+            [...(previous?.officials ?? []), ...day.officials],
+            (o) => `${o.role}:${o.personId}`,
+          ),
         });
       }
     }

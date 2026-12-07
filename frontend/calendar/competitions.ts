@@ -1,37 +1,20 @@
 import type { CalendarDataQuery } from '@/graphql/Event';
 import type {
-  CompetitionParticipationFragment,
   CompetitionFragment,
-  FederationEventSummaryFragment,
+  CompetitionParticipationFragment,
 } from '@/graphql/CompetitionParticipation';
 import type { OfficialRole } from '@/graphql';
 import type { OfficialPersonFragment } from '@/graphql/Federation';
-import { compareText } from '@/lib/compare';
+import { unique, uniqueBy } from 'remeda';
 
-type Competition = CompetitionFragment & { event: FederationEventSummaryFragment | null; participations: readonly CompetitionParticipationFragment[] };
-export type CompetitionEntry = CompetitionParticipationFragment & { competition: CompetitionFragment };
+export type CompetitionEntry = CompetitionParticipationFragment & {
+  competition: CompetitionFragment;
+};
 
 export type CompetitionOfficialAssignment = {
   role: OfficialRole;
   person: OfficialPersonFragment | null;
 };
-
-export function groupCompetitionEvents(
-  competitions: readonly Competition[] = [],
-) {
-  const entries = competitions.flatMap((competition) =>
-    competition.participations.map((participation) => ({ ...participation, competition })),
-  );
-  return [...Map.groupBy(entries, (x) => x.competition.startDate)].flatMap(([date, day]) =>
-    [...Map.groupBy(day, (x) => x.competition.event?.id)].map(([eventId, entries]) => ({
-      key: `${date}:${eventId}`,
-      date,
-      event: entries[0]!.competition.event,
-      name: entries[0]?.competition.event?.name ?? '',
-      entries,
-    })).toSorted((a, b) => compareText(a.name, b.name)),
-  );
-}
 
 export function federationCalendarDays(
   events: NonNullable<CalendarDataQuery['federationEvents']>['nodes'] = [],
@@ -40,14 +23,17 @@ export function federationCalendarDays(
     const selected = Map.groupBy(event.selected, (p) => p.date);
     const club = Map.groupBy(event.club ?? [], (p) => p.date);
     const officials = Map.groupBy(event.officials, (o) => o.date);
-    return [...new Set([...selected.keys(), ...officials.keys()])].toSorted().map((date) => ({
-      event,
-      date,
-      selected: selected.get(date) ?? [],
-      participations: [...new Map([
-        ...club.get(date) ?? [], ...selected.get(date) ?? [],
-      ].map((p) => [`${p.competitionId}:${p.competitorId}`, p])).values()],
-      officials: officials.get(date) ?? [],
-    }));
+    return unique([...selected.keys(), ...officials.keys()])
+      .toSorted()
+      .map((date) => ({
+        event,
+        date,
+        selected: selected.get(date) ?? [],
+        participations: uniqueBy(
+          [...(selected.get(date) ?? []), ...(club.get(date) ?? [])],
+          (p) => `${p.competitionId}:${p.competitorId}`,
+        ),
+        officials: officials.get(date) ?? [],
+      }));
   });
 }

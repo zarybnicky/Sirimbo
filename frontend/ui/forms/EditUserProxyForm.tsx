@@ -63,11 +63,9 @@ export function EditUserProxyForm({ id }: { id: string }) {
       <DateField control={control} name="since" label="Platné od" clearable />
       <DateField control={control} name="until" label="Platné do" clearable />
 
-      <div className="flex flex-wrap gap-4">
-        <SubmitButton control={control} disabled={!item || !!query.error}>
-          Uložit
-        </SubmitButton>
-      </div>
+      <SubmitButton control={control} disabled={!item || !!query.error}>
+        Uložit
+      </SubmitButton>
     </form>
   );
 }

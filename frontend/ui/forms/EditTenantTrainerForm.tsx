@@ -159,11 +159,9 @@ export function EditTenantTrainerForm({ id }: { id: string }) {
         />
       </div>
 
-      <div className="flex flex-wrap gap-4">
-        <SubmitButton control={control} disabled={!item || !!query.error}>
-          Uložit
-        </SubmitButton>
-      </div>
+      <SubmitButton control={control} disabled={!item || !!query.error}>
+        Uložit
+      </SubmitButton>
     </form>
   );
 }

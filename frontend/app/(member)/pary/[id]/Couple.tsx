@@ -100,7 +100,7 @@ export function Couple({
         </Tab>
 
         <Tab id="fed" title="Soutěže">
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
             <FederationCategoryProgress competitors={item.federationCompetitors.nodes} />
             <FederationRankings entries={item.federationRanklistEntries.nodes} />
             <CompetitionHistory competitor={{ coupleId: id }} />

@@ -75,7 +75,7 @@ export function usePersonData({
               ? new Date(person.birthDate).getFullYear()
               : undefined,
             cohortNames: active.flatMap((x) => x.cohort?.name ?? []).join(', '),
-            cohortColors: active.flatMap((x) => (x.cohort ? [x.cohort.colorRgb] : [])),
+            cohortColors: active.flatMap((x) => x.cohort?.colorRgb ?? []),
             cohortMembership: cohortMembership
               ? { ...cohortMembership, person }
               : undefined,
