@@ -14,6 +14,7 @@ import {
   formatDateOnly,
   formatOfficialRole,
   formatPointsAndFinals,
+  formatRanking,
   formatResultStatus,
 } from '@/ui/format';
 import { buttonCls, cardCls } from '@/ui/style';
@@ -22,13 +23,16 @@ import Link from 'next/link';
 import * as React from 'react';
 import { EntityLink } from '@/ui/EntityLink';
 import {
-  groupCompetitionEvents,
   type CompetitionEntry,
   type CompetitionOfficialAssignment,
+  groupCompetitionEvents,
 } from '@/calendar/competitions';
-export { groupCompetitionEvents } from '@/calendar/competitions';
-export type { CompetitionEntry, CompetitionOfficialAssignment } from '@/calendar/competitions';
 
+export { groupCompetitionEvents } from '@/calendar/competitions';
+export type {
+  CompetitionEntry,
+  CompetitionOfficialAssignment,
+} from '@/calendar/competitions';
 
 function entryLabel(entry: CompetitionEntry, competition: boolean) {
   return competition
@@ -89,10 +93,7 @@ export function CompetitionEventCard({
       <div
         className={cn(
           'relative flex flex-col gap-1',
-          canExpand && [
-            '-mx-3 -mt-3 rounded-lg p-3 hover:bg-green-4',
-            visible.length === 0 && visibleOfficials.length === 0 && '-mb-3',
-          ],
+          canExpand && 'rounded-lg p-3 hover:bg-green-4 -m-3',
         )}
       >
         {canExpand && (
@@ -143,7 +144,9 @@ export function CompetitionEventCard({
             entries={entries}
             event={event}
             byCompetition={byCompetition}
-            onToggle={index === 0 && canToggle ? () => setOverride(!byCompetition) : undefined}
+            onToggle={
+              index === 0 && canToggle ? () => setOverride(!byCompetition) : undefined
+            }
           />
         </article>
       ))}
@@ -157,7 +160,10 @@ export function CompetitionEventCard({
             );
           if (people.length === 0) return null;
           return (
-            <article key={role} className="border-t border-green-6 first-of-type:border-t-0 pt-2 text-sm">
+            <article
+              key={role}
+              className="border-t border-green-6 first-of-type:border-t-0 pt-2 text-sm"
+            >
               <span className="font-medium">{formatOfficialRole(role)}: </span>
               {people.map((person, index) => (
                 <React.Fragment key={person.id}>
@@ -214,8 +220,7 @@ function CompetitionGroupContent({
   onToggle?: () => void;
 }) {
   const checkInEnd = byCompetition && entries[0]!.competition.checkInEnd;
-  const showLeadingColumn =
-    !byCompetition || entries.some((x) => x.ranking != null);
+  const showLeadingColumn = !byCompetition || entries.some((x) => x.ranking != null);
   return (
     <div
       className={cn(
@@ -262,7 +267,6 @@ function CompetitionGroupContent({
             compareText(entryLabel(a, !byCompetition), entryLabel(b, !byCompetition)),
         )
         .map((entry) => {
-          const ranking = entry.ranking;
           const status = formatResultStatus(entry.completionStatus);
           return (
             <div
@@ -271,16 +275,12 @@ function CompetitionGroupContent({
             >
               {showLeadingColumn && (
                 <div className="whitespace-nowrap font-semibold tabular-nums text-neutral-11">
-                  {ranking != null ? (
+                  {entry.ranking != null ? (
                     <>
-                      <span className={ranking <= 3 ? 'text-accent-11' : ''}>
-                        {ranking}
-                        {entry.rankingTo && entry.rankingTo !== ranking
-                          ? `–${entry.rankingTo}`
-                          : ''}
-                        .
+                      <span className={entry.ranking <= 3 ? 'text-accent-11' : ''}>
+                        {formatRanking(entry)}
                       </span>
-                      {entry.competition.participantsTotal != null &&
+                      {entry.competition.participantsTotal &&
                         ` z ${entry.competition.participantsTotal}`}
                     </>
                   ) : (
@@ -289,9 +289,13 @@ function CompetitionGroupContent({
                 </div>
               )}
               <div className="min-w-0 font-semibold text-neutral-12">
-                <CompetitionLabel event={event} entry={entry} competition={!byCompetition} />
+                <CompetitionLabel
+                  event={event}
+                  entry={entry}
+                  competition={!byCompetition}
+                />
               </div>
-              {ranking != null && (
+              {entry.ranking != null && (
                 <div className="whitespace-nowrap font-semibold tabular-nums text-green-11">
                   {formatPointsAndFinals(entry, 'gain')}
                 </div>
@@ -366,9 +370,17 @@ export function CompetitionHistory({
       ) : fetching ? (
         <p className="text-sm text-neutral-11">Načítám...</p>
       ) : data?.competitions?.nodes.length ? (
-        groupCompetitionEvents(data.competitions.nodes).map(({ key, event, date, entries }) => (
-          <CompetitionEventCard key={key} event={event} date={date} entries={entries} showDate />
-        ))
+        groupCompetitionEvents(data.competitions.nodes).map(
+          ({ key, event, date, entries }) => (
+            <CompetitionEventCard
+              key={key}
+              event={event}
+              date={date}
+              entries={entries}
+              showDate
+            />
+          ),
+        )
       ) : (
         <p className="text-sm text-neutral-11">Žádné přihlášky ani výsledky soutěží.</p>
       )}

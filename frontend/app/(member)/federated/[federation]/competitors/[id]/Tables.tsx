@@ -11,7 +11,12 @@ import {
   CompetitionsDocument,
   type CompetitionsQueryVariables,
 } from '@/graphql/CompetitionParticipation';
-import { formatDateOnly, formatPointsAndFinals, formatResultStatus } from '@/ui/format';
+import {
+  formatDateOnly,
+  formatPointsAndFinals,
+  formatRanking,
+  formatResultStatus,
+} from '@/ui/format';
 
 export function History({ federation, id }: { federation: string; id: string }) {
   const { data, fetching, error, pagination } = usePaginatedQuery({
@@ -26,7 +31,9 @@ export function History({ federation, id }: { federation: string; id: string }) 
   });
   const history = data?.competitions?.nodes || [];
 
-  const showPoints = history.some((row) => row.participations.some((x) => x.pointGain != null));
+  const showPoints = history.some((row) =>
+    row.participations.some((x) => x.pointGain != null),
+  );
 
   return (
     <>
@@ -81,10 +88,7 @@ export function History({ federation, id }: { federation: string; id: string }) 
               <td className="whitespace-nowrap">
                 {result?.ranking && (
                   <>
-                    {result.ranking}
-                    {result.rankingTo && result.rankingTo !== result.ranking
-                      ? `–${result.rankingTo}.`
-                      : '.'}
+                    {formatRanking(result)}
                     {!!row.participantsTotal && `/${row.participantsTotal}`}
                   </>
                 )}

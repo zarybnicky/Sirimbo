@@ -84,7 +84,8 @@ export function TenantSelect() {
           <Collapsible.Trigger
             className={buttonCls({
               variant: 'outline',
-              className: 'group w-full cursor-pointer justify-between',
+              display: 'compact',
+              className: 'group w-full justify-between rounded-md',
             })}
           >
             Přihlásit jako
@@ -149,10 +150,8 @@ function DevelopmentIdentity() {
             </button>
             {users.length > 1 && (
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button type="button" className={buttonCls({ variant: 'outline' })}>
-                    <ChevronDown />
-                  </button>
+                <DropdownMenuTrigger className={buttonCls({ variant: 'outline' })}>
+                  <ChevronDown />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   {users.map((user) => (
@@ -160,10 +159,7 @@ function DevelopmentIdentity() {
                       key={user.id}
                       onSelect={() => login.execute(user.id)}
                     >
-                      <span>
-                        {user.name}
-                        <span className="block text-xs opacity-70">{user.email}</span>
-                      </span>
+                      {user.email} ({user.name})
                     </DropdownMenuButton>
                   ))}
                 </DropdownMenuContent>

@@ -67,14 +67,15 @@ export const inputGroupCls = tv({
 });
 
 export const cardCls = tv({
-  base: 'group bg-neutral-1 relative border border-neutral-6 shadow-xs sm:rounded-lg p-3 mb-1',
+  base: 'group bg-neutral-1 relative border border-neutral-6 shadow-xs rounded-sm sm:rounded-lg p-3 mb-1',
 });
 
 export const buttonGroupCls = tv({
   base: 'inline-flex',
   variants: {
     layout: {
-      joined: 'isolate rounded-xl shadow-md *:-ml-px *:first:ml-0 *:rounded-none *:shadow-none *:first:rounded-l-xl *:last:rounded-r-xl [&>*:focus-visible]:z-10',
+      joined:
+        'isolate rounded-xl shadow-md *:-ml-px *:first:ml-0 *:rounded-none *:shadow-none *:first:rounded-l-xl *:last:rounded-r-xl [&>*:focus-visible]:z-10',
       wrap: 'flex-wrap gap-1',
     },
   },

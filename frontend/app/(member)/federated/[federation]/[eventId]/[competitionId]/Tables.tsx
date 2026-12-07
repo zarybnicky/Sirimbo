@@ -1,7 +1,7 @@
 import { Table } from '@/ui/Table';
 import Link from 'next/link';
 import { LocalPersonLinks } from '@/ui/federation-links';
-import { formatPointsAndFinals, formatResultStatus } from '@/ui/format';
+import { formatPointsAndFinals, formatRanking, formatResultStatus } from '@/ui/format';
 import type {
   CompetitionParticipantFragment,
   FederationCompetitionQuery,
@@ -39,12 +39,7 @@ export function Results({
       >
         {results.map((result) => (
           <tr key={result.competitorId} className="align-top">
-            <td className="whitespace-nowrap">
-              {result.ranking}
-              {result.rankingTo && result.rankingTo !== result.ranking
-                ? `–${result.rankingTo}.`
-                : '.'}
-            </td>
+            <td className="whitespace-nowrap">{formatRanking(result)}</td>
             <td>{result.startNumber}</td>
             <th scope="row">
               {result.competitor ? (
@@ -146,7 +141,7 @@ function LocalMatches({
   if (!participant) return null;
 
   if (participant.couplesList.length === 0)
-    return <LocalPersonLinks people={participant.peopleList} />
+    return <LocalPersonLinks people={participant.peopleList} />;
 
   return (
     <>

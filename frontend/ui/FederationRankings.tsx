@@ -7,7 +7,7 @@ import {
   formatCompetitorType,
   formatDiscipline,
 } from '@/ui/csts';
-import { formatDateOnly } from '@/ui/format';
+import { formatDateOnly, formatRanking } from '@/ui/format';
 import { Table } from '@/ui/Table';
 
 function ranklistRows(entries: FederationRankingFragment[]) {
@@ -15,24 +15,19 @@ function ranklistRows(entries: FederationRankingFragment[]) {
     .flatMap((entry) => {
       const snapshot = entry.snapshot;
       const ranklist = snapshot?.ranklist;
-      if (!snapshot || !ranklist || !ranklist?.category || snapshot.kind === 'Nomination')
-        return [];
+      if (!snapshot || !ranklist?.category || snapshot.kind === 'Nomination') return [];
       const total = snapshot.ranklistEntriesBySnapshotId.totalCount;
       return {
         ...entry,
         snapshot,
         ranklist,
-        category: ranklist?.category,
+        category: ranklist.category,
         id: `${entry.snapshotId}:${entry.competitorId}`,
         percentile:
           entry.ranking > 0 && total > 0
             ? (entry.ranking + (entry.rankingTo ?? entry.ranking)) / 2 / total
             : null,
-        placement:
-          entry.ranking +
-          (entry.rankingTo && entry.rankingTo !== entry.ranking
-            ? `–${entry.rankingTo}.`
-            : '.'),
+        placement: formatRanking(entry),
         total,
       };
     })

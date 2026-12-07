@@ -17,8 +17,9 @@ export function getDevelopmentUsers(
       name: persons.map((person) => person.name).join(', '),
       role: roleInTenant(claims, tenantId),
       recentlyActive: persons.some(
-        ({ lastActivity }) => lastActivity?.trainingAt &&
-          Date.parse(lastActivity.trainingAt) >= recentCutoff,
+        (x) =>
+          x.lastActivity?.trainingAt &&
+          Date.parse(x.lastActivity.trainingAt) >= recentCutoff,
       ),
     };
   });

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { ResultHighlightFragment } from '@/graphql/Federation';
 import { Checkbox } from '@/ui/fields/checkbox';
 import { formatCategoryName } from '@/ui/csts';
-import { formatDateOnly } from '@/ui/format';
+import { formatDateOnly, formatRanking } from '@/ui/format';
 
 type Entry = ResultHighlightFragment & {
   competition: NonNullable<ResultHighlightFragment['competition']>;
@@ -62,7 +62,7 @@ export function ResultHighlights({
 function HighlightList({ results }: { results: readonly Entry[] }) {
   const entries = results.map((result) => {
     const ranking = result.rankingTo ?? result.ranking;
-    const placement = `${result.ranking}${result.rankingTo && result.rankingTo !== result.ranking ? `–${result.rankingTo}` : ''}. místo`;
+    const placement = `${formatRanking(result)}. místo`;
     if (ranking <= 3)
       return { ...result, placement, label: placement, order: result.ranking };
     const finalIndex = result.competition.finalRound[0]?.roundIndex;
@@ -72,8 +72,7 @@ function HighlightList({ results }: { results: readonly Entry[] }) {
     else if (finalIndex != null && reachedIndex != null && finalIndex >= reachedIndex)
       depth = finalIndex - reachedIndex;
     const label =
-      ['finalista', 'semifinalista', 'čtvrtfinalista'][depth] ??
-      `1/${2 ** depth} finále`;
+      ['finalista', 'semifinalista', 'čtvrtfinalista'][depth] ?? `1/${2 ** depth} finále`;
     return { ...result, placement, label, order: 4 + depth };
   });
   const groups = Map.groupBy(entries, ({ competition, label }) =>

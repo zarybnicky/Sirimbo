@@ -3,7 +3,6 @@
 import { formatDisciplines } from '@/lib/disciplines';
 import { DotSeparated } from '@/ui/DotSeparated';
 import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
-
 import { EventListDocument, type EventListQuery } from '@/graphql/Event';
 import { compareText } from '@/lib/compare';
 import {
@@ -12,17 +11,13 @@ import {
   formatStartsIn,
   shortTimeFormatter,
 } from '@/ui/format';
-import { addHours } from 'date-fns';
+import { addDays, startOfDay } from 'date-fns';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import React from 'react';
 import { useQuery } from 'urql';
 
-const REFRESH_INTERVAL = 30_000;
-
-type Event = NonNullable<EventListQuery['eventsList']>[number];
-
 type EnrichedEvent = {
-  event: Event;
+  event: NonNullable<EventListQuery['eventsList']>[number];
   since: Date;
   until: Date;
 };
@@ -35,26 +30,11 @@ type GroupingBucket = {
 };
 
 type GroupingMode = 'location' | 'trainer';
+
 const groupingOptions = [
   { id: 'location', label: 'Podle míst' },
   { id: 'trainer', label: 'Podle trenérů' },
 ] satisfies { id: GroupingMode; label: string }[];
-const groupingParser = parseAsStringLiteral(groupingOptions.map(({ id }) => id))
-  .withDefault('location')
-  .withOptions({ history: 'push' });
-
-function trainerGroups(event: Event) {
-  const groups = event.eventTrainersList.map((x) => ({
-    key: x.personId,
-    label: x.person?.name.trim() ?? 'Neznámý trenér',
-  }));
-
-  if (groups.length === 0) {
-    return [{ key: 'trainer:none', label: 'Bez trenéra' }];
-  }
-
-  return groups;
-}
 
 function gatherBuckets(
   data: EventListQuery | undefined,
@@ -64,40 +44,41 @@ function gatherBuckets(
   const buckets = new Map<string, GroupingBucket>();
 
   for (const event of data?.eventsList ?? []) {
-    if (event.isCancelled || !event.isVisible) continue;
-
-    const since = new Date(event.since);
-    const until = new Date(event.until);
-
-    const locationName = event.location?.name || event.locationText || 'Neurčeno';
-    const locationKey = event.location?.id
-      ? `id:${event.location.id}`
-      : event.locationText
-        ? `txt:${event.locationText}`
-        : 'none';
-
+    const { eventTrainersList, location, locationText } = event;
     const groups =
       mode === 'trainer'
-        ? trainerGroups(event)
-        : [{ key: locationKey, label: locationName }];
-
-    const enriched: EnrichedEvent = { event, since, until };
+        ? [
+            ...eventTrainersList.map((x) => ({
+              key: x.personId,
+              label: x.person?.name ?? 'Neznámý trenér',
+            })),
+            ...(eventTrainersList.length === 0
+              ? [{ key: 'trainer:none', label: 'Bez trenéra' }]
+              : []),
+          ]
+        : [
+            {
+              key: location
+                ? `id:${location.id}`
+                : locationText
+                  ? `txt:${locationText}`
+                  : 'none',
+              label: location?.name ?? locationText ?? '',
+            },
+          ];
 
     for (const group of groups) {
       if (!buckets.has(group.key)) {
-        buckets.set(group.key, {
-          key: group.key,
-          label: group.label,
-          current: [],
-          upcoming: [],
-        });
+        buckets.set(group.key, { ...group, current: [], upcoming: [] });
       }
-
       const bucket = buckets.get(group.key)!;
+
+      const since = new Date(event.since);
+      const until = new Date(event.until);
       if (since <= now && until > now) {
-        bucket.current.push(enriched);
+        bucket.current.push({ event, since, until });
       } else if (since > now) {
-        bucket.upcoming.push(enriched);
+        bucket.upcoming.push({ event, since, until });
       }
     }
   }
@@ -107,26 +88,29 @@ function gatherBuckets(
     .toSorted((a, b) => compareText(a.label, b.label));
 }
 
-function formatTrainers(event: Event) {
-  return event.eventTrainersList.flatMap((x) => x.person?.name ?? []).join(', ');
-}
-
 export default function NowPage() {
   const [reference, setReference] = React.useState(() => new Date());
   React.useEffect(() => {
-    const intervalId = setInterval(() => setReference(new Date()), REFRESH_INTERVAL);
+    const intervalId = setInterval(() => setReference(new Date()), 1000);
     return () => clearInterval(intervalId);
   }, []);
 
-  const [grouping, setGrouping] = useQueryState('grouping', groupingParser);
+  const [grouping, setGrouping] = useQueryState(
+    'grouping',
+    parseAsStringLiteral(groupingOptions.map(({ id }) => id))
+      .withDefault('location')
+      .withOptions({ history: 'push' }),
+  );
 
   const [{ data, fetching, error }] = useQuery({
     query: EventListDocument,
     variables: {
       condition: {
+        isVisible: true,
+        isCancelled: false,
         overlaps: {
-          start: reference.toISOString(),
-          end: addHours(reference, 24).toISOString(),
+          start: startOfDay(reference).toISOString(),
+          end: startOfDay(addDays(reference, 2)).toISOString(),
         },
       },
       orderBy: ['SINCE_ASC'],
@@ -141,9 +125,6 @@ export default function NowPage() {
     <div className="min-h-screen bg-accent-1 text-accent-12">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 py-10 lg:px-10">
         <header className="flex flex-col items-start gap-1 border-b border-accent-6 pb-6">
-          <p className="text-lg text-accent-11">
-            {`Aktualizováno v ${shortTimeFormatter.format(reference)}`}
-          </p>
           <h1 className="text-4xl font-bold tracking-tight text-accent-12">
             Právě probíhá
           </h1>
@@ -165,9 +146,7 @@ export default function NowPage() {
           </div>
         ) : buckets.length === 0 ? (
           <div className="flex min-h-[50vh] items-center justify-center text-center text-accent-11">
-            <div>
-              <p className="text-2xl font-semibold text-accent-12">Právě nic neprobíhá</p>
-            </div>
+            <p className="text-2xl font-semibold text-accent-12">Právě nic neprobíhá</p>
           </div>
         ) : (
           <div className="grid gap-6 lg:grid-cols-2">
@@ -194,6 +173,9 @@ export default function NowPage() {
                         key={event.id}
                         className="rounded-2xl border border-accent-7 bg-accent-3/40 p-4 shadow-inner"
                       >
+                        <p className="mt-2 text-lg text-accent-10">
+                          {shortTimeFormatter.formatRange(since, until)}
+                        </p>
                         <p className="text-sm uppercase tracking-wide text-accent-11">
                           {[
                             formatEventType(event.type),
@@ -205,14 +187,14 @@ export default function NowPage() {
                         <h3 className="mt-1 text-2xl font-semibold text-accent-12">
                           {formatEventName(event)}
                         </h3>
-                        <p className="mt-2 text-lg text-accent-10">
-                          {shortTimeFormatter.formatRange(since, until)}
-                        </p>
-                        {grouping === 'location' && (
-                          <p className="mt-2 text-sm text-accent-9">
-                            {`Trenéři: ${formatTrainers(event) || '-'}`}
-                          </p>
-                        )}
+                        {grouping === 'location' &&
+                          event.eventTrainersList.length > 0 && (
+                            <p className="mt-2 text-sm text-accent-9">
+                              {event.eventTrainersList
+                                .flatMap((x) => x.person?.name ?? [])
+                                .join(', ')}
+                            </p>
+                          )}
                       </article>
                     ))}
                   </div>
@@ -225,26 +207,29 @@ export default function NowPage() {
                     </h4>
                     {bucket.upcoming.map(({ since, until, event }) => (
                       <article
-                        key={`${event.id}:${since.toISOString()}`}
-                        className="rounded-xl border border-accent-6 bg-accent-2/60 p-3"
+                        key={event.id}
+                        className="rounded-lg border border-accent-6 bg-accent-2/60 p-1"
                       >
-                        <p className="text-sm font-medium text-accent-12">
-                          {formatEventName(event)}
-                          {event.disciplines.length > 0 && (
-                            <span className="ml-2 text-sm">
-                              {formatDisciplines(event.disciplines)}
-                            </span>
-                          )}
+                        <p className="text-sm uppercase tracking-wide text-accent-11">
+                          {[
+                            formatEventType(event.type),
+                            formatDisciplines(event.disciplines),
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
                         </p>
                         <DotSeparated className="text-sm text-neutral-9">
                           {shortTimeFormatter.formatRange(since, until)}
                           {formatStartsIn(reference, since)}
                         </DotSeparated>
-                        {grouping === 'location' && (
-                          <p className="text-xs text-neutral-9">
-                            {`Trenéři: ${formatTrainers(event) || '-'}`}
-                          </p>
-                        )}
+                        {grouping === 'location' &&
+                          event.eventTrainersList.length > 0 && (
+                            <p className="text-xs text-neutral-9">
+                              {event.eventTrainersList
+                                .flatMap((x) => x.person?.name ?? [])
+                                .join(', ')}
+                            </p>
+                          )}
                       </article>
                     ))}
                   </div>

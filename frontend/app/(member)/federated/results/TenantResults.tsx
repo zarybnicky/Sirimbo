@@ -19,7 +19,7 @@ import { Pagination } from '@/ui/Pagination';
 import { Tab, TabMenu } from '@/ui/TabMenu';
 import { compareCategories, formatCategoryName, formatCompetitorType } from '@/ui/csts';
 import { FacetFilter } from '@/ui/FacetFilter';
-import { formatDateOnly } from '@/ui/format';
+import { formatDateOnly, formatRanking } from '@/ui/format';
 import { inputCls, typographyCls } from '@/ui/style';
 import { FormError } from '@/ui/form';
 
@@ -147,7 +147,10 @@ function TenantResultReport({ view }: { view: 'year' | 'gallery' | 'weekend' }) 
             className={inputCls({ className: 'w-auto' })}
             value={year ?? ''}
             onChange={(event) =>
-              void setFilters({ year: Number(event.target.value) || null, page: undefined })
+              void setFilters({
+                year: Number(event.target.value) || null,
+                page: undefined,
+              })
             }
           >
             {view === 'gallery' && <option value="">Všechny roky</option>}
@@ -165,17 +168,19 @@ function TenantResultReport({ view }: { view: 'year' | 'gallery' | 'weekend' }) 
 
       {view === 'gallery' && (
         <div className="my-1">
-        <FacetFilter
-          inline
-          label="Typ soutěžícího"
-          value={filters.competitorTypes}
-          defaultValue={defaultGalleryTypes}
-          options={competitorTypes.map((value) => ({
-            value,
-            label: formatCompetitorType(value)!,
-          }))}
-          onChange={(competitorTypes) => void setFilters({ competitorTypes, page: undefined })}
-        />
+          <FacetFilter
+            inline
+            label="Typ soutěžícího"
+            value={filters.competitorTypes}
+            defaultValue={defaultGalleryTypes}
+            options={competitorTypes.map((value) => ({
+              value,
+              label: formatCompetitorType(value)!,
+            }))}
+            onChange={(competitorTypes) =>
+              void setFilters({ competitorTypes, page: undefined })
+            }
+          />
         </div>
       )}
       {fetching && <p className="text-sm">Načítám…</p>}
@@ -215,9 +220,7 @@ function TenantResultReport({ view }: { view: 'year' | 'gallery' | 'weekend' }) 
                       }) => (
                         <li key={`${competitionId}:${competitorId}`}>
                           <span className="font-medium tabular-nums">
-                            {ranking}
-                            {rankingTo && rankingTo !== ranking ? `–${rankingTo}` : ''}.
-                            místo
+                            {formatRanking({ ranking, rankingTo })} místo
                           </span>
                           {' — '}
                           <Link

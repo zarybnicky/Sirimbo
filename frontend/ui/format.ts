@@ -9,14 +9,7 @@ import {
   ScoringMethod,
 } from '@/graphql';
 import type { PaymentFragment } from '@/graphql/Payment';
-import type { CompetitionParticipationFragment } from '@/graphql/CompetitionParticipation';
-import type { FederationCategoryProgressFragment } from '@/graphql/Federation';
 import { isTruthy } from '@/lib/truthyFilter';
-
-type MaybeRegistration = {
-  person: { name?: string | null } | null | undefined;
-  couple: { shortName: string } | null | undefined;
-};
 
 const pluralRules = new Intl.PluralRules('cs-CZ');
 
@@ -32,9 +25,6 @@ export const listFormatter = new Intl.ListFormat('cs-CZ', {
   style: 'long',
 });
 
-export const formatParticipant = ({ person, couple }: MaybeRegistration) =>
-  person?.name || couple?.shortName || '';
-
 export const scoringMethodLabels: Record<ScoringMethod, string> = {
   SKATING_MARKS: 'Marks',
   SKATING_PLACES: 'Skating',
@@ -45,13 +35,21 @@ export const numberFormatter = new Intl.NumberFormat('cs-CZ', {
   maximumFractionDigits: 3,
 });
 
+export function formatRanking({
+  ranking,
+  rankingTo,
+}: {
+  ranking: number | null;
+  rankingTo: number | null;
+}) {
+  if (ranking === null) return '';
+  return ranking + (rankingTo && rankingTo !== ranking ? `–${rankingTo}` : '') + '.';
+}
+
 export function formatPointsAndFinals(
   value:
-    | Partial<Pick<CompetitionParticipationFragment, 'pointGain' | 'finalGain'>>
-    | Pick<
-        FederationCategoryProgressFragment,
-        'points' | 'domesticFinals' | 'foreignFinals'
-      >
+    | { pointGain: string | null; finalGain: string | null }
+    | { points: string; domesticFinals: number; foreignFinals: number }
     | null
     | undefined,
   variant: 'total' | 'gain' = 'total',
@@ -82,11 +80,8 @@ export function formatJudgeScore(
 ) {
   if (!value) return '–';
   if (value.rawScore && /\([wd]\)$/.test(value.rawScore)) return value.rawScore;
-  return value.component === 'MARK'
-    ? Number(value.score)
-      ? '×'
-      : '–'
-    : numberFormatter.format(Number(value.score));
+  if (value.component !== 'MARK') return numberFormatter.format(Number(value.score));
+  return Number(value.score) ? '×' : '–';
 }
 
 export function formatResultStatus(value: string | null | undefined) {
@@ -117,9 +112,7 @@ const seriesNames: Record<EventType, string> = {
   GROUP: 'Série společných',
 };
 
-export function formatEventSeriesType(
-  events: readonly { type: EventType | null }[],
-) {
+export function formatEventSeriesType(events: readonly { type: EventType | null }[]) {
   const type = events[0]?.type;
   return type && events.every((e) => e.type === type)
     ? seriesNames[type]
@@ -137,7 +130,10 @@ export const formatOfficialRole = (role: OfficialRole) => roleNames[role];
 
 export type EventViewer = 'neutral' | 'trainer' | 'participant';
 
-export function formatTrainerLabel(name: string | undefined, useInitials: boolean): string {
+export function formatTrainerLabel(
+  name: string | undefined,
+  useInitials: boolean,
+): string {
   if (!name) return '';
   if (!useInitials) return name;
 
@@ -148,6 +144,14 @@ export function formatTrainerLabel(name: string | undefined, useInitials: boolea
 
   return sanitized || name;
 }
+
+type MaybeRegistration = {
+  person: { name?: string | null } | null | undefined;
+  couple: { shortName: string } | null | undefined;
+};
+
+export const formatParticipant = ({ person, couple }: MaybeRegistration) =>
+  person?.name || couple?.shortName || '';
 
 export const formatEventName = (
   event:
@@ -180,15 +184,17 @@ export const formatEventName = (
     if (cohorts.length > 0) {
       const cohortName = listFormatter.format(cohorts);
       return [cohortName, formatDisciplines(event.disciplines ?? [])]
-        .filter(Boolean).join(' ');
+        .filter(Boolean)
+        .join(' ');
     }
   }
 
   const registrations = event.registrations?.nodes;
   const type = formatEventType(event.type);
   const trainers = listFormatter.format(
-    event.eventTrainersList?.flatMap((x) => x.person?.name
-      ? formatTrainerLabel(x.person.name, useTrainerInitials) : []) ?? [],
+    event.eventTrainersList?.flatMap((x) =>
+      x.person?.name ? formatTrainerLabel(x.person.name, useTrainerInitials) : [],
+    ) ?? [],
   );
   if (viewer === 'participant' && event.type === 'LESSON') {
     return [type, trainers].filter(Boolean).join(': ');
