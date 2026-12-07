@@ -18,9 +18,10 @@ type Extras = {
 
 type RadioGroupItem = {
   id: string;
-  label: React.ReactNode;
   disabled?: boolean;
-};
+} & ({ label: React.ReactNode } | { name: string });
+
+const itemLabel = (item: RadioGroupItem) => ('label' in item ? item.label : item.name);
 
 export function RadioGroup({
   name,
@@ -42,11 +43,11 @@ export function RadioGroup({
   const inputName = React.useId();
   return (
     <div className={buttonGroupCls({ layout, className })}>
-      {options.map(({ label, id, disabled }) => (
+      {options.map((item) => (
         <label
-          key={id}
+          key={item.id}
           className={buttonCls({
-            variant: value === id ? 'primary' : 'outline',
+            variant: value === item.id ? 'primary' : 'outline',
             size: 'sm',
             className: 'cursor-pointer',
           })}
@@ -55,13 +56,13 @@ export function RadioGroup({
             className="sr-only"
             type="radio"
             name={name ?? inputName}
-            value={id}
-            checked={value === id}
-            disabled={disabled}
+            value={item.id}
+            checked={value === item.id}
+            disabled={item.disabled}
             onBlur={onBlur}
-            onChange={() => onValueChange(id)}
+            onChange={() => onValueChange(item.id)}
           />
-          {label}
+          {itemLabel(item)}
         </label>
       ))}
     </div>
@@ -123,17 +124,17 @@ export function VerticalCheckboxGroupField<T extends FieldValues>({
     <div className={cn('relative', className)}>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <div className="flex flex-col rounded-xl shadow-md">
-        {options.map(({ label, id, disabled }, index) => (
-          <label key={id} className="relative block">
+        {options.map((item, index) => (
+          <label key={item.id} className="relative block">
             <input
               className="peer sr-only"
               type="checkbox"
               name={field.name}
-              value={id}
-              checked={selectedValues.includes(id)}
-              disabled={disabled}
+              value={item.id}
+              checked={selectedValues.includes(item.id)}
+              disabled={item.disabled}
               onBlur={field.onBlur}
-              onChange={(event) => handleChange(id, event.currentTarget.checked)}
+              onChange={(event) => handleChange(item.id, event.currentTarget.checked)}
             />
             <Circle className="pointer-events-none absolute left-2 top-1/2 z-10 size-4 -translate-y-1/2 text-accent-11 peer-checked:hidden peer-disabled:text-neutral-11" />
             <CheckCircle className="pointer-events-none absolute left-2 top-1/2 z-10 hidden size-4 -translate-y-1/2 text-accent-11 peer-checked:block peer-disabled:peer-checked:text-white" />
@@ -149,7 +150,7 @@ export function VerticalCheckboxGroupField<T extends FieldValues>({
                 index === options.length - 1 && 'rounded-b-xl border-b',
               )}
             >
-              {label}
+              {itemLabel(item)}
             </span>
           </label>
         ))}

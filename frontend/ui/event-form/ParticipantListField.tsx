@@ -6,7 +6,6 @@ import { ComboboxButton } from '@/ui/fields/Combobox';
 import { cn } from '@/lib/cn';
 import type { EventFormOptionsQuery } from '@/graphql/Event';
 import { SelectionListField } from '@/ui/fields/SelectionList';
-import React from 'react';
 import { EventOverlapWarning } from './useEventOverlaps';
 
 export function ParticipantListField({
@@ -111,7 +110,7 @@ export function ParticipantListField({
         hideAdd={type === 'LESSON'}
         options={cohorts.map(({ id, name, isArchived }) => ({
           id,
-          label: name,
+          name,
           hidden: isArchived,
         }))}
         onAdd={addCohort}
@@ -151,7 +150,7 @@ export function ParticipantListField({
           return (
             <div className="flex items-center gap-2" key={id}>
               <div className="grow">
-                {options.get(id)?.label}
+                {options.get(id)?.name}
                 {!!cohortIds?.length && (
                   <span className="ml-1 text-xs text-neutral-11">
                     (

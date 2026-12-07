@@ -266,10 +266,7 @@ function AnnouncementAudienceEditor({
           <VerticalCheckboxGroupField
             control={control}
             name="cohortIds"
-            options={cohortQuery.cohortsList.map((cohort) => ({
-              id: cohort.id,
-              label: cohort.name ?? 'Bez názvu',
-            }))}
+            options={cohortQuery.cohortsList}
           />
         )}
       </div>

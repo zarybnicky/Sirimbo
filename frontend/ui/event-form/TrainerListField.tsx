@@ -31,13 +31,13 @@ export function TrainerListField({
     <SelectionList
       label="Trenéři"
       addLabel="Trenér"
-      options={trainers.map((trainer) => {
-        const disciplines = formatDisciplines(trainer.disciplines);
-        return {
-          ...trainer,
-          label: disciplines ? `${trainer.label} (${disciplines})` : trainer.label,
-        };
-      })}
+      options={trainers.map((trainer) => ({
+        ...trainer,
+        name:
+          trainer.disciplines.length > 0
+            ? `${trainer.label} (${formatDisciplines(trainer.disciplines)})`
+            : trainer.label,
+      }))}
       value={fields.map((x) => x.personId)}
       onAdd={(personId) => append({ personId, lessonsOffered: 0 })}
       onRemove={remove}

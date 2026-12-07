@@ -107,12 +107,6 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
     variables: { archived: false },
     pause: !data || !auth.isAdmin,
   });
-  const cohortOptions = React.useMemo(
-    () =>
-      cohorts?.cohortsList?.map((cohort) => ({ id: cohort.id, label: cohort.name })) ??
-      [],
-    [cohorts],
-  );
   const selectedCohortCount = useWatch({ control, name: 'cohortIds' })?.length ?? 0;
   const [cohortPickerOpen, setCohortPickerOpen] = React.useState(false);
 
@@ -324,7 +318,7 @@ export const MembershipApplicationForm = React.memo(function MembershipApplicati
                   <VerticalCheckboxGroupField
                     control={control}
                     name="cohortIds"
-                    options={cohortOptions}
+                    options={cohorts?.cohortsList ?? []}
                     className="mt-2"
                   />
                 </Collapsible.Content>

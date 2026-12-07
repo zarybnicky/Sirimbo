@@ -14,7 +14,7 @@ import { FieldHelper, type FieldHelperProps } from '@/ui/form';
 type SelectionListProps = {
   label: string;
   addLabel?: string;
-  options: { id: string; label: string; hidden?: boolean; disabled?: boolean }[];
+  options: { id: string; name: string; hidden?: boolean; disabled?: boolean }[];
   value: readonly string[];
   renderItem?: (id: string, index: number) => ReactNode;
   onAdd: (id: string) => void;
@@ -76,7 +76,7 @@ export function SelectionList({
       )}
       {value.map((id, index) => (
         <div key={id} className="flex flex-wrap items-center gap-2">
-          <span className="grow">{options.find((x) => x.id === id)?.label}</span>
+          <span className="grow">{options.find((x) => x.id === id)?.name}</span>
           {renderItem?.(id, index)}
           <button
             type="button"

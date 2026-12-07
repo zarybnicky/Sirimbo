@@ -122,8 +122,7 @@ export function CreatePersonDialog({
     () =>
       people
         ?.filter((p) => auth.canManagePerson(p))
-        .map((x) => ({ id: x.id, label: x.name || '?' }))
-        .toSorted((x, y) => compareText(x.label, y.label)),
+        .toSorted((x, y) => compareText(x.name, y.name)),
     [people, auth],
   );
 
@@ -140,10 +139,6 @@ export function CreatePersonDialog({
     query: CohortListDocument,
     variables: { archived: false },
   });
-  const cohortOptions = React.useMemo(
-    () => cohorts?.cohortsList?.map((x) => ({ id: x.id, label: x.name })) || [],
-    [cohorts],
-  );
 
   const personId = useWatch({ control, name: 'personId' });
   const linkDefaults = personId ? people?.find((x) => x.id === personId) : defaults;
@@ -449,7 +444,7 @@ export function CreatePersonDialog({
                     <VerticalCheckboxGroupField
                       control={control}
                       name="cohortIds"
-                      options={cohortOptions}
+                      options={cohorts?.cohortsList ?? []}
                       className="mt-2"
                     />
                   </Collapsible.Content>

@@ -15,11 +15,13 @@ import { rankItem } from '@tanstack/match-sorter-utils';
 
 type Item = {
   id: string | null;
-  label: string;
   shortLabel?: string;
   count?: number;
   disabled?: boolean;
-};
+} & ({ label: string } | { name: string; label?: undefined });
+
+const itemLabel = (item: Item) => (item.label === undefined ? item.name : item.label);
+
 type ComboboxProps = {
   value: string | null | undefined;
   onChange: (value: string | null | undefined) => void;
@@ -128,7 +130,7 @@ export function Combobox({
             'disabled:bg-neutral-2 disabled:border-neutral-7',
           )}
         >
-          {value ? (selected?.shortLabel ?? selected?.label) : placeholder}
+          {value ? selected && (selected.shortLabel ?? itemLabel(selected)) : placeholder}
           <ChevronsDown className="size-4 shrink-0 opacity-50" />
         </Popover.Trigger>
       </div>
@@ -192,7 +194,9 @@ export function ComboboxButton({
               buttonClassName,
             )}
           >
-            {value ? (selected?.shortLabel ?? selected?.label) : placeholder}
+            {value
+              ? selected && (selected.shortLabel ?? itemLabel(selected))
+              : placeholder}
             {value && selected?.count != null && (
               <span className="tabular-nums opacity-75">{selected.count}</span>
             )}
@@ -334,8 +338,8 @@ export const ComboboxSearchArea = React.memo(function ComboboxSearchArea({
               .filter((item) => !!item.disabled === itemDisabled)
               .map((item) => (
                 <Command.Item
-                  value={`${item.id}: ${item.label}`}
-                  keywords={[item.label, itemDisabled ? 'disabled' : 'enabled']}
+                  value={`${item.id}: ${itemLabel(item)}`}
+                  keywords={[itemLabel(item), itemDisabled ? 'disabled' : 'enabled']}
                   key={item.id}
                   disabled={disabled || item.disabled}
                   onSelect={() => onChange(item.id)}
@@ -351,7 +355,7 @@ export const ComboboxSearchArea = React.memo(function ComboboxSearchArea({
                       item.id === value ? 'opacity-100' : 'opacity-0',
                     )}
                   />
-                  {item.label}
+                  {itemLabel(item)}
                   {item.count != null && (
                     <span className="ml-auto pl-3 tabular-nums opacity-75">
                       {item.count}

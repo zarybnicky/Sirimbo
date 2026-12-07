@@ -1,4 +1,5 @@
 import type { TrainingDiscipline } from '@/graphql';
+import { isTruthy } from 'remeda';
 import { z } from 'zod';
 
 export const disciplineSchema = z.enum(['STANDARD', 'LATIN', 'CONDITIONING']);
@@ -14,5 +15,5 @@ export const disciplineOptions: { value: TrainingDiscipline; label: string }[] =
   }));
 
 export function formatDisciplines(values: readonly (TrainingDiscipline | null)[]) {
-  return values.flatMap((x) => (x ? disciplines[x] : [])).join('/');
+  return values.filter(isTruthy).map((x) => disciplines[x] ?? x).join('/');
 }

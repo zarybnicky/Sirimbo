@@ -20,9 +20,9 @@ export function LocationField({
   const [editing, setEditing] = React.useState(!locationId || locationId === 'none');
   const locationOptions = React.useMemo(
     () => [
-      { id: 'none', label: 'Žádné' },
-      ...locations.map(({ id, name }) => ({ id, label: name })),
-      { id: 'other', label: 'Jiné...' },
+      { id: 'none', name: 'Žádné' },
+      ...locations,
+      { id: 'other', name: 'Jiné...' },
     ],
     [locations],
   );
@@ -45,7 +45,7 @@ export function LocationField({
           >
             {locationId === 'other'
               ? locationTextValue
-              : (locationOptions.find((x) => x.id === locationId)?.label ?? 'Načítám…')}
+              : (locationOptions.find((x) => x.id === locationId)?.name ?? 'Načítám…')}
           </button>
         )}
       </div>

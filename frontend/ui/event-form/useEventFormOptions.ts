@@ -24,7 +24,7 @@ export function useEventFormOptions(variables: EventFormOptionsQueryVariables) {
       if (!person) continue;
       participants.set(`person:${person.id}`, {
         id: `person:${person.id}`,
-        label: person.name + (person.roles.length === 0 ? ' (Externí)' : ''),
+        name: person.name + (person.roles.length === 0 ? ' (Externí)' : ''),
         isExternal: person.roles.length === 0,
         personId: person.id,
         coupleId: null,
@@ -39,7 +39,7 @@ export function useEventFormOptions(variables: EventFormOptionsQueryVariables) {
     ]) {
       participants.set(`couple:${couple.id}`, {
         id: `couple:${couple.id}`,
-        label: couple.name,
+        name: couple.name,
         isExternal: ![couple.manId, couple.womanId].some(
           (id) => !participants.get(`person:${id}`)?.isExternal,
         ),
@@ -53,7 +53,7 @@ export function useEventFormOptions(variables: EventFormOptionsQueryVariables) {
     return new Map(
       [...participants].toSorted(
         ([, a], [, b]) =>
-          Number(a.isExternal) - Number(b.isExternal) || compareText(a.label, b.label),
+          Number(a.isExternal) - Number(b.isExternal) || compareText(a.name, b.name),
       ),
     );
   }, [
@@ -66,20 +66,13 @@ export function useEventFormOptions(variables: EventFormOptionsQueryVariables) {
   const facets = React.useMemo(
     () => ({
       locations:
-        query.data?.tenant?.locationsList?.map((x) => ({
-          id: x.id,
-          label: x.name,
-        })) ?? [],
+        query.data?.tenant?.locationsList ?? [],
       cohorts:
-        query.data?.tenant?.cohortsList?.map((x) => ({
-          id: x.id,
-          label: x.name,
-          hidden: x.isArchived,
-        })) ?? [],
+        query.data?.tenant?.cohortsList?.map((x) => ({ ...x, hidden: x.isArchived })) ?? [],
       parents:
         query.data?.parents?.map((event) => ({
           id: event.id,
-          label: `${event.name || 'Soustředění'} – ${fullDateFormatter.formatRange(
+          name: `${event.name || 'Soustředění'} – ${fullDateFormatter.formatRange(
             new Date(event.since),
             new Date(event.until),
           )}`,

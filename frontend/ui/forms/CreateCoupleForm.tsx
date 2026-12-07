@@ -18,8 +18,8 @@ import { uniqueBy } from 'remeda';
 
 const Form = z
   .object({
-    man: z.string().min(1, 'Vyberte partnera'),
-    woman: z.string().min(1, 'Vyberte partnerku'),
+    manId: z.string().min(1, 'Vyberte partnera'),
+    womanId: z.string().min(1, 'Vyberte partnerku'),
     since: z.iso.datetime({ offset: true }).nullish().prefault(null),
     until: z.iso.datetime({ offset: true }).nullish().prefault(null),
   })
@@ -68,14 +68,14 @@ export function CreateCoupleForm({
   const { control, handleSubmit, setValue } = useForm({
     resolver: zodResolver(Form),
     defaultValues: {
-      man: couple?.manId ?? (initialPerson?.gender === 'MAN' ? initialPerson.id : ''),
-      woman:
+      manId: couple?.manId ?? (initialPerson?.gender === 'MAN' ? initialPerson.id : ''),
+      womanId:
         couple?.womanId ?? (initialPerson?.gender === 'WOMAN' ? initialPerson.id : ''),
       since: couple?.since ?? new Date().toISOString(),
       until: couple?.until ?? null,
     },
   });
-  const [manId, womanId] = useWatch({ control, name: ['man', 'woman'] });
+  const [manId, womanId] = useWatch({ control, name: ['manId', 'womanId'] });
   const man = people.find((x) => x.id === manId);
   const woman = people.find((x) => x.id === womanId);
   const anchor = manId && !womanId ? man : womanId && !manId ? woman : undefined;
@@ -115,16 +115,7 @@ export function CreateCoupleForm({
     peopleResult.fetching || (!!anchor && !showEveryone && rulesResult.fetching);
 
   const onSubmit = async (values: z.infer<typeof Form>) => {
-    const result = await doCreate({
-      input: {
-        couple: {
-          manId: values.man,
-          womanId: values.woman,
-          since: values.since ?? undefined,
-          until: values.until ?? undefined,
-        },
-      },
-    });
+    const result = await doCreate({ input: { couple: values } });
     const id = result.data?.createCouple?.couple?.id;
     if (!result.error && id) {
       onCreated?.(id);
@@ -136,10 +127,10 @@ export function CreateCoupleForm({
     <form className="grid gap-3 text-sm" onSubmit={handleSubmit(onSubmit)}>
       <DialogTitle>Přidat do páru</DialogTitle>
       <FormError error={result.error ?? peopleResult.error ?? rulesResult.error} />
-      {(['man', 'woman'] as const).map((field) =>
-        (field === 'man' ? manId : womanId) ? (
+      {(['manId', 'womanId'] as const).map((field) =>
+        (field === 'manId' ? manId : womanId) ? (
           <div key={field}>
-            <FieldLabel>{field === 'man' ? 'Partner' : 'Partnerka'}</FieldLabel>
+            <FieldLabel>{field === 'manId' ? 'Partner' : 'Partnerka'}</FieldLabel>
             <button
               type="button"
               className="flex w-full items-center justify-between gap-3 rounded-md border border-accent-7 bg-accent-2 px-3 py-2 text-left hover:bg-accent-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-9"
@@ -148,7 +139,7 @@ export function CreateCoupleForm({
                 setShowEveryone(false);
               }}
             >
-              <span>{(field === 'man' ? man : woman)?.label ?? 'Načítám…'}</span>
+              <span>{(field === 'manId' ? man : woman)?.label ?? 'Načítám…'}</span>
               <Pencil className="size-4 shrink-0 opacity-50" aria-hidden />
             </button>
           </div>
@@ -196,7 +187,7 @@ export function CreateCoupleForm({
               onChange={(id) => {
                 const person = people.find((x) => x.id === id);
                 if (!person) return;
-                setValue(person.gender === 'MAN' ? 'man' : 'woman', person.id, {
+                setValue(person.gender === 'MAN' ? 'manId' : 'womanId', person.id, {
                   shouldDirty: true,
                   shouldValidate: true,
                 });

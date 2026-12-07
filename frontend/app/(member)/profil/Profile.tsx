@@ -44,9 +44,9 @@ export function Profile() {
   );
   const applications = data?.membershipApplicationsList ?? [];
   const options = [
-    ...auth.persons.map((x) => ({ id: x.id, label: x.name })),
+    ...auth.persons,
     ...(enableRegistration || applications.length > 0
-      ? [{ id: 'applications', label: 'Přihlášky' }]
+      ? [{ id: 'applications', name: 'Přihlášky' }]
       : []),
   ];
   const active = options.find((x) => x.id === variant) ?? options[0];
@@ -76,7 +76,7 @@ export function Profile() {
               aria-current={option.id === active?.id ? 'page' : undefined}
               className="wrap-anywhere"
             >
-              {option.label}
+              {option.name}
               {option.id === active?.id && (
                 <Check className="ml-auto size-4 shrink-0" aria-hidden />
               )}
@@ -94,7 +94,7 @@ export function Profile() {
 
   return (
     <>
-      <PageHeader title={renderTitle(active?.label ?? 'Můj profil')} />
+      <PageHeader title={renderTitle(active?.name ?? 'Můj profil')} />
 
       {active?.id === 'applications' && (
         <TabMenu selected={selectedApplication} onSelect={setSelectedApplication}>

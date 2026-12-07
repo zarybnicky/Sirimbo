@@ -13,7 +13,6 @@ import { useMutation, useQuery } from 'urql';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import React from 'react';
 
 const mifareLabelSchema = z
   .string()
@@ -101,10 +100,6 @@ export function AccessCredentialForm({
   });
   const [createResult, create] = useMutation(CreateAccessCredentialDocument);
   const [updateResult, update] = useMutation(UpdateAccessCredentialDocument);
-  const people = React.useMemo(
-    () => data?.people?.nodes.map((x) => ({ id: x.id, label: x.name })) ?? [],
-    [data?.people?.nodes],
-  );
 
   const onSubmit = async ({ personId, ...values }: z.infer<typeof Form>) => {
     const result = credential
@@ -126,7 +121,7 @@ export function AccessCredentialForm({
           name="personId"
           label="Osoba"
           placeholder="Vyberte osobu"
-          options={people}
+          options={data?.people?.nodes}
         />
       )}
       <TextField

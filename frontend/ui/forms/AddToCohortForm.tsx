@@ -38,9 +38,9 @@ export function AddToCohortForm({ personId }: { personId: string }) {
   const toAdd = cohorts.filter(
     (x) => selectedIds.includes(x.id) && !existingIds.has(x.id),
   );
-  const options = cohorts
-    .filter((x) => !existingIds.has(x.id) && !selectedIds.includes(x.id))
-    .map((x) => ({ id: x.id, label: x.name }));
+  const options = cohorts.filter(
+    (x) => !existingIds.has(x.id) && !selectedIds.includes(x.id),
+  );
 
   const rows = [
     ...memberships,

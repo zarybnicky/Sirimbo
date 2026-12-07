@@ -38,9 +38,7 @@ export function LinkPersonToUserForm({ userId }: { userId: string }) {
         .filter((x) => x.status !== 'EXPIRED')
         .map((x) => x.person?.id),
     );
-    return (list.data?.people?.nodes ?? [])
-      .filter((item) => !linkedIds.has(item.id))
-      .map((item) => ({ id: item.id, label: item.name }));
+    return (list.data?.people?.nodes ?? []).filter((item) => !linkedIds.has(item.id));
   }, [owner, list.data]);
   const fetching = query.fetching || list.fetching;
   const queryError = query.error || list.error;

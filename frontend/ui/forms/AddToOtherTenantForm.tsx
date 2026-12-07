@@ -26,11 +26,9 @@ export function AddToOtherTenantForm({ personId }: { personId: string }) {
   const [tenants] = useQuery({ query: TenantsDocument });
   const [result, create] = useMutation(CreateTenantMembershipDocument);
   const options =
-    tenants.data?.tenantsList
-      ?.filter(
-        (x) => x.id !== auth.currentTenantId && auth.canManageTenant({ tenantId: x.id }),
-      )
-      .map((x) => ({ id: x.id, label: x.name })) ?? [];
+    tenants.data?.tenantsList?.filter(
+      (x) => x.id !== auth.currentTenantId && auth.canManageTenant({ tenantId: x.id }),
+    ) ?? [];
 
   const onSubmit = async ({ tenantId, since }: z.infer<typeof Form>) => {
     const response = await create({
