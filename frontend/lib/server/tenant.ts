@@ -48,7 +48,7 @@ export const getRequestContext = cache(async (eventShare?: string, request?: Req
   return {
     claims,
     tenant,
-    auth: resolveAuth(claims, tenant.id),
+    auth: resolveAuth(claims, tenant.id, tenant.features),
     pgSettings: buildPgSettings(claims, tenant.id, eventShare),
   };
 });

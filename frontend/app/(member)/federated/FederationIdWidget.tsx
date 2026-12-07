@@ -1,3 +1,5 @@
+'use client';
+
 import {
   FederationIdIssuesDocument,
   MissingFederationIdCandidatesDocument,
@@ -25,7 +27,7 @@ type Candidate = Person['federationCandidatesList'][number];
 
 export function FederationIdWidget({ federation }: { federation: Federation }) {
   return (
-    <TabMenu queryParam="tab">
+    <TabMenu queryParam="ids">
       <Tab id="missing" title="Doplnit chybějící">
         <FederationIdBackfillWidget federation={federation} />
       </Tab>

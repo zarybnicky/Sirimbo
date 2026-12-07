@@ -49,7 +49,11 @@ export function roleInTenant(claims: JwtClaims | null | undefined, tenantId: str
   return 'anonymous';
 }
 
-export function resolveAuth(claims: JwtClaims | null | undefined, tenantId: string) {
+export function resolveAuth(
+  claims: JwtClaims | null | undefined,
+  tenantId: string,
+  features: readonly (string | null)[],
+) {
   const userId = claims?.user_id;
   const personIds = claims?.my_person_ids ?? [];
   const coupleIds = claims?.my_couple_ids ?? [];
@@ -76,6 +80,14 @@ export function resolveAuth(claims: JwtClaims | null | undefined, tenantId: stri
     isAdmin,
     isSystemAdmin,
     isLoggedIn,
+    canAccess: (reqs: AccessRequirements) =>
+      (!reqs.requireLoggedIn || isLoggedIn) &&
+      (!reqs.requireMember || isMember) &&
+      (!reqs.requireTrainer || isTrainer) &&
+      (!reqs.requireAdmin || isAdmin) &&
+      (!reqs.requireSystemAdmin || isSystemAdmin) &&
+      (!reqs.requirePublicSite || features.includes('PUBLIC_SITE')) &&
+      (!reqs.requireStarletImport || features.includes('STARLET_IMPORT')),
     isMyPerson: (id: string | null | undefined) => !!id && personIds.includes(id),
     isMyCouple: (id: string | null | undefined) => !!id && coupleIds.includes(id),
     canManagePerson: (person?: { tenantIds: readonly string[] } | null) =>

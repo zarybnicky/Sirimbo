@@ -1,5 +1,5 @@
 import { atom, createStore, useAtomValue } from 'jotai';
-import { type AccessRequirements, type JwtClaims, resolveAuth, type ResolvedAuth } from '@/lib/auth-claims';
+import { type JwtClaims, resolveAuth, type ResolvedAuth } from '@/lib/auth-claims';
 import { logoutAction } from '@/lib/server/auth-actions.ts';
 import type { CoupleFragment } from '@/graphql/Memberships';
 import type { UserAuthFragment } from '@/graphql/CurrentUser';
@@ -15,7 +15,6 @@ export const authAtom = atom<RequestAuthState>({ claims: null, user: null });
 export const tenantAtom = atom(null! as TenantConfigFragment);
 
 export interface AuthState extends ResolvedAuth {
-  canAccess: (requirements: AccessRequirements) => boolean;
   user: Pick<UserAuthFragment, 'id' | 'uLogin' | 'uEmail' | 'pendingApplications'> | null;
   persons: NonNullable<UserAuthFragment['userProxiesList'][number]['person']>[];
   couples: CoupleFragment[];
@@ -60,21 +59,13 @@ const authHelpersAtom = atom<AuthState>((get) => {
   const session = get(signedInAuthAtom);
   const tenant = get(tenantAtom);
   const user = session?.user ?? null;
-  const auth = resolveAuth(session?.claims, tenant.id);
+  const auth = resolveAuth(session?.claims, tenant.id, tenant.features);
   const persons = user?.userProxiesList.flatMap((x) => x.person || []) ?? [];
   return {
     ...auth,
     user,
     persons,
     couples: persons.flatMap((x) => x.couplesList || []),
-    canAccess: (reqs: AccessRequirements) =>
-      (!reqs.requireLoggedIn || auth.isLoggedIn) &&
-      (!reqs.requireMember || auth.isMember) &&
-      (!reqs.requireTrainer || auth.isTrainer) &&
-      (!reqs.requireAdmin || auth.isAdmin) &&
-      (!reqs.requireSystemAdmin || auth.isSystemAdmin) &&
-      (!reqs.requirePublicSite || tenant.features.includes('PUBLIC_SITE')) &&
-      (!reqs.requireStarletImport || tenant.features.includes('STARLET_IMPORT')),
   };
 });
 
