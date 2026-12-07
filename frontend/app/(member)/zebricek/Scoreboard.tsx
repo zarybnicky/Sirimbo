@@ -84,7 +84,7 @@ export function Scoreboard() {
       </PageHeader>
 
       <div className="min-w-0">
-        <div className="mb-3 grid w-full grid-cols-1 gap-x-3 gap-y-2 sm:grid-cols-[max-content_minmax(0,1fr)]">
+        <div className="mb-3 grid w-full grid-cols-1 gap-x-3 gap-y-2">
           <FacetRadioGroup
             inline
             name="scoreboard-cohort"
@@ -146,9 +146,7 @@ export function Scoreboard() {
                           : ''
                   }
                 >
-                  <td className="font-bold">
-                    {numberFormatter.format(rank)}.
-                  </td>
+                  <td className="font-bold">{numberFormatter.format(rank)}.</td>
                   <td>
                     {entry.person ? (
                       <EntityLink
