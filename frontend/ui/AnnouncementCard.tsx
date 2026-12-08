@@ -39,11 +39,7 @@ export function AnnouncementCard({ item, mode = 'preview' }: Props) {
           {isTitleOnly ? (
             item.title
           ) : expanded ? (
-            <button
-              type="button"
-              className="cursor-pointer"
-              onClick={() => setExpanded(false)}
-            >
+            <button type="button" onClick={() => setExpanded(false)}>
               {item.title}
             </button>
           ) : (

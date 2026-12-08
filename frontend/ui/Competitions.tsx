@@ -103,7 +103,7 @@ export function CompetitionEventCard({
           <button
             type="button"
             onClick={() => setOpen(!open)}
-            className="absolute inset-0 flex cursor-pointer items-center justify-end rounded-lg p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-8"
+            className="absolute inset-0 flex items-center justify-end rounded-lg p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-8"
           >
             <ChevronLeft className={cn('size-4', open && '-rotate-90')} aria-hidden />
           </button>

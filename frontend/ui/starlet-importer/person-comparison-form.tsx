@@ -304,7 +304,7 @@ export function PersonComparisonForm() {
                         <button
                           type="button"
                           aria-expanded={expanded.has(rowKey)}
-                          className="inline-flex cursor-pointer items-center gap-1 text-left text-accent-11 [&[aria-expanded=true]>svg]:rotate-90"
+                          className="inline-flex items-center gap-1 text-left text-accent-11 [&[aria-expanded=true]>svg]:rotate-90"
                           onClick={() =>
                             setExpanded((previous) => {
                               const next = new Set(previous);

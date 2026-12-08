@@ -371,7 +371,7 @@ export function CrawlerJobs() {
                   <button
                     type="button"
                     aria-expanded={expanded.has(row.jobId!)}
-                    className="inline-flex cursor-pointer items-center gap-1 text-left text-accent-11 [&[aria-expanded=true]>svg]:rotate-90"
+                    className="inline-flex items-center gap-1 text-left text-accent-11 [&[aria-expanded=true]>svg]:rotate-90"
                     onClick={() =>
                       setExpanded((previous) => {
                         const next = new Set(previous);
@@ -733,7 +733,7 @@ export function CrawlerResponses({
                 <button
                   type="button"
                   aria-expanded={expanded.has(response.id)}
-                  className="inline-flex cursor-pointer items-center gap-1 text-left text-accent-11 [&[aria-expanded=true]>svg]:rotate-90"
+                  className="inline-flex items-center gap-1 text-left text-accent-11 [&[aria-expanded=true]>svg]:rotate-90"
                   onClick={() =>
                     setExpanded((previous) => {
                       const next = new Set(previous);

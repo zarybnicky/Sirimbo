@@ -46,7 +46,7 @@ export function EventLoginPrompt({ eventId }: { eventId: string }) {
               type="submit"
               data-tenant={id}
               formAction={`https://${origins[0]}/api/auth/handoff`}
-              className={`min-w-0 cursor-pointer rounded-md hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-9 ${id === '2' ? 'bg-[#BE9F69]' : 'bg-accent-9'}`}
+              className={`min-w-0 rounded-md hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-9 ${id === '2' ? 'bg-[#BE9F69]' : 'bg-accent-9'}`}
             >
               <Image
                 src={logo}

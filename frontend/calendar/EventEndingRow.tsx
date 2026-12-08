@@ -60,7 +60,7 @@ function EventEndingRow({
             <button
               type="button"
               key={`sm_${current}`}
-              className="rbc-show-more text-inherit bg-transparent m-0 p-0 border-none cursor-pointer select-text"
+              className="rbc-show-more text-inherit bg-transparent m-0 p-0 border-none select-text"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();

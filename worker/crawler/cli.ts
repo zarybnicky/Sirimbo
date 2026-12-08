@@ -9,7 +9,7 @@ import {
   getFrontierResponses,
   markFrontiersProcessSuccess,
 } from './crawler.queries.ts';
-import { LOADERS, loadersFor } from './handlers.ts';
+import { loadersFor } from './handlers.ts';
 import type { JsonLoader } from './types.ts';
 import { formatException } from './error.ts';
 import {
@@ -331,23 +331,12 @@ async function processLatest(
 
 const cli = cac('crawler');
 
-cli.command('list', 'List crawler loaders').action(() => {
-  for (const [federation, kinds] of Object.entries(LOADERS)) {
-    for (const kind of Object.keys(kinds).sort()) {
-      console.log(`${federation}:${kind}`);
-    }
-    console.log();
-  }
-});
-
 cli.command('', 'Show loader development commands').action(() => cli.outputHelp());
 
 cli
   .command('backtest [target]', 'Validate latest JSON responses for a loader')
   .option('-v, --verbose', 'Include full input in schema failure logs')
-  .action((target: string | undefined, options: { verbose?: boolean }) => {
-    return backtestSchemas(target, options);
-  });
+  .action((target: string | undefined, options: { verbose?: boolean }) => backtestSchemas(target, options));
 cli
   .command('process <target>', 'Re-run loaders for stored OK responses')
   .option('--keep-going', 'Continue after failures')

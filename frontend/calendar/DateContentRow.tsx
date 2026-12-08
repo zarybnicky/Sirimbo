@@ -284,7 +284,7 @@ function DateContentRow({
             >
               <button
                 type="button"
-                className="text-inherit bg-transparent m-0 p-0 border-none cursor-pointer select-text"
+                className="text-inherit bg-transparent m-0 p-0 border-none select-text"
                 onClick={(e) => {
                   e.preventDefault();
                   onDrillDown?.(date);

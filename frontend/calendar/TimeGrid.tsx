@@ -116,17 +116,15 @@ export default React.memo(function TimeGrid({
         );
         if (columns.length === 0) return [];
 
-        return [
-          {
-            resource,
-            rIdx,
-            columns,
-            allDayRange: columns.map(({ date }) => date),
-            allDayEvents: allDayEvents.filter((event) =>
-              columns.some(({ date }) => eventInRange(event, { start: date, end: date })),
-            ),
-          },
-        ];
+        return {
+          resource,
+          rIdx,
+          columns,
+          allDayRange: columns.map(({ date }) => date),
+          allDayEvents: allDayEvents.filter((event) =>
+            columns.some(({ date }) => eventInRange(event, { start: date, end: date })),
+          ),
+        };
       }),
     [allDayEvents, grid, showAllResources],
   );
@@ -137,13 +135,11 @@ export default React.memo(function TimeGrid({
       const columns = grid.resources.flatMap((resource, rIdx) => {
         const columnEvents = grid.events[rIdx]![dIdx]!;
         if (!showAllResources && columnEvents.length === 0) return [];
-        return [
-          {
-            resource,
-            events: columnEvents,
-            backgroundEvents: grid.bg[rIdx]![dIdx]!,
-          },
-        ];
+        return {
+          resource,
+          events: columnEvents,
+          backgroundEvents: grid.bg[rIdx]![dIdx]!,
+        };
       });
 
       return {
@@ -165,54 +161,58 @@ export default React.memo(function TimeGrid({
       ref={containerRef}
       className={cn('rbc-time-view', resources.length > 0 && 'rbc-time-view-resources')}
     >
-      <div ref={scrollRef} className="rbc-time-header">
-        <div
-          className="px-1 rbc-time-header-gutter"
-          style={{ width: gutterWidth, minWidth: gutterWidth, maxWidth: gutterWidth }}
-        />
-        {primary === 'resource'
-          ? resourceDayGroups.map(({ resource, columns, allDayRange, allDayEvents }) => (
-              <div
-                className="rbc-time-header-content"
-                key={resourceKey(resource)}
-                style={{ flexGrow: columns.length, minWidth: columns.length * 140 }}
-              >
-                {resource && (
-                  <div className="rbc-row">
-                    <div className="rbc-header">{resource.name}</div>
-                  </div>
-                )}
-                <div className={cn('rbc-row', grid.days.length <= 1 && 'hidden')}>
-                  {columns.map(({ date }) => (
-                    <DayButton key={+date} today={today} date={date} />
-                  ))}
-                </div>
-                {allDayEvents.length > 0 && (
-                  <AllDayEventLane range={allDayRange} events={allDayEvents} />
-                )}
-              </div>
-            ))
-          : dayResourceGroups.map(({ date, columns, allDayRange, allDayEvents }) => (
-              <div
-                className="rbc-time-header-content"
-                key={+date}
-                style={{ flexGrow: columns.length, minWidth: columns.length * 140 }}
-              >
-                <div className="rbc-row">
-                  <DayButton today={today} date={date} />
-                </div>
-                <div className={cn('rbc-row', grid.resources.length <= 1 && 'hidden')}>
-                  {columns.map(({ resource }) => (
-                    <div key={resourceKey(resource)} className="rbc-header">
-                      {resource?.name}
+      <div className="rbc-time-header">
+        <div ref={scrollRef} className="rbc-time-header-scroll">
+          <div
+            className="rbc-time-header-gutter"
+            style={{ width: gutterWidth, minWidth: gutterWidth, maxWidth: gutterWidth }}
+          />
+          {primary === 'resource'
+            ? resourceDayGroups.map(
+                ({ resource, columns, allDayRange, allDayEvents }) => (
+                  <div
+                    className="rbc-time-header-content"
+                    key={resourceKey(resource)}
+                    style={{ flexGrow: columns.length, minWidth: columns.length * 140 }}
+                  >
+                    {resource && (
+                      <div className="rbc-row">
+                        <div className="rbc-header">{resource.name}</div>
+                      </div>
+                    )}
+                    <div className={cn('rbc-row', grid.days.length <= 1 && 'hidden')}>
+                      {columns.map(({ date }) => (
+                        <DayButton key={+date} today={today} date={date} />
+                      ))}
                     </div>
-                  ))}
+                    {allDayEvents.length > 0 && (
+                      <AllDayEventLane range={allDayRange} events={allDayEvents} />
+                    )}
+                  </div>
+                ),
+              )
+            : dayResourceGroups.map(({ date, columns, allDayRange, allDayEvents }) => (
+                <div
+                  className="rbc-time-header-content"
+                  key={+date}
+                  style={{ flexGrow: columns.length, minWidth: columns.length * 140 }}
+                >
+                  <div className="rbc-row">
+                    <DayButton today={today} date={date} />
+                  </div>
+                  <div className={cn('rbc-row', grid.resources.length <= 1 && 'hidden')}>
+                    {columns.map(({ resource }) => (
+                      <div key={resourceKey(resource)} className="rbc-header">
+                        {resource?.name}
+                      </div>
+                    ))}
+                  </div>
+                  {allDayEvents.length > 0 && (
+                    <AllDayEventLane range={allDayRange} events={allDayEvents} />
+                  )}
                 </div>
-                {allDayEvents.length > 0 && (
-                  <AllDayEventLane range={allDayRange} events={allDayEvents} />
-                )}
-              </div>
-            ))}
+              ))}
+        </div>
       </div>
 
       <div
@@ -365,7 +365,7 @@ function DayButton({ today, date }: { today: Date; date: Date }) {
     >
       <button
         type="button"
-        className="text-inherit bg-transparent m-0 p-0 border-none cursor-pointer select-text"
+        className="text-inherit bg-transparent m-0 p-0 border-none select-text"
         onClick={(e) => {
           e.preventDefault();
           onDrillDown?.(date);

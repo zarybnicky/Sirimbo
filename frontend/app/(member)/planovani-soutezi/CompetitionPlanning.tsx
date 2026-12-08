@@ -273,7 +273,7 @@ export function CompetitionPlanning() {
                   <Collapsible.Trigger asChild>
                     <button
                       type="button"
-                      className="absolute inset-0 flex w-full cursor-pointer items-center justify-end rounded px-2 text-neutral-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-8 [&[data-state=open]>svg]:-rotate-90"
+                      className="absolute inset-0 flex w-full items-center justify-end rounded px-2 text-neutral-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-8 [&[data-state=open]>svg]:-rotate-90"
                     >
                       <ChevronLeft className="size-5 transition-transform" />
                     </button>

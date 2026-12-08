@@ -108,7 +108,7 @@ function GroupLesson({ event }: { event: EventWithTrainerFragment }) {
       className={cardCls({
         className:
           'relative group min-w-50 w-full sm:w-72 rounded-lg border-accent-7 border' +
-          (!!event.targetCohortsList?.length ? ' pl-5' : ' pl-3'),
+          (event.targetCohortsList?.length ? ' pl-5' : ' pl-3'),
       })}
     >
       <EventConflictsBadge
@@ -143,7 +143,6 @@ function LessonGroup({ items }: { items: EventWithTrainerFragment[] }) {
       {auth.canCreateEvent && (
         <button
           type="button"
-          title="Přidat lekci"
           className={buttonCls({
             display: 'none',
             variant: 'none',
