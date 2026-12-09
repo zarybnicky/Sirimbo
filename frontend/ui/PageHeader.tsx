@@ -91,17 +91,22 @@ export function PageHeader<Id extends string = string>({
             className={typographyCls({
               variant,
               spacing: 'default',
-              className: 'col-start-1 col-span-full min-w-0 max-w-full wrap-anywhere !my-0 @min-[28rem]/header:col-span-1',
+              className:
+                'col-start-1 col-span-full min-w-0 max-w-full wrap-anywhere my-0! @min-[28rem]/header:col-span-1',
             })}
           >
             {title}
           </h1>
           {subtitle && (
-            <div className="col-start-1 min-w-0 text-sm text-accent-12 wrap-anywhere">{subtitle}</div>
+            <div className="col-start-1 min-w-0 text-sm text-accent-12 wrap-anywhere">
+              {subtitle}
+            </div>
           )}
           {image && (
-            <div data-header-image
-              className="empty:hidden pr-1 pb-1 col-start-2 row-start-2 self-start justify-self-end @min-[28rem]/header:row-start-1 @min-[28rem]/header:row-span-2">
+            <div
+              data-header-image
+              className="empty:hidden pr-1 pb-1 col-start-2 row-start-2 self-start justify-self-end @min-[28rem]/header:row-start-1 @min-[28rem]/header:row-span-2"
+            >
               {image}
             </div>
           )}
@@ -121,7 +126,6 @@ export function PageHeader<Id extends string = string>({
           </div>
         )}
       </div>
-
     </div>
   );
 }

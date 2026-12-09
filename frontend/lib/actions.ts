@@ -26,7 +26,6 @@ export type ActionContext<T> = {
 type Resolvable<T, V> = V | ((ctx: ActionContext<T>) => V);
 type Icon = ComponentType<{ className?: string }>;
 type DialogBody<T> = ComponentType<ActionContext<T>>;
-type Href = string;
 type ActionVariant = NonNullable<VariantProps<typeof buttonCls>['variant']>;
 
 const resolve = <T, V>(v: Resolvable<T, V>, ctx: ActionContext<T>): V =>
@@ -57,7 +56,7 @@ export type Action<T, Id extends string = string> = AccessRequirements & {
         dialogProps?: React.ComponentPropsWithoutRef<typeof DialogContent>;
       }
     | {
-        href: Resolvable<T, Href>;
+        href: Resolvable<T, string>;
         download?: boolean;
       }
   );
@@ -82,7 +81,7 @@ export type ResolvedAction<Id extends string = string> = {
       dialogProps?: React.ComponentPropsWithoutRef<typeof DialogContent>;
     }
   | {
-      href: Href;
+      href: string;
       download?: boolean;
     }
 );

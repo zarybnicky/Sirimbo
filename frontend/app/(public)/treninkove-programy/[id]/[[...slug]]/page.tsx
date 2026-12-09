@@ -5,7 +5,10 @@ import { stripHtml } from '@/lib/stripHtml';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
-import { TrainingProgramDetails } from './TrainingProgramDetails';
+import { PageHeader } from '@/ui/PageHeader';
+import { RichTextView } from '@/ui/RichTextView';
+import { cardCls } from '@/ui/style';
+import { EntityLink } from '@/ui/EntityLink';
 
 type Props = {
   params: Promise<{
@@ -44,5 +47,31 @@ export default async function TrainingProgramPage({ params }: Props) {
     redirect(`/treninkove-programy/${item.id}/${expectedSlug}`);
   }
 
-  return <TrainingProgramDetails initialItem={item} />;
+  return (
+    <>
+      <PageHeader
+        title={item.name}
+        breadcrumbs={[{ title: 'Tréninkové programy', href: '/treninkove-programy' }]}
+      />
+      <RichTextView value={item.description} />
+      {item.cohortsList.map((cohort) => (
+        <div
+          key={cohort.id}
+          className={cardCls({ className: 'group break-inside-avoid pl-8' })}
+        >
+          <h5 className="text-xl underline">
+            <EntityLink type="cohort" entity={cohort} />
+          </h5>
+          <div className="font-bold mb-2">{cohort.location}</div>
+          <RichTextView
+            value={cohort.description.replaceAll('&nbsp;', ' ').replaceAll('<br /> ', '')}
+          />
+          <div
+            className="absolute rounded-l-lg w-4 border-r border-neutral-6 shadow-xs inset-y-0 left-0"
+            style={{ backgroundColor: cohort.colorRgb }}
+          />
+        </div>
+      ))}
+    </>
+  );
 }

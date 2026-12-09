@@ -2,11 +2,11 @@ import React from 'react';
 import Link from 'next/link';
 import Image from '@/ui/Image';
 import parse, {
-  domToReact,
+  attributesToProps,
   type DOMNode,
+  domToReact,
   type Element,
   type HTMLReactParserOptions,
-  attributesToProps,
 } from 'html-react-parser';
 
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
 }
 
 export function RichTextView({ value, className, style }: Props) {
-  if (!value || !value.trim() || value === '[]') {
+  if (!value?.trim() || value === '[]') {
     return null;
   }
   return (
@@ -42,9 +42,7 @@ const isElement = (domNode: DOMNode): domNode is Element => {
 
 const options: HTMLReactParserOptions = {
   replace: (domNode) => {
-    if (!isElement(domNode)) {
-      return;
-    }
+    if (!isElement(domNode)) return;
 
     if (domNode.name === 'img') {
       const { src, alt, class: className, ...rest } = domNode.attribs;
@@ -59,9 +57,12 @@ const options: HTMLReactParserOptions = {
       };
       return (
         <a href={src} target="_blank" rel="noreferrer">
-          {src?.startsWith('/f/') && !rest.srcset &&
-          Number.isSafeInteger(width) && width > 0 &&
-          Number.isSafeInteger(height) && height > 0 ? (
+          {src?.startsWith('/f/') &&
+          !rest.srcset &&
+          Number.isSafeInteger(width) &&
+          width > 0 &&
+          Number.isSafeInteger(height) &&
+          height > 0 ? (
             <Image {...props} src={src} alt={alt ?? ''} width={width} height={height} />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element -- Preserve external sources, authored srcsets, and images without valid dimensions.
