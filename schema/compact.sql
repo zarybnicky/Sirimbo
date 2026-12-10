@@ -1635,3 +1635,726 @@ CREATE TYPE public.person_federation_candidates_record AS (id int, name text, ag
 CREATE TYPE public.scoreboard_record AS (person_id bigint, cohort_id bigint, lesson_total_score bigint, group_total_score bigint, event_total_score bigint, manual_total_score bigint, total_score bigint, ranking bigint);
 
 CREATE TYPE public.trainer_group_attendance_completion AS (person_id bigint, total_events int, filled_events int, partially_filled_events int, unfilled_events int, filled_ratio double precision, total_attendances int, pending_attendances int);
+
+CREATE FUNCTION app_private.normalize_name(
+  text
+) RETURNS text;
+
+CREATE FUNCTION public.current_tenant_id() RETURNS bigint;
+
+CREATE FUNCTION public.immutable_concat_ws(
+  text,
+  VARIADIC text[]
+) RETURNS text;
+
+CREATE FUNCTION app_private.accessible_event_ids(
+  title_query tsquery DEFAULT CAST(NULL AS tsquery),
+  event_ids bigint[] DEFAULT CAST(NULL AS bigint[])
+) RETURNS SETOF bigint;
+
+CREATE FUNCTION app_private.announcement_status_next(
+  ts timestamp with time zone,
+  scheduled_since timestamp with time zone,
+  scheduled_until timestamp with time zone,
+  current_status public.announcement_status
+) RETURNS public.announcement_status;
+
+CREATE FUNCTION app_private.can_edit_person(
+  p_person_id bigint
+) RETURNS boolean;
+
+CREATE FUNCTION app_private.can_trainer_edit_event(
+  p_event_id bigint
+) RETURNS boolean;
+
+CREATE FUNCTION app_private.cohort_has_accessible_event(
+  p_cohort_id bigint
+) RETURNS boolean;
+
+CREATE FUNCTION app_private.competitor_category_candidates(
+  age_groups text[] DEFAULT CAST(NULL AS text[]),
+  classes text[] DEFAULT CAST(NULL AS text[]),
+  disciplines text[] DEFAULT CAST(NULL AS text[])
+) RETURNS TABLE (
+  competitor_id text,
+  age_group_code text,
+  class text,
+  discipline text,
+  age_matches boolean,
+  class_matches boolean,
+  discipline_matches boolean
+);
+
+CREATE FUNCTION app_private.create_jwt_token(
+  u public.users
+) RETURNS public.jwt_token;
+
+CREATE FUNCTION app_private.create_latest_lesson_payments() RETURNS SETOF public.payment;
+
+CREATE FUNCTION app_private.cron_update_memberships() RETURNS void;
+
+CREATE FUNCTION app_private.current_shared_event_ids() RETURNS bigint[];
+
+CREATE FUNCTION app_private.drop_policies(
+  tbl text
+) RETURNS void;
+
+CREATE FUNCTION app_private.ensure_couple_person_registrations(
+  p_registration_id bigint
+) RETURNS void;
+
+CREATE FUNCTION app_private.event_manager_person_ids(
+  p_event_id bigint
+) RETURNS bigint[];
+
+CREATE FUNCTION app_private.event_share_claims(
+  p_tenant_id bigint,
+  p_share text
+) RETURNS TABLE (
+  instance_ids bigint[]
+);
+
+CREATE FUNCTION app_private.is_system_admin(
+  bigint
+) RETURNS boolean;
+
+CREATE FUNCTION app_private.payment_search_ids(
+  search text
+) RETURNS SETOF bigint;
+
+CREATE FUNCTION app_private.person_membership_candidates(
+  membership_state text
+) RETURNS TABLE (
+  person_id bigint,
+  in_state boolean,
+  cohort_ids bigint[],
+  is_trainer boolean,
+  is_admin boolean
+);
+
+CREATE FUNCTION app_private.queue_announcement_notifications(
+  in_announcement_id bigint
+) RETURNS void;
+
+CREATE FUNCTION app_private.rebuild_tenant_relation(
+  target_tenant_id bigint,
+  target_person_id bigint
+) RETURNS void;
+
+CREATE FUNCTION app_private.reconcile_event_cohort_registrations(
+  p_event_ids bigint[],
+  p_person_ids bigint[] DEFAULT CAST(NULL AS bigint[])
+) RETURNS void;
+
+CREATE FUNCTION app_private.refresh_competition_round_results(
+  p_competition_id bigint
+) RETURNS void;
+
+CREATE FUNCTION app_private.refresh_competitor_activity(
+  competitor_ids text[]
+) RETURNS void;
+
+CREATE FUNCTION app_private.refresh_event_manager_person_ids(
+  p_event_id bigint
+) RETURNS void;
+
+CREATE FUNCTION app_private.refresh_event_series_info(
+  p_series_ids bigint[]
+) RETURNS void;
+
+CREATE FUNCTION app_private.refresh_event_stats(
+  p_event_id bigint
+) RETURNS void;
+
+CREATE FUNCTION app_private.refresh_wdsf_round_dances(
+  p_competition_id bigint
+) RETURNS int;
+
+CREATE FUNCTION app_private.relationship_status_next(
+  ts timestamp with time zone,
+  range tstzrange,
+  current public.relationship_status
+) RETURNS public.relationship_status;
+
+CREATE FUNCTION app_private.resolve_due_payments() RETURNS SETOF public.payment;
+
+CREATE FUNCTION public.current_user_id() RETURNS bigint;
+
+CREATE FUNCTION app_private.set_lesson_request(
+  registration public.event_registration,
+  trainer_id bigint,
+  lesson_count int
+) RETURNS public.event_lesson_request;
+
+CREATE FUNCTION app_private.set_login_claims(
+  jwt public.jwt_token
+) RETURNS void;
+
+CREATE FUNCTION app_private.tg__timestamps() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_account_balances__update() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_aktuality__author() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_aktuality__sync_attachments() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_announcement__after_write() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_announcement__author() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_announcement__status() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_announcement__sync_attachments() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_announcement_audience__after_write() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_cohort_membership__refresh() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_competition_dates__refresh_competitor_activity() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_competitor_activity__refresh() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_couple__names() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_event__delete_payment_on_cancellation() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_event__refresh_manager_person_ids() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_event__refresh_series_info() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_event__validate_parent() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_event_people__refresh() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_event_registration__attendance_timestamps() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_event_registration__refresh_stats_stmt() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_event_registration__sync_lesson_payment() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_event_series__refresh_info() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_event_trainer__refresh_manager_person_ids() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_file__delete() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_payment__fill_accounting_period() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_person__couple_names() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_person_invitation__send() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_relationship__status() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_resolve_age_group() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_security_event__credential() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_security_event__password() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_security_event__range() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_security_event__user_proxy() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_tenant_relation__refresh() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_transaction__effective_date() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_users__encrypt_password() RETURNS trigger;
+
+CREATE FUNCTION app_private.tg_users__trim_login() RETURNS trigger;
+
+CREATE FUNCTION app_private.transaction_search_ids(
+  search text
+) RETURNS SETOF bigint;
+
+CREATE FUNCTION app_private.tstzrange_overlaps_internal(
+  tstzrange,
+  anyrange
+) RETURNS boolean;
+
+CREATE FUNCTION app_private.tstzrange_overlaps(
+  tstzrange,
+  tstzrange
+) RETURNS boolean;
+
+CREATE FUNCTION app_private.visible_announcement_ids() RETURNS SETOF bigint;
+
+CREATE FUNCTION app_private.visible_file_ids() RETURNS SETOF bigint;
+
+CREATE FUNCTION app_private.visible_payment_ids() RETURNS SETOF bigint;
+
+CREATE FUNCTION app_private.visible_person_ids(
+  include_partners boolean DEFAULT false
+) RETURNS SETOF bigint;
+
+CREATE FUNCTION app_private.visible_user_proxy_ids() RETURNS SETOF bigint;
+
+CREATE FUNCTION crawler.next_fetch_at(
+  p_federation text,
+  p_kind text,
+  p_reference_date date,
+  p_fetched_at timestamp with time zone
+) RETURNS timestamp with time zone;
+
+CREATE FUNCTION crawler.recalculate_fetch_times(
+  p_federation text,
+  p_kind text
+) RETURNS int;
+
+CREATE FUNCTION crawler.reserve_request(
+  in_host text,
+  OUT granted boolean,
+  OUT allowed_at timestamp with time zone
+) RETURNS record;
+
+CREATE FUNCTION crawler.store_response(
+  p_frontier_id bigint,
+  p_url text,
+  p_http_status int,
+  p_error text,
+  p_content jsonb,
+  p_fetch_status crawler.fetch_status
+) RETURNS bigint;
+
+CREATE FUNCTION crawler.tg_frontier_reference_date() RETURNS trigger;
+
+CREATE FUNCTION federated.class_rank(
+  class text
+) RETURNS int;
+
+CREATE FUNCTION federated.federation_competitor_facets(
+  federation federated.federation,
+  search text DEFAULT NULL::text,
+  competitor_types federated.competitor_type[] DEFAULT CAST(NULL AS federated.competitor_type[]),
+  age_groups text[] DEFAULT CAST(NULL AS text[]),
+  classes text[] DEFAULT CAST(NULL AS text[]),
+  disciplines text[] DEFAULT CAST(NULL AS text[]),
+  competed_since date DEFAULT NULL::date
+) RETURNS TABLE (
+  facet text,
+  value text,
+  count int
+);
+
+CREATE FUNCTION federated.federation_event_facets(
+  federation federated.federation,
+  include_cancelled boolean DEFAULT true
+) RETURNS federated.federation_event_facets;
+
+CREATE FUNCTION federated.federation_people_facets(
+  federation federated.federation,
+  search text DEFAULT NULL::text,
+  age_groups text[] DEFAULT CAST(NULL AS text[]),
+  genders text[] DEFAULT CAST(NULL AS text[]),
+  nationalities text[] DEFAULT CAST(NULL AS text[])
+) RETURNS TABLE (
+  facet text,
+  value text,
+  count int
+);
+
+CREATE FUNCTION federated.resolve_age_group(
+  source_name text
+) RETURNS text;
+
+CREATE FUNCTION public.access_credential_last_used(
+  c public.access_credential
+) RETURNS timestamp with time zone;
+
+CREATE FUNCTION public.announcement_author_name(
+  a public.announcement
+) RETURNS text;
+
+CREATE FUNCTION public.archive_cohort(
+  cohort_id bigint
+) RETURNS public.cohort;
+
+CREATE FUNCTION public.change_password(
+  new_pass text
+) RETURNS void;
+
+CREATE FUNCTION public.competition_suggestions(
+  event_ids bigint[],
+  since date DEFAULT CURRENT_DATE,
+  until date DEFAULT NULL::date,
+  person_ids bigint[] DEFAULT CAST(NULL AS bigint[]),
+  couple_id bigint DEFAULT CAST(NULL AS bigint),
+  cohort_id bigint DEFAULT CAST(NULL AS bigint),
+  registered_only boolean DEFAULT false,
+  cohort_ids bigint[] DEFAULT CAST(NULL AS bigint[])
+) RETURNS TABLE (
+  competition federated.competition,
+  person public.person,
+  couple public.couple,
+  status text
+);
+
+CREATE FUNCTION public.confirm_membership_application(
+  application_id bigint,
+  is_member boolean DEFAULT true,
+  is_trainer boolean DEFAULT false,
+  is_admin boolean DEFAULT false,
+  join_date timestamp with time zone DEFAULT now(),
+  cohort_ids bigint[] DEFAULT CAST(ARRAY[] AS bigint[])
+) RETURNS public.person;
+
+CREATE FUNCTION public.couple_age_group(
+  c public.couple
+) RETURNS text;
+
+CREATE FUNCTION public.create_credit_transaction_for_person(
+  v_person_id bigint,
+  v_description text,
+  v_amount numeric,
+  v_currency text,
+  v_date timestamp with time zone DEFAULT now()
+) RETURNS public.transaction;
+
+CREATE FUNCTION public.create_event_payment(
+  target_event public.event
+) RETURNS public.payment;
+
+CREATE FUNCTION public.create_missing_cohort_subscription_payments(
+  c public.cohort_subscription
+) RETURNS SETOF public.payment;
+
+CREATE FUNCTION public.create_next_cohort_subscription_payment(
+  c public.cohort_subscription
+) RETURNS SETOF public.payment;
+
+CREATE FUNCTION public.create_person(
+  person_id bigint,
+  INOUT p public.person,
+  is_member boolean,
+  is_trainer boolean,
+  is_admin boolean,
+  send_invitation boolean,
+  join_date timestamp with time zone
+) RETURNS public.person;
+
+CREATE FUNCTION public.current_account_ids() RETURNS SETOF bigint;
+
+CREATE FUNCTION public.current_admin_tenant_ids() RETURNS bigint[];
+
+CREATE FUNCTION public.current_claims() RETURNS jsonb;
+
+CREATE FUNCTION public.current_cohort_ids() RETURNS bigint[];
+
+CREATE FUNCTION public.current_couple_ids() RETURNS bigint[];
+
+CREATE FUNCTION public.current_person_ids() RETURNS bigint[];
+
+CREATE FUNCTION public.event_approx_price(
+  v_instance public.event
+) RETURNS TABLE (
+  amount numeric,
+  currency text
+);
+
+CREATE FUNCTION public.event_conflicts(
+  start_range timestamp with time zone,
+  end_range timestamp with time zone,
+  condition public.event_search_condition DEFAULT CAST(NULL AS public.event_search_condition)
+) RETURNS SETOF public.event_conflict;
+
+CREATE FUNCTION public.event_facets(
+  start_range timestamp with time zone,
+  end_range timestamp with time zone,
+  condition public.event_search_condition DEFAULT CAST(NULL AS public.event_search_condition)
+) RETURNS TABLE (
+  facet text,
+  value text,
+  count int
+);
+
+CREATE FUNCTION public.event_registration_info(
+  e public.event
+) RETURNS public.event_registration_info;
+
+CREATE FUNCTION public.event_registration_last_attended(
+  reg public.event_registration
+) RETURNS timestamp with time zone;
+
+CREATE FUNCTION public.event_share_token(
+  i public.event
+) RETURNS text;
+
+CREATE FUNCTION public.event_trainer_lessons_remaining(
+  e public.event_trainer
+) RETURNS int;
+
+CREATE FUNCTION public.federation_person_candidates(
+  first_name text,
+  last_name text,
+  federation text,
+  gender public.gender_type DEFAULT CAST(NULL AS public.gender_type),
+  birth_date date DEFAULT NULL::date,
+  "limit" int DEFAULT 10,
+  threshold real DEFAULT 0.4
+) RETURNS SETOF public.person_federation_candidates_record;
+
+CREATE FUNCTION public.get_current_tenant() RETURNS public.tenant;
+
+CREATE FUNCTION public.get_current_user(
+  version_id text DEFAULT NULL::text
+) RETURNS public.users;
+
+CREATE FUNCTION public.global_search(
+  search text,
+  "limit" int DEFAULT 20,
+  scope text[] DEFAULT CAST(NULL AS text[])
+) RETURNS SETOF public.global_search_result;
+
+CREATE FUNCTION public.invitation_info(
+  token uuid
+) RETURNS text;
+
+CREATE FUNCTION public.invitation_name(
+  token uuid
+) RETURNS text;
+
+CREATE FUNCTION public.log_in_as(
+  id bigint
+) RETURNS public.login_result;
+
+CREATE FUNCTION public.login(
+  login text,
+  passwd text
+) RETURNS public.login_result;
+
+CREATE FUNCTION public.move_event(
+  id bigint,
+  since timestamp with time zone,
+  until timestamp with time zone,
+  trainer_person_id bigint DEFAULT CAST(NULL AS bigint),
+  location_id bigint DEFAULT CAST(NULL AS bigint),
+  location_text text DEFAULT NULL::text
+) RETURNS public.event;
+
+CREATE FUNCTION public.my_tenants_array() RETURNS bigint[];
+
+CREATE FUNCTION public.otp_login(
+  token uuid
+) RETURNS public.login_result;
+
+CREATE FUNCTION public.payment_debtor_price(
+  p public.payment_debtor,
+  OUT amount numeric,
+  OUT currency text
+) RETURNS record;
+
+CREATE FUNCTION public.payment_facets(
+  only_status public.payment_status DEFAULT CAST(NULL AS public.payment_status),
+  only_kind public.payment_kind DEFAULT CAST(NULL AS public.payment_kind),
+  person_ids bigint[] DEFAULT CAST(NULL AS bigint[]),
+  search text DEFAULT NULL::text
+) RETURNS TABLE (
+  facet text,
+  value text,
+  count int,
+  label text
+);
+
+CREATE FUNCTION public.person_account(
+  p_id bigint,
+  in_currency text,
+  OUT acc public.account
+) RETURNS public.account;
+
+CREATE FUNCTION public.person_age_group(
+  p public.person
+) RETURNS text;
+
+CREATE FUNCTION public.person_birthday(
+  p public.person,
+  since date DEFAULT CURRENT_DATE
+) RETURNS date;
+
+CREATE FUNCTION public.person_facets(
+  membership_states text[] DEFAULT ARRAY['current'::text],
+  in_cohorts bigint[] DEFAULT CAST(NULL AS bigint[]),
+  is_trainer boolean DEFAULT CAST(NULL AS boolean),
+  is_admin boolean DEFAULT CAST(NULL AS boolean)
+) RETURNS TABLE (
+  facet text,
+  value text,
+  count int
+);
+
+CREATE FUNCTION public.person_federation_candidates(
+  in_person public.person,
+  federation text,
+  "limit" int DEFAULT 10,
+  threshold real DEFAULT 0.4
+) RETURNS SETOF public.person_federation_candidates_record;
+
+CREATE FUNCTION public.refresh_jwt() RETURNS public.jwt_token;
+
+CREATE FUNCTION public.register_using_invitation(
+  email text,
+  passwd text,
+  token uuid,
+  login text DEFAULT NULL::text
+) RETURNS public.login_result;
+
+CREATE FUNCTION public.register_without_invitation(
+  email text,
+  passwd text
+) RETURNS public.login_result;
+
+CREATE FUNCTION public.reject_membership_application(
+  application_id bigint
+) RETURNS public.membership_application;
+
+CREATE FUNCTION public.resend_person_invitation(
+  invitation_id bigint
+) RETURNS void;
+
+CREATE FUNCTION public.reset_password(
+  email varchar
+) RETURNS void;
+
+CREATE FUNCTION public.resolve_payment_with_credit(
+  p public.payment
+) RETURNS public.payment;
+
+CREATE FUNCTION public.save_events(
+  details public.event_details_input,
+  events public.event_input[],
+  trainers public.event_trainer_input[] DEFAULT CAST('{}' AS public.event_trainer_input[]),
+  cohort_ids bigint[] DEFAULT CAST('{}' AS bigint[]),
+  series public.event_series_input DEFAULT CAST(NULL AS public.event_series_input)
+) RETURNS SETOF public.event;
+
+CREATE FUNCTION public.save_payment_group(
+  group_id bigint,
+  payments public.payment_group_item[]
+) RETURNS SETOF public.payment;
+
+CREATE FUNCTION public.scoreboard_entries(
+  since date,
+  until date,
+  cohort_id bigint DEFAULT CAST(NULL AS bigint)
+) RETURNS SETOF public.scoreboard_record;
+
+CREATE FUNCTION public.set_event_registration(
+  event_id bigint,
+  person_id bigint,
+  couple_id bigint,
+  is_registered boolean,
+  note text DEFAULT NULL::text,
+  lesson_trainer_ids bigint[] DEFAULT CAST(NULL AS bigint[]),
+  lesson_counts int[] DEFAULT CAST(NULL AS int[]),
+  person public.event_registration_person_input DEFAULT CAST(NULL AS public.event_registration_person_input)
+) RETURNS public.event_registration;
+
+CREATE FUNCTION public.set_event_sharing(
+  id bigint,
+  p_enabled boolean
+) RETURNS text;
+
+CREATE FUNCTION public.set_lesson_request(
+  registration_id bigint,
+  trainer_id bigint,
+  lesson_count int
+) RETURNS public.event_lesson_request;
+
+CREATE FUNCTION public.submit_form(
+  type text,
+  data jsonb,
+  url text
+) RETURNS void;
+
+CREATE FUNCTION public.suggested_competition_matches(
+  since date,
+  until date DEFAULT NULL::date,
+  person_ids bigint[] DEFAULT CAST(NULL AS bigint[]),
+  couple_id bigint DEFAULT CAST(NULL AS bigint),
+  cohort_id bigint DEFAULT CAST(NULL AS bigint),
+  event_ids bigint[] DEFAULT CAST(NULL AS bigint[]),
+  registered_only boolean DEFAULT false,
+  cohort_ids bigint[] DEFAULT CAST(NULL AS bigint[])
+) RETURNS TABLE (
+  competition_id bigint,
+  competitor_id text,
+  local_person_id bigint,
+  local_couple_id bigint,
+  status text
+);
+
+CREATE FUNCTION public.sync_cohort_memberships(
+  person_id bigint,
+  cohort_ids bigint[]
+) RETURNS void;
+
+CREATE FUNCTION public.system_admin_update_tenant(
+  tenant_id bigint,
+  name text DEFAULT NULL::text,
+  description text DEFAULT NULL::text,
+  bank_account text DEFAULT NULL::text,
+  origins text[] DEFAULT CAST(NULL AS text[]),
+  address public.address_domain DEFAULT CAST(NULL AS public.address_type),
+  cz_ico text DEFAULT NULL::text,
+  cz_dic text DEFAULT NULL::text,
+  settings jsonb DEFAULT NULL::jsonb
+) RETURNS public.tenant;
+
+CREATE FUNCTION public.tenant_account(
+  in_currency text,
+  OUT acc public.account
+) RETURNS public.account;
+
+CREATE FUNCTION public.trainer_group_attendance_completion(
+  since timestamp with time zone DEFAULT CAST(NULL AS timestamp with time zone),
+  until timestamp with time zone DEFAULT CAST(NULL AS timestamp with time zone)
+) RETURNS SETOF public.trainer_group_attendance_completion;
+
+CREATE FUNCTION public.transaction_facets(
+  since timestamp with time zone DEFAULT CAST(NULL AS timestamp with time zone),
+  until timestamp with time zone DEFAULT CAST(NULL AS timestamp with time zone),
+  sources public.transaction_source[] DEFAULT CAST(NULL AS public.transaction_source[]),
+  account_ids bigint[] DEFAULT CAST(NULL AS bigint[]),
+  search text DEFAULT NULL::text
+) RETURNS TABLE (
+  facet text,
+  value text,
+  count int
+);
+
+CREATE FUNCTION public.update_attendance(
+  eir_id bigint,
+  status public.attendance_type,
+  note text
+) RETURNS public.event_registration;
+
+CREATE FUNCTION public.update_tenant_settings_key(
+  path text[],
+  new_value jsonb
+) RETURNS public.tenant_settings;
+
+CREATE FUNCTION public.upsert_announcement(
+  info public.announcement_type_input,
+  audiences public.announcement_audience_type_input[] DEFAULT CAST(NULL AS public.announcement_audience_type_input[]),
+  attachments bigint[] DEFAULT CAST(NULL AS bigint[])
+) RETURNS public.announcement;
+
+CREATE FUNCTION public.upsert_article(
+  info public.article_type_input,
+  attachments bigint[] DEFAULT CAST(NULL AS bigint[])
+) RETURNS public.aktuality;
+
+CREATE FUNCTION public.upsert_location(
+  details public.location_details_input,
+  image_ids bigint[] DEFAULT CAST(NULL AS bigint[]),
+  cover_image_id bigint DEFAULT CAST(NULL AS bigint)
+) RETURNS public.location;
+
+CREATE FUNCTION public.users_claims(
+  u public.users
+) RETURNS jsonb;
+
+CREATE FUNCTION public.verify_function(
+  f regproc,
+  relid regclass DEFAULT 0
+) RETURNS void;

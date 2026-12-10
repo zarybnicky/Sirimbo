@@ -37,10 +37,11 @@ const strip = <T extends Record<string, any>, K extends keyof T>(o: T, ...ks: K[
 
   const typeNodes: Node[] = [];
   const creates: CreateStmt[] = [];
+  const functions: Node[] = [];
   const extraByTable = new Map<string, Constraint[]>();
   const identityByTableCol = new Map<string, Map<string, Constraint[]>>();
 
-  // 1) collect: types/domains + CREATE TABLE + ALTER TABLE ADD CONSTRAINT
+  // 1) collect types, tables, table constraints, and function signatures
   for (const raw of stmts) {
     const stmt = raw.stmt;
     if (!stmt) continue;
@@ -57,6 +58,13 @@ const strip = <T extends Record<string, any>, K extends keyof T>(o: T, ...ks: K[
 
     if ('CreateStmt' in stmt) {
       creates.push(stmt.CreateStmt);
+      continue;
+    }
+
+    if ('CreateFunctionStmt' in stmt && !stmt.CreateFunctionStmt.is_procedure) {
+      functions.push({
+        CreateFunctionStmt: strip(stmt.CreateFunctionStmt, 'options', 'sql_body'),
+      });
       continue;
     }
 
@@ -278,9 +286,8 @@ const strip = <T extends Record<string, any>, K extends keyof T>(o: T, ...ks: K[
   // 4) interleave types (just before first use)
   const typeByFull = new Map<string, Node>();
   const shortToFull = new Map<string, string | null>();
-  const unkeyedTypes: Node[] = [];
 
-  const fullTypeNameOf = (stmt: Node): string | undefined => {
+  const fullTypeNameOf = (stmt: Node): string => {
     if ('CreateEnumStmt' in stmt)
       return identList(stmt.CreateEnumStmt.typeName || []).join('.');
     if ('CreateDomainStmt' in stmt)
@@ -288,15 +295,11 @@ const strip = <T extends Record<string, any>, K extends keyof T>(o: T, ...ks: K[
     if ('CreateRangeStmt' in stmt)
       return identList(stmt.CreateRangeStmt.typeName || []).join('.');
     if ('CompositeTypeStmt' in stmt) return qname(stmt.CompositeTypeStmt.typevar!);
-    return undefined;
+    throw new Error(`Unknown node type ${Object.keys(stmt).join(',')}`);
   };
 
   for (const s of typeNodes) {
     const full = fullTypeNameOf(s);
-    if (!full) {
-      unkeyedTypes.push(s);
-      continue;
-    }
     typeByFull.set(full, s);
 
     const short = full.split('.').at(-1)!;
@@ -378,7 +381,7 @@ const strip = <T extends Record<string, any>, K extends keyof T>(o: T, ...ks: K[
   }
 
   for (const t of [...typeByFull.keys()]) emitType(t);
-  outNodes.push(...unkeyedTypes);
+  outNodes.push(...functions);
 
   // stmt_len: 1, so that deparse emits semicolons between statements
   const outSql = await deparse({
