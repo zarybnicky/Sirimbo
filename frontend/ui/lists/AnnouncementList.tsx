@@ -114,7 +114,7 @@ function AnnouncementListPages(props: AnnouncementListPagesProps) {
   }, []);
 
   return (
-    <div className="grow h-full overflow-y-auto scrollbar">
+    <div className="grow h-full overflow-y-auto scrollbar max-md:pb-8">
       {pages.map((cursor, index) => (
         <AnnouncementListPage
           {...props}

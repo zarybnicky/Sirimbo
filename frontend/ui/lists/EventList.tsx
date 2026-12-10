@@ -107,7 +107,7 @@ export function EventList() {
         />
       </div>
 
-      <div className="grow h-full overflow-y-auto scrollbar">
+      <div className="grow h-full overflow-y-auto scrollbar max-md:pb-8">
         <EventListPage search={search} />
       </div>
     </div>

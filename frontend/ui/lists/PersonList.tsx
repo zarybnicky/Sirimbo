@@ -71,7 +71,7 @@ export function PersonList() {
         />
       </div>
 
-      <div className="grow h-full overflow-y-auto scrollbar">
+      <div className="grow h-full overflow-y-auto scrollbar max-md:pb-8">
         <FormError error={error} />
         {people.map((item) => (
           <ListItem

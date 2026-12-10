@@ -65,7 +65,7 @@ export function CoupleList() {
         />
       </div>
 
-      <div className="grow h-full overflow-y-auto scrollbar">
+      <div className="grow h-full overflow-y-auto scrollbar max-sm:pb-8">
         {fuzzy.map((item) => (
           <ListItem
             key={item.id}

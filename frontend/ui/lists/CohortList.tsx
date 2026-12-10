@@ -90,7 +90,7 @@ export function CohortList() {
         />
       </div>
 
-      <div className="grow h-full overflow-y-auto scrollbar">
+      <div className="grow h-full overflow-y-auto scrollbar max-md:pb-8">
         {fuzzy.map((item) => (
           <ListItem
             key={item.id}
