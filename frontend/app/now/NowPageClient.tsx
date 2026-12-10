@@ -1,7 +1,6 @@
 'use client';
 
 import { formatDisciplines } from '@/lib/disciplines';
-import { DotSeparated } from '@/ui/DotSeparated';
 import { RadioGroup } from '@/ui/fields/RadioGroupField.tsx';
 import { EventListDocument, type EventListQuery } from '@/graphql/Event';
 import { compareText } from '@/lib/compare';
@@ -122,123 +121,86 @@ export default function NowPage() {
   );
 
   return (
-    <div className="min-h-screen bg-accent-1 text-accent-12">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-6 py-10 lg:px-10">
-        <header className="flex flex-col items-start gap-1 border-b border-accent-6 pb-6">
-          <h1 className="text-4xl font-bold tracking-tight text-accent-12">
-            Právě probíhá
-          </h1>
-          <RadioGroup
-            name="now-grouping"
-            value={grouping}
-            options={groupingOptions}
-            onValueChange={(x) => setGrouping(x as GroupingMode)}
-          />
-        </header>
+    <>
+      <header className="flex justify-between items-baseline gap-1 mb-4">
+        <h1 className="text-3xl font-semibold tracking-tight">Právě probíhá</h1>
+        <RadioGroup
+          name="now-grouping"
+          value={grouping}
+          options={groupingOptions}
+          onValueChange={(x) => setGrouping(x as GroupingMode)}
+        />
+      </header>
 
-        {error ? (
-          <div className="flex min-h-[50vh] items-center justify-center text-accent-9">
-            Nepodařilo se načíst data. Zkuste stránku obnovit.
-          </div>
-        ) : fetching && !data ? (
-          <div className="flex min-h-[50vh] items-center justify-center text-accent-9">
-            Načítám…
-          </div>
-        ) : buckets.length === 0 ? (
-          <div className="flex min-h-[50vh] items-center justify-center text-center text-accent-11">
-            <p className="text-2xl font-semibold text-accent-12">Právě nic neprobíhá</p>
-          </div>
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-2">
-            {buckets.map((bucket) => (
-              <section
-                key={bucket.key}
-                className="flex flex-col gap-3 rounded-3xl border border-accent-6 bg-accent-2 p-5 shadow-xl shadow-black/30 backdrop-blur-sm"
-              >
-                <div className="flex items-baseline justify-between gap-4 border-b border-accent-6 pb-2">
-                  <h2 className="text-2xl font-semibold text-accent-12">
-                    {bucket.label}
-                  </h2>
-                  {bucket.current.length > 0 && (
-                    <span className="rounded-full bg-accent-3 px-3 py-1 text-sm font-medium text-accent-11">
-                      Probíhá
-                    </span>
+      {error ? (
+        <div>Nepodařilo se načíst data. Zkuste stránku obnovit.</div>
+      ) : fetching && !data ? (
+        <div>Načítám…</div>
+      ) : buckets.length === 0 ? (
+        <div>Žádné události během dalších dvou dní</div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {buckets.map((bucket) => (
+            <section key={bucket.key} className="flex flex-col gap-2">
+              <h2 className="text-2xl font-semibold">{bucket.label}</h2>
+
+              {bucket.current.length > 0 && (
+                <h4 className="text-sm font-medium uppercase tracking-wide text-neutral-9 border-b border-accent-6 pb-2">
+                  Probíhá
+                </h4>
+              )}
+              {bucket.current.map(({ since, until, event }) => (
+                <article key={event.id} className="border border-accent-7">
+                  <p className="mt-2 text-lg text-accent-10">
+                    {shortTimeFormatter.formatRange(since, until)}
+                  </p>
+                  <p className="text-sm uppercase tracking-wide text-accent-11">
+                    {[formatEventType(event.type), formatDisciplines(event.disciplines)]
+                      .filter(Boolean)
+                      .join(' ')}
+                  </p>
+                  <h3 className="mt-1 text-2xl font-semibold text-accent-12">
+                    {formatEventName(event)}
+                  </h3>
+                  {grouping === 'location' && event.eventTrainersList.length > 0 && (
+                    <p className="mt-2 text-sm text-accent-9">
+                      {event.eventTrainersList
+                        .flatMap((x) => x.person?.name ?? [])
+                        .join(', ')}
+                    </p>
                   )}
-                </div>
+                </article>
+              ))}
 
-                {bucket.current.length > 0 && (
-                  <div className="flex flex-col gap-3">
-                    {bucket.current.map(({ since, until, event }) => (
-                      <article
-                        key={event.id}
-                        className="rounded-2xl border border-accent-7 bg-accent-3/40 p-4 shadow-inner"
-                      >
-                        <p className="mt-2 text-lg text-accent-10">
-                          {shortTimeFormatter.formatRange(since, until)}
-                        </p>
-                        <p className="text-sm uppercase tracking-wide text-accent-11">
-                          {[
-                            formatEventType(event.type),
-                            formatDisciplines(event.disciplines),
-                          ]
-                            .filter(Boolean)
-                            .join(' ')}
-                        </p>
-                        <h3 className="mt-1 text-2xl font-semibold text-accent-12">
-                          {formatEventName(event)}
-                        </h3>
-                        {grouping === 'location' &&
-                          event.eventTrainersList.length > 0 && (
-                            <p className="mt-2 text-sm text-accent-9">
-                              {event.eventTrainersList
-                                .flatMap((x) => x.person?.name ?? [])
-                                .join(', ')}
-                            </p>
-                          )}
-                      </article>
-                    ))}
-                  </div>
-                )}
-
-                {bucket.upcoming.length > 0 && (
-                  <div className="rounded-2xl border border-accent-6 bg-accent-1 p-4  flex flex-col gap-3">
-                    <h4 className="text-sm font-medium uppercase tracking-wide text-neutral-9">
-                      Nadcházející
-                    </h4>
-                    {bucket.upcoming.map(({ since, until, event }) => (
-                      <article
-                        key={event.id}
-                        className="rounded-lg border border-accent-6 bg-accent-2/60 p-1"
-                      >
-                        <p className="text-sm uppercase tracking-wide text-accent-11">
-                          {[
-                            formatEventType(event.type),
-                            formatDisciplines(event.disciplines),
-                          ]
-                            .filter(Boolean)
-                            .join(' ')}
-                        </p>
-                        <DotSeparated className="text-sm text-neutral-9">
-                          {shortTimeFormatter.formatRange(since, until)}
-                          {formatStartsIn(reference, since)}
-                        </DotSeparated>
-                        {grouping === 'location' &&
-                          event.eventTrainersList.length > 0 && (
-                            <p className="text-xs text-neutral-9">
-                              {event.eventTrainersList
-                                .flatMap((x) => x.person?.name ?? [])
-                                .join(', ')}
-                            </p>
-                          )}
-                      </article>
-                    ))}
-                  </div>
-                )}
-              </section>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+              {bucket.upcoming.length > 0 && (
+                <h4 className="text-sm font-medium uppercase tracking-wide text-neutral-9 border-b border-accent-6 pb-2">
+                  Nadcházející
+                </h4>
+              )}
+              {bucket.upcoming.map(({ since, until, event }) => (
+                <article key={event.id}>
+                  <p className="text-sm uppercase tracking-wide text-accent-11">
+                    {[formatEventType(event.type), formatDisciplines(event.disciplines)]
+                      .filter(Boolean)
+                      .join(' ')}
+                  </p>
+                  <span className="text-sm text-neutral-9">
+                    {shortTimeFormatter.formatRange(since, until)} (
+                    {formatStartsIn(reference, since)})
+                  </span>
+                  {grouping === 'location' && event.eventTrainersList.length > 0 && (
+                    <p className="text-xs text-neutral-9">
+                      {event.eventTrainersList
+                        .flatMap((x) => x.person?.name ?? [])
+                        .join(', ')}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </section>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
