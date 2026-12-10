@@ -18,7 +18,7 @@ import { geoRobinson } from 'd3-geo-projection';
 import type { FederationMapEventFragment } from '@/graphql/Federation';
 import { FormError } from '@/ui/form';
 import { SelectField } from '@/ui/fields/select';
-import { formatDateOnly, monthNameFormatter } from '@/ui/format';
+import { formatDateOnlyRange, monthNameFormatter } from '@/ui/format';
 import { Popover, PopoverAnchor, PopoverContent } from '@/ui/popover';
 
 export const eventMonths = Array.from({ length: 12 }, (_, month) =>
@@ -52,7 +52,7 @@ const europe = {
   ],
 };
 
-export default function EventMap({
+export function EventMap({
   events,
   view: selectedView,
   onViewChange,
@@ -288,10 +288,7 @@ export default function EventMap({
                     href={`/federated/${event.federation}/${event.externalId}`}
                     prefetch={false}
                   >
-                    {formatDateOnly(event.startDate)}
-                    {event.endDate && event.endDate !== event.startDate && (
-                      <> – {formatDateOnly(event.endDate)}</>
-                    )}
+                    {formatDateOnlyRange(event.startDate, event.endDate)}
                     {event.name && event.name !== active.label && (
                       <span className="block">{event.name}</span>
                     )}

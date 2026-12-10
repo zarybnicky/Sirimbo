@@ -74,34 +74,6 @@ function DateContentRow({
       },
     });
 
-    /* FIXME: selector.addEventListener('dragOverFromOutside', ({ detail: point }) => {
-     *   const bounds = getBoundsForNode(containerRef.current!)
-     *   const event = dragFromOutsideItem?.()
-     *   setSegment((segment) => {
-     *     if (!event || !pointInBox(bounds, point)) {
-     *       return null;
-     *     }
-     *     const date = slotMetrics.getDateForSlot(getSlotAtX(bounds, point.x, slotMetrics.slots))
-     *     const start = merge(date, event.start)
-     *     const end = addMilliseconds(start, Math.abs(+event.end - +start))
-     *     const newSegment = eventSegments({ ...event, end, start, __isPreview: true }, slotMetrics.range)
-     *     if (segment && segment.span === newSegment.span && segment.left === newSegment.left && segment.right === newSegment.right) {
-     *       return segment;
-     *     }
-     *     return newSegment;
-     *   })
-     * }) */
-
-    /* FIXME: selector.addEventListener('dropFromOutside', ({ detail: point }) => {
-     *   const bounds = getBoundsForNode(containerRef.current!)
-     *   if (pointInBox(bounds, point)) {
-     *     const start = slotMetrics.getDateForSlot(getSlotAtX(bounds, point.x, slotMetrics.slots))
-     *     const end = addDays(start, 1)
-     *     onDropFromOutside?.({ start, end }) * /
-     *   }
-     *   setIsDragging(false);
-     * }) */
-
     selector.addEventListener('selecting', ({ detail: point }) => {
       const { action, event, direction } = store.get(dragSubjectAtom) || {};
       const bounds = getBoundsForNode(containerRef.current!);
@@ -110,14 +82,10 @@ function DateContentRow({
       );
 
       setSegment((segment) => {
-        if (!event) {
-          return null;
-        }
+        if (!event) return null;
         let { start, end } = event;
         if (action === 'move') {
-          if (!pointInBox(bounds, point)) {
-            return null;
-          }
+          if (!pointInBox(bounds, point)) return null;
           start = merge(date, event.start);
           end = addMilliseconds(start, Math.abs(+event.end - +event.start));
         }
@@ -126,9 +94,7 @@ function DateContentRow({
 
           if (direction === 'RIGHT') {
             if (cursorInRow) {
-              if (slotMetrics.last <= start) {
-                return null;
-              }
+              if (slotMetrics.last <= start) return null;
               end = +startOfDay(end) === +end ? addDays(date, 1) : date;
             } else if (
               (start >= slotMetrics.first && start < slotMetrics.last) ||
@@ -166,15 +132,11 @@ function DateContentRow({
           { ...event, end, start, __isPreview: true },
           slotMetrics.range,
         );
-        if (
-          segment &&
-          segment.span === newSegment.span &&
+        return segment?.span === newSegment.span &&
           segment.left === newSegment.left &&
           segment.right === newSegment.right
-        ) {
-          return segment;
-        }
-        return newSegment;
+          ? segment
+          : newSegment;
       });
     });
 

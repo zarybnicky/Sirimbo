@@ -3,7 +3,7 @@ import { ComboboxButton } from '@/ui/fields/Combobox';
 import { TextInput } from '@/ui/fields/text';
 import { useAuth } from '@/lib/auth';
 import { AnnouncementsDocument, type AnnouncementStatus } from '@/graphql/Announcement';
-import { numericDateWithYearFormatter, numericFullFormatter } from '@/ui/format';
+import { formatDateOnly, numericFullFormatter } from '@/ui/format';
 import { AnnouncementAudienceBadges, STATUS_LABEL } from '@/ui/AnnouncementShared';
 import { buttonCls } from '@/ui/style';
 import { SubmitButton } from '@/ui/submit';
@@ -173,7 +173,7 @@ function AnnouncementListPage({
                   dateTime={item.createdAt}
                   title={numericFullFormatter.format(new Date(item.createdAt))}
                 >
-                  {numericDateWithYearFormatter.format(new Date(item.createdAt))}
+                  {formatDateOnly(item.createdAt)}
                 </time>
                 {item.updatedAt !== null && (
                   <time

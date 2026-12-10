@@ -99,17 +99,14 @@ export function RefetchPolicyEditor({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            !create &&
-              'whitespace-nowrap underline decoration-dotted underline-offset-2 hover:text-accent-11',
-            className,
-          )}
-        >
-          {children}
-        </button>
+      <PopoverTrigger
+        className={cn(
+          !create &&
+            'whitespace-nowrap underline decoration-dotted underline-offset-2 hover:text-accent-11',
+          className,
+        )}
+      >
+        {children}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 text-sm">
         <RefetchPolicyForm

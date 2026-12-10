@@ -142,7 +142,7 @@ export function CreatePersonDialog({
 
   const personId = useWatch({ control, name: 'personId' });
   const linkDefaults = personId ? people?.find((x) => x.id === personId) : defaults;
-  const selectedCohortCount = useWatch({ control, name: 'cohortIds' })?.length ?? 0;
+  const cohortIds = useWatch({ control, name: 'cohortIds' });
   const [cohortPickerOpen, setCohortPickerOpen] = React.useState(false);
   const initializedPersonId = React.useRef<typeof personId>(undefined);
   React.useEffect(() => {
@@ -169,8 +169,6 @@ export function CreatePersonDialog({
       setValue('websiteUrl', person.websiteUrl || null);
       setValue('sendInvitation', false);
       setValue('cohortIds', person.cohortIds);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setCohortPickerOpen(person.cohortIds.length > 0);
       void trigger();
     }
   }, [personId, people, setValue, trigger]);
@@ -198,9 +196,8 @@ export function CreatePersonDialog({
       });
       // eslint-disable-next-line react-hooks/set-state-in-effect -- Reset both the form and its related state.
       setLinksExpanded(false);
-      setCohortPickerOpen(false);
     }
-  }, [open, reset, defaults, setCohortPickerOpen]);
+  }, [open, reset, defaults]);
 
   const onSubmit = async (data: z.infer<typeof Form>) => {
     const {
@@ -406,35 +403,32 @@ export function CreatePersonDialog({
                     name="sendInvitation"
                     label="Poslat pozvánku na e-mail"
                   />
+                  <DateField
+                    control={control}
+                    name="joinDate"
+                    label="Datum vstupu do klubu"
+                  />
                 </div>
 
-                <DateField
-                  control={control}
-                  name="joinDate"
-                  label="Datum vstupu do klubu"
-                />
                 <Collapsible.Root
                   open={cohortPickerOpen}
                   onOpenChange={setCohortPickerOpen}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <FieldLabel htmlFor="cohortIds">Tréninkové skupiny</FieldLabel>
-                    <Collapsible.Trigger asChild>
-                      <button
-                        type="button"
-                        className={`${buttonCls({ size: 'xs', variant: 'outline' })} gap-1`}
-                      >
-                        <span>
-                          {cohortPickerOpen
-                            ? 'Skrýt'
-                            : selectedCohortCount > 0
-                              ? `Vybráno ${selectedCohortCount}`
-                              : 'Zobrazit'}
-                        </span>
-                        <ChevronDown
-                          className={`transition-transform ${cohortPickerOpen ? 'rotate-180' : ''}`}
-                        />
-                      </button>
+                    <Collapsible.Trigger
+                      className={buttonCls({
+                        size: 'xs',
+                        variant: 'outline',
+                        className: 'gap-1 [&[data-state=open]>svg]:rotate-180',
+                      })}
+                    >
+                      <span>
+                        {cohortIds?.length
+                          ? `Vybráno ${cohortIds?.length}`
+                          : 'Žádné tréninkové skupiny'}
+                      </span>
+                      <ChevronDown className="transition-transform" />
                     </Collapsible.Trigger>
                   </div>
                   <Collapsible.Content
@@ -453,7 +447,6 @@ export function CreatePersonDialog({
 
               <div className="col-span-2">
                 <SubmitButton
-                  className="w-full"
                   control={control}
                   disabled={open === 'existing' && !personId}
                 >

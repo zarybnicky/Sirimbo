@@ -79,24 +79,21 @@ export function PersonActivityBadges({
 
         return (
           <Popover key={key}>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className={cn(
-                  'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs hover:bg-neutral-4 focus-visible:outline-2 focus-visible:outline-accent-9',
-                  !value && 'opacity-80 line-through',
-                  ageDays === null
-                    ? 'bg-neutral-3 text-neutral-11'
-                    : recent
-                      ? 'bg-green-3 text-green-11'
-                      : middle
-                        ? 'bg-warning-11/10 text-warning-11'
-                        : 'bg-danger-3 text-danger-11',
-                )}
-              >
-                <span aria-hidden className="size-1.5 rounded-full bg-current" />
-                {label}
-              </button>
+            <PopoverTrigger
+              className={cn(
+                'inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs hover:bg-neutral-4 focus-visible:outline-2 focus-visible:outline-accent-9',
+                !value && 'opacity-80 line-through',
+                ageDays === null
+                  ? 'bg-neutral-3 text-neutral-11'
+                  : recent
+                    ? 'bg-green-3 text-green-11'
+                    : middle
+                      ? 'bg-warning-11/10 text-warning-11'
+                      : 'bg-danger-3 text-danger-11',
+              )}
+            >
+              <span aria-hidden className="size-1.5 rounded-full bg-current" />
+              {label}
             </PopoverTrigger>
             <PopoverContent className="max-w-80 text-sm" side="top" align="start">
               <p className="pr-6 font-semibold">{label}</p>

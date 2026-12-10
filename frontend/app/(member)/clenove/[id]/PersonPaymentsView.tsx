@@ -9,9 +9,9 @@ import { keyIsNonNull } from '@/lib/truthyFilter';
 import { ActionGroup } from '@/ui/ActionGroup';
 import {
   describePosting,
+  formatDateOnly,
   fullDateFormatter,
   moneyFormatter,
-  numericDateWithYearFormatter,
 } from '@/ui/format';
 import { QRPayment } from '@/ui/QRPayment';
 import { buttonCls } from '@/ui/style';
@@ -193,9 +193,7 @@ function AccountPaymentsTable({
             </td>
           )}
           <td className="whitespace-nowrap font-medium text-neutral-12">
-            <time dateTime={transaction.effectiveDate}>
-              {numericDateWithYearFormatter.format(new Date(transaction.effectiveDate))}
-            </time>
+            {formatDateOnly(transaction.effectiveDate)}
           </td>
           <td className="text-neutral-12">
             {transaction.payment ? (

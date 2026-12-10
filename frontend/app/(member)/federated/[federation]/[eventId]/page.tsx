@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import { Layout } from '@/ui/Layout';
 import { PageHeader } from '@/ui/PageHeader';
-import { formatDateOnly } from '@/ui/format';
+import { formatDateOnlyRange } from '@/ui/format';
 import { getRequestContext } from '@/lib/server/tenant';
 import { executeGraphql } from '@/lib/server/graphql';
 import { FederationEventDocument } from '@/graphql/Federation';
@@ -27,11 +27,7 @@ const getEvent = cache(async (federation: string, eventId: string) => {
   return {
     event,
     title: event.name || event.externalId,
-    date:
-      formatDateOnly(event.startDate) +
-      (event.endDate && event.endDate !== event.startDate
-        ? ` – ${formatDateOnly(event.endDate)}`
-        : ''),
+    date: formatDateOnlyRange(event.startDate, event.endDate),
   };
 });
 

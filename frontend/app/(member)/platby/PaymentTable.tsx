@@ -8,8 +8,8 @@ import { paymentActions } from '@/lib/actions/payment';
 import { ActionGroup } from '@/ui/ActionGroup';
 import {
   describePosting,
+  formatDateOnly,
   moneyFormatter,
-  numericDateWithYearFormatter,
   paymentStatusLabels,
 } from '@/ui/format';
 import { Table } from '@/ui/Table';
@@ -66,9 +66,7 @@ export function PaymentTable({
                 {paymentStatusLabels[payment.status]}
               </td>
               <td rowSpan={rowSpan} className="whitespace-nowrap text-neutral-11">
-                {payment.dueAt
-                  ? numericDateWithYearFormatter.format(new Date(payment.dueAt))
-                  : ''}
+                {formatDateOnly(payment.dueAt)}
               </td>
               <td>{debtor?.person?.name}</td>
               <td className="whitespace-nowrap text-right">

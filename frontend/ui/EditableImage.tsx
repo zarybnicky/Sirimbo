@@ -7,7 +7,6 @@ import { ImageLibraryDialog, uploadFile } from '@/ui/forms/FilePicker';
 import { FormError } from '@/ui/form';
 import { buttonCls } from '@/ui/style';
 import Image from '@/ui/Image';
-import { cn } from '@/lib/cn';
 import { FolderOpen, ImageIcon, Pencil, Trash2, Upload } from 'lucide-react';
 
 type ImageValue = { id: string; url: string };
@@ -23,16 +22,12 @@ export function EditableImage<Result, Patch extends object>({
   field,
   value,
   editable = false,
-  className = 'max-h-28 max-w-28 sm:max-h-32 sm:max-w-40',
-  sizes = '160px',
 }: {
   mutation: TypedDocumentNode<Result, { id: string; patch: Patch }>;
   id: string;
   field: ImageField<NoInfer<Patch>>;
   value?: ImageValue | null;
   editable?: boolean;
-  className?: string;
-  sizes?: string;
 }) {
   const [{ fetching: saving }, update] = useMutation(mutation);
   const [draft, setDraft] = useState<ImageValue | null>();
@@ -55,17 +50,14 @@ export function EditableImage<Result, Patch extends object>({
     event.preventDefault();
     if (saving || uploading) return;
     setError(undefined);
-    try {
-      const patch = { [field]: draft?.id ?? null } as Patch;
-      const result = await update({ id, patch });
-      if (result.error) throw result.error;
-      setSaved({ id, field, original: value, value: draft ?? null });
-      setDraft(undefined);
-    } catch (error) {
-      setError(
-        error instanceof Error ? error : new Error('Změnu se nepodařilo uložit.'),
-      );
+    const patch = { [field]: draft?.id ?? null } as Patch;
+    const result = await update({ id, patch });
+    if (result.error) {
+      setError(error instanceof Error ? error : new Error('Změnu se nepodařilo uložit'));
+      return;
     }
+    setSaved({ id, field, original: value, value: draft ?? null });
+    setDraft(undefined);
   };
 
   const upload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -90,7 +82,7 @@ export function EditableImage<Result, Patch extends object>({
       onOpenChange={(open) => {
         if (saving || uploading) return;
         setError(undefined);
-        setDraft(open ? image ?? null : undefined);
+        setDraft(open ? (image ?? null) : undefined);
       }}
     >
       <div className="relative w-fit max-w-full shrink-0">
@@ -106,8 +98,8 @@ export function EditableImage<Result, Patch extends object>({
               alt=""
               width={160}
               height={160}
-              sizes={sizes}
-              className={cn('size-auto', className)}
+              sizes="160px"
+              className="size-auto max-h-28 max-w-28 sm:max-h-32 sm:max-w-40"
             />
           </a>
         ) : (
@@ -116,23 +108,14 @@ export function EditableImage<Result, Patch extends object>({
           </div>
         )}
         {editable && (
-          <DialogTrigger.Plain asChild>
-            <button
-              type="button"
-              title="Změnit fotografii"
-              className="absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full bg-neutral-1 text-neutral-12 shadow-md hover:bg-neutral-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-8"
-            >
-              <Pencil className="size-3.5" />
-            </button>
+          <DialogTrigger.Plain className="absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full bg-neutral-1 text-neutral-12 shadow-md hover:bg-neutral-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-8">
+            <Pencil className="size-3.5" />
           </DialogTrigger.Plain>
         )}
       </div>
       <DialogContent className="sm:max-w-md">
         <DialogTitle>Fotografie</DialogTitle>
-        <form
-          className="space-y-4"
-          onSubmit={save}
-        >
+        <form className="space-y-4" onSubmit={save}>
           <div className="relative flex h-64 items-center justify-center">
             {draft ? (
               <Image
@@ -159,13 +142,7 @@ export function EditableImage<Result, Patch extends object>({
               <Upload />
               {uploading ? 'Nahrávám…' : 'Nahrát'}
             </button>
-            <input
-              ref={input}
-              hidden
-              type="file"
-              accept="image/*"
-              onChange={upload}
-            />
+            <input ref={input} hidden type="file" accept="image/*" onChange={upload} />
             <button
               type="button"
               className={buttonCls({ variant: 'outline', size: 'sm' })}
@@ -198,7 +175,9 @@ export function EditableImage<Result, Patch extends object>({
             <button
               type="submit"
               className={buttonCls()}
-              disabled={uploading || saving || (draft?.id ?? null) === (image?.id ?? null)}
+              disabled={
+                uploading || saving || (draft?.id ?? null) === (image?.id ?? null)
+              }
             >
               {saving ? 'Ukládám…' : 'Uložit'}
             </button>
@@ -206,11 +185,7 @@ export function EditableImage<Result, Patch extends object>({
         </form>
 
         {libraryOpen && (
-          <ImageLibraryDialog
-            open
-            onOpenChange={setLibraryOpen}
-            onSelect={setDraft}
-          />
+          <ImageLibraryDialog open onOpenChange={setLibraryOpen} onSelect={setDraft} />
         )}
       </DialogContent>
     </Dialog>

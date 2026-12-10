@@ -18,9 +18,9 @@ import { PageHeader } from '@/ui/PageHeader';
 import { EditableText } from '@/ui/EditableText';
 import { FormError } from '@/ui/form';
 import {
+  formatDateOnlyRange,
   formatEventSeriesType,
   formatEventType,
-  numericDateWithYearFormatter,
   shortTimeFormatter,
 } from '@/ui/format';
 import { EntityLink } from '@/ui/EntityLink';
@@ -214,10 +214,7 @@ function EventRow({
           event.isCancelled && 'text-neutral-10',
         )}
       >
-        {numericDateWithYearFormatter.formatRange(
-          new Date(event.since),
-          new Date(event.until),
-        )}
+        {formatDateOnlyRange(event.since, event.until)}
       </EntityLink>
       <DotSeparated
         className={cn(

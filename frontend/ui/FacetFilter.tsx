@@ -54,7 +54,7 @@ export function FacetFilter<Value extends string>({
       <Popover.Trigger
         disabled={options.length === 0 && value.length === 0 && !children}
         className={buttonCls({
-          display: inline ? 'compact' : 'button',
+          display: 'compact',
           variant: inline ? 'facet' : isFiltered ? 'primary' : 'outline',
           size: 'sm',
         })}

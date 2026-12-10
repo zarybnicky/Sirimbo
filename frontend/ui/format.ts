@@ -94,7 +94,7 @@ export function formatResultStatus(value: string | null | undefined) {
       : status.replaceAll('_', ' ');
 }
 
-const names: { [type in EventType]: string } = {
+const eventTypes: { [type in EventType]: string } = {
   LESSON: 'Lekce',
   CAMP: 'Soustředění',
   HOLIDAY: 'Prázdniny',
@@ -102,7 +102,7 @@ const names: { [type in EventType]: string } = {
   GROUP: 'Společná',
 };
 export const formatEventType = (type: EventType | null | undefined) =>
-  type ? names[type] : '';
+  type ? eventTypes[type] : '';
 
 const seriesNames: Record<EventType, string> = {
   LESSON: 'Série lekcí',
@@ -260,7 +260,7 @@ export const shortTimeFormatter = new Intl.DateTimeFormat('cs-CZ', {
   timeStyle: 'short',
 });
 
-export const numericDateWithYearFormatter = new Intl.DateTimeFormat('cs-CZ', {
+const numericFullDateFormatter = new Intl.DateTimeFormat('cs-CZ', {
   day: 'numeric',
   month: 'numeric',
   year: 'numeric',
@@ -268,8 +268,24 @@ export const numericDateWithYearFormatter = new Intl.DateTimeFormat('cs-CZ', {
 
 export function formatDateOnly(value: string | null | undefined) {
   if (!value) return '';
-  return numericDateWithYearFormatter.format(
+  return numericFullDateFormatter.format(
     new Date(value.length > 10 ? value : `${value}T00:00:00`),
+  );
+}
+
+export function formatDateOnlyRange(
+  start: string | null | undefined,
+  end: string | null | undefined,
+) {
+  if (!start) return '';
+  if (end) {
+    return numericFullDateFormatter.formatRange(
+      new Date(start.length > 10 ? start : `${start}T00:00:00`),
+      new Date(end.length > 10 ? end : `${end}T00:00:00`),
+    );
+  }
+  return numericFullDateFormatter.format(
+    new Date(start.length > 10 ? start : `${start}T00:00:00`),
   );
 }
 
@@ -414,9 +430,7 @@ export function describePosting(
     return `Příspěvky ${payment.cohortSubscription.cohort?.name}`;
   }
   const event = payment.event;
-  if (!event?.type) {
-    return '';
-  }
+  if (!event?.type) return '';
   if (typeof viewer !== 'string') {
     const personId = viewer.personId;
     viewer = !personId

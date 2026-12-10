@@ -79,16 +79,6 @@ function errorResponse(error: unknown, byteSize: string | null) {
   return new Response(null, { status: 502 });
 }
 
-async function findFile(context: RouteContext<'/f/[id]/[name]'>) {
-  const { id } = await context.params;
-  if (!/^\d+$/.test(id)) return;
-
-  return withRequestPgClient(async (client) => {
-    const [file] = await findDownloadFile.run({ id }, client);
-    return file;
-  });
-}
-
 async function imageThumbnail(input: Uint8Array, width: number) {
   const image = sharp(input);
   const metadata = await image.metadata();
@@ -115,7 +105,12 @@ async function imageThumbnail(input: Uint8Array, width: number) {
 }
 
 export async function GET(request: Request, context: RouteContext<'/f/[id]/[name]'>) {
-  const file = await findFile(context);
+  const { id } = await context.params;
+  if (!/^\d+$/.test(id)) return new Response(null, { status: 404 });
+
+  const file = await withRequestPgClient((client) =>
+    findDownloadFile.run({ id }, client).then((x) => x.at(0)),
+  );
   if (!file) return new Response(null, { status: 404 });
   const originalKey = file.object_key;
 
@@ -132,7 +127,6 @@ export async function GET(request: Request, context: RouteContext<'/f/[id]/[name
       : undefined;
   const head = request.method === 'HEAD';
   const Command = head ? HeadObjectCommand : GetObjectCommand;
-  const byteSize = thumbnailKey ? null : file.byte_size;
 
   async function readObject(
     input: GetObjectCommandInput,
@@ -153,23 +147,24 @@ export async function GET(request: Request, context: RouteContext<'/f/[id]/[name
       new GetObjectCommand({ Bucket: fileBucket, Key: originalKey }),
     );
     if (!source.Body) throw new Error('File storage returned no body');
-    const body = await imageThumbnail(await source.Body.transformToByteArray(), width!);
-    if (body) {
+    const Body = await imageThumbnail(await source.Body.transformToByteArray(), width!);
+    if (Body) {
       await fileStorage.send(
         new PutObjectCommand({
           Bucket: fileBucket,
           Key: thumbnailKey,
           ContentType: 'image/webp',
-          Body: body,
+          Body,
         }),
       );
     }
     return fileStorage.send(
-      new Command({ ...input, Key: body ? thumbnailKey : originalKey }),
+      new Command({ ...input, Key: Body ? thumbnailKey : originalKey }),
     );
   }
 
   const range = head ? null : request.headers.get('range');
+  const byteSize = thumbnailKey ? null : file.byte_size;
   if (range && !/^bytes=(?:\d+-\d*|-\d+)$/.test(range)) return unsatisfiedRange(byteSize);
   const input = objectInput(request, file);
   const ifRange = range && request.headers.get('if-range');

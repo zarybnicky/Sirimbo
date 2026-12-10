@@ -14,11 +14,7 @@ import {
   TransactionsDocument,
 } from '@/graphql/Payment';
 import type { TransactionSource } from '@/graphql';
-import {
-  describePosting,
-  moneyFormatter,
-  numericDateWithYearFormatter,
-} from '@/ui/format';
+import { describePosting, formatDateOnly, moneyFormatter } from '@/ui/format';
 import Link from 'next/link';
 import { usePaginatedQuery } from '@/lib/usePaginatedQuery';
 import { Pagination } from '@/ui/Pagination';
@@ -72,7 +68,8 @@ export function TransactionList() {
   const accountIds = filters.accountIds.length > 0 ? filters.accountIds : null;
   const period = { unit: filters.unit, date: filters.date ?? new Date() };
   const range = getPeriodRange(period.unit, period.date);
-  const sources = filters.sources.length === defaultSources.length ? null : filters.sources;
+  const sources =
+    filters.sources.length === defaultSources.length ? null : filters.sources;
   const condition = {
     postings: accountIds == null ? null : { accountId: { eqIn: accountIds } },
     source: sources == null ? null : { eqIn: sources },
@@ -242,9 +239,7 @@ export function TransactionList() {
                     className="whitespace-nowrap text-neutral-11"
                     rowSpan={transaction.postingsList.length}
                   >
-                    {numericDateWithYearFormatter.format(
-                      new Date(transaction.effectiveDate),
-                    )}
+                    {formatDateOnly(transaction.effectiveDate)}
                   </td>
                   <td rowSpan={transaction.postingsList.length}>
                     {transaction.payment ? (

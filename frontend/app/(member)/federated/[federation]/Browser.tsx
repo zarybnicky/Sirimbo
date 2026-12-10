@@ -34,8 +34,8 @@ import {
 } from '@/ui/csts';
 import type { CompetitorType, Gender } from '@/graphql';
 import { Pagination } from '@/ui/Pagination';
-import { formatDateOnly, formatPointsAndFinals } from '@/ui/format';
-import EventMap, { defaultMapViews, mapViews } from '@/ui/EventMap';
+import { formatDateOnly, formatDateOnlyRange, formatPointsAndFinals } from '@/ui/format';
+import { defaultMapViews, EventMap, mapViews } from '@/ui/EventMap';
 import { PeriodPicker } from '../PeriodPicker';
 import {
   FederationCompetitorFacetsDocument,
@@ -58,6 +58,7 @@ const competitorTypes = [
   'GROUP',
   'FORMATION',
 ] as const satisfies readonly CompetitorType[];
+
 const facets = [
   { key: 'type', label: 'Typ' },
   { key: 'class', label: 'Třída' },
@@ -292,10 +293,7 @@ function Events(props: BrowserProps) {
         {events.map((event) => (
           <tr key={event.id}>
             <td className="whitespace-nowrap">
-              {formatDateOnly(event.startDate)}
-              {event.endDate && event.endDate !== event.startDate && (
-                <> – {formatDateOnly(event.endDate)}</>
-              )}
+              {formatDateOnlyRange(event.startDate, event.startDate)}
             </td>
             <th scope="row">
               <Link

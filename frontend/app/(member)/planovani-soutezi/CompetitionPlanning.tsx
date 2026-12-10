@@ -17,9 +17,7 @@ import { CoupleListDocument } from '@/graphql/Memberships';
 import { PersonOptionsDocument } from '@/graphql/Person';
 import { FacetFilter } from '@/ui/FacetFilter';
 import { FormError } from '@/ui/form';
-
-import dynamic from 'next/dynamic';
-import type { MapView } from '@/ui/EventMap';
+import { EventMap, type MapView } from '@/ui/EventMap';
 import { DotSeparated } from '@/ui/DotSeparated';
 import {
   CompetitionSuggestionEventsDocument,
@@ -30,7 +28,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import { Pagination } from '@/ui/Pagination';
 import { compareCategories, formatCategoryName } from '@/ui/csts';
 import { compareText } from '@/lib/compare';
-import { formatCount, formatDateOnly } from '@/ui/format';
+import { formatCount, formatDateOnlyRange } from '@/ui/format';
 import { buttonCls, cardCls } from '@/ui/style';
 import { ChevronLeft } from 'lucide-react';
 import * as Collapsible from '@radix-ui/react-collapsible';
@@ -38,7 +36,6 @@ import Link from 'next/link';
 import * as React from 'react';
 import { CompetitionLink } from '@/ui/Competitions';
 
-const EventMap = dynamic(() => import('@/ui/EventMap'));
 const showMapAtom = atomWithStorage('competitionPlanningShowMap', true);
 
 export function CompetitionPlanning() {
@@ -76,7 +73,7 @@ export function CompetitionPlanning() {
     getTotal: (data) => data.federationEvents?.totalCount,
   });
   const events = data?.federationEvents?.nodes ?? [];
-  const [{ data: matchData, fetching: matchFetching, error: matchError }] = useQuery({
+  const [matchQuery] = useQuery({
     query: CompetitionSuggestionsDocument,
     variables: {
       ...competitor,
@@ -87,17 +84,15 @@ export function CompetitionPlanning() {
     pause: fetching || !!error || events.length === 0,
   });
 
-  const matches = (matchData?.competitionSuggestionsList ?? []).flatMap((row) => {
+  const matches = (matchQuery.data?.competitionSuggestionsList ?? []).flatMap((row) => {
     const competitor = row.couple ?? row.person;
     if (!row.competition || !competitor) return [];
-    return [
-      {
-        competition: row.competition,
-        status: row.status,
-        name: competitor.name,
-        href: `/${row.couple ? 'pary' : 'clenove'}/${competitor.id}`,
-      },
-    ];
+    return {
+      competition: row.competition,
+      status: row.status,
+      name: competitor.name,
+      href: `/${row.couple ? 'pary' : 'clenove'}/${competitor.id}`,
+    };
   });
   const byEvent = Map.groupBy(matches, (match) => match.competition.eventId);
   const plannedEvents = events.map((event) => {
@@ -132,14 +127,11 @@ export function CompetitionPlanning() {
     };
   });
   const summaries = new Map(plannedEvents.map((summary) => [summary.event.id, summary]));
-  const queryError = error ?? (events.length > 0 ? matchError : undefined);
   const hasCoordinates = events.some((x) => x.venueLat !== null && x.venueLng !== null);
-  const isPending = fetching || (events.length > 0 && matchFetching);
-  const { total, page, limit } = pagination;
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-2">
+    <>
+      <div className="flex flex-wrap items-center gap-2 my-1">
         <FacetFilter
           label="Skupiny"
           value={filters.cohortIds}
@@ -155,7 +147,10 @@ export function CompetitionPlanning() {
           label="Páry"
           value={filters.coupleId ? [filters.coupleId] : []}
           onChange={(ids) =>
-            void setFilters({ coupleId: ids.at(-1) ?? null, page: null }, { history: 'push' })
+            void setFilters(
+              { coupleId: ids.at(-1) ?? null, page: null },
+              { history: 'push' },
+            )
           }
           options={(couples.data?.couplesList ?? []).map((x) => ({
             value: x.id,
@@ -197,117 +192,98 @@ export function CompetitionPlanning() {
           </button>
         )}
         <p className="ml-auto whitespace-nowrap text-xs tabular-nums text-neutral-11">
-          {isPending
-            ? 'Načítám…'
-            : queryError
-              ? null
-              : total === 0
-                ? '0 / 0'
-                : `${(page - 1) * limit + 1}–${Math.min(page * limit, total)} / ${total}`}
+          {fetching || (events.length > 0 && matchQuery.fetching)
+            ? 'Načítám...'
+            : pagination.total === 0
+              ? '0 / 0'
+              : `${(pagination.page - 1) * pagination.limit + 1}–${Math.min(pagination.page * pagination.limit, pagination.total)} / ${pagination.total}`}
         </p>
       </div>
-      <FormError error={people.error ?? couples.error ?? cohorts.error} />
-      {queryError ? (
-        <FormError error={queryError} />
-      ) : isPending ? (
-        <p className="text-sm text-neutral-11">Načítám...</p>
-      ) : events.length > 0 ? (
-        <div className="flex flex-col gap-3">
-          {showMap && hasCoordinates && (
-            <EventMap
-              events={events}
-              view={filters.shape ?? undefined}
-              onViewChange={(shape) => setFilters({ shape }, { history: 'push' })}
-              getEventWeight={(event) => summaries.get(event.id)?.matchCount ?? 0}
-              renderEventDetails={(event) => {
-                const summary = summaries.get(event.id);
-                if (!summary) return null;
-                return (
-                  <DotSeparated className="text-xs text-neutral-11">
-                    {formatCount(summary.competitors.length, {
-                      one: 'soutěžící',
-                      few: 'soutěžící',
-                      other: 'soutěžících',
-                    })}
-                    {formatCount(summary.competitions.length, {
+      <FormError
+        error={people.error ?? couples.error ?? cohorts.error ?? matchQuery.error}
+      />
+      {events.length === 0 && !fetching && (
+        <p className="text-sm text-neutral-11">Nebyly nalezeny žádné možné soutěže.</p>
+      )}
+      <div className="space-y-1">
+        {showMap && hasCoordinates && (
+          <EventMap
+            events={events}
+            view={filters.shape ?? undefined}
+            onViewChange={(shape) => setFilters({ shape }, { history: 'push' })}
+            getEventWeight={(event) => summaries.get(event.id)?.matchCount ?? 0}
+            renderEventDetails={(event) => {
+              const summary = summaries.get(event.id);
+              if (!summary) return null;
+              return (
+                <DotSeparated className="text-xs text-neutral-11">
+                  {formatCount(summary.competitors.length, {
+                    one: 'soutěžící',
+                    few: 'soutěžící',
+                    other: 'soutěžících',
+                  })}
+                  {formatCount(summary.competitions.length, {
+                    one: 'soutěž',
+                    few: 'soutěže',
+                    other: 'soutěží',
+                  })}
+                </DotSeparated>
+              );
+            }}
+          />
+        )}
+        {plannedEvents.map(({ event, competitors, competitions }) => (
+          <Collapsible.Root key={event.id} className={cardCls()}>
+            <div className="relative">
+              <div className="pointer-events-none relative z-10 min-w-0 pr-11 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+                <CompetitionLink
+                  className="font-semibold"
+                  federation={event.federation}
+                  eventId={event.externalId}
+                >
+                  {event.name}
+                </CompetitionLink>
+
+                <DotSeparated className="flex text-sm text-neutral-11">
+                  {formatDateOnlyRange(event.startDate, event.endDate)}
+                  {event.location || event.city}
+                  <span className="font-medium text-accent-11">
+                    {formatCount(competitions.length, {
                       one: 'soutěž',
                       few: 'soutěže',
                       other: 'soutěží',
                     })}
-                  </DotSeparated>
-                );
-              }}
-            />
-          )}
-          {plannedEvents.map(({ event, competitors, competitions }) => (
-            <Collapsible.Root key={event.id} asChild>
-              <article className={cardCls({ className: 'rounded-lg p-3' })}>
-                <div className="relative">
-                  <div className="pointer-events-none relative z-10 min-w-0 pr-11 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
-                    <h3 className="font-semibold">
-                      <CompetitionLink federation={event.federation} eventId={event.externalId}>
-                        {event.name}
-                      </CompetitionLink>
-                    </h3>
+                  </span>
+                  <EligibleCompetitors competitors={competitors} />
+                </DotSeparated>
+              </div>
+              <Collapsible.Trigger className="absolute inset-0 flex w-full items-center justify-end rounded px-2 text-neutral-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-8 [&[data-state=open]>svg]:-rotate-90">
+                <ChevronLeft className="size-5 transition-transform" />
+              </Collapsible.Trigger>
+            </div>
 
-                    <DotSeparated className="flex text-sm text-neutral-11">
-                      {[
-                        formatDateOnly(event.startDate),
-                        event.endDate &&
-                          event.endDate !== event.startDate &&
-                          formatDateOnly(event.endDate),
-                      ]
-                        .filter(Boolean)
-                        .join(' – ')}
-                      {event.location || event.city}
-                      <span className="font-medium text-accent-11">
-                        {formatCount(competitions.length, {
-                          one: 'soutěž',
-                          few: 'soutěže',
-                          other: 'soutěží',
-                        })}
-                      </span>
-                      <EligibleCompetitors competitors={competitors} />
-                    </DotSeparated>
-                  </div>
-                  <Collapsible.Trigger asChild>
-                    <button
-                      type="button"
-                      className="absolute inset-0 flex w-full items-center justify-end rounded px-2 text-neutral-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-8 [&[data-state=open]>svg]:-rotate-90"
-                    >
-                      <ChevronLeft className="size-5 transition-transform" />
-                    </button>
-                  </Collapsible.Trigger>
+            <Collapsible.Content className="mt-2 space-y-1 text-sm">
+              {competitions.map(({ competition, competitors }) => (
+                <div
+                  key={competition.id}
+                  className="flex items-baseline justify-between gap-3"
+                >
+                  <CompetitionLink
+                    federation={competition.federation}
+                    eventId={event.externalId}
+                    competitionId={competition.externalId}
+                  >
+                    {formatCategoryName(competition)}
+                  </CompetitionLink>
+                  <EligibleCompetitors competitors={competitors} />
                 </div>
-
-                <Collapsible.Content>
-                  <ul className="mt-2 space-y-1 text-sm">
-                    {competitions.map(({ competition, competitors }) => (
-                      <li
-                        key={competition.id}
-                        className="flex items-baseline justify-between gap-3"
-                      >
-                        <CompetitionLink
-                          federation={competition.federation}
-                          eventId={event.externalId}
-                          competitionId={competition.externalId}
-                        >
-                          {formatCategoryName(competition)}
-                        </CompetitionLink>
-                        <EligibleCompetitors competitors={competitors} />
-                      </li>
-                    ))}
-                  </ul>
-                </Collapsible.Content>
-              </article>
-            </Collapsible.Root>
-          ))}
-        </div>
-      ) : (
-        <p className="text-sm text-neutral-11">Nebyly nalezeny žádné možné soutěže.</p>
-      )}
+              ))}
+            </Collapsible.Content>
+          </Collapsible.Root>
+        ))}
+      </div>
       <Pagination {...pagination} />
-    </div>
+    </>
   );
 }
 
@@ -320,55 +296,51 @@ function EligibleCompetitors({
   const registered = competitors.filter((x) => x.status === 'registered').length;
   return (
     <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          className="shrink-0 font-medium text-accent-11 underline decoration-dotted underline-offset-2"
-        >
-          {competitors.length - registered > 0 &&
-            formatCount(competitors.length - registered, {
-              one: 'potenciální',
-              few: 'potenciální',
-              other: 'potenciálních',
+      <PopoverTrigger className="shrink-0 font-medium text-accent-11 underline decoration-dotted underline-offset-2">
+        {competitors.length - registered > 0 &&
+          formatCount(competitors.length - registered, {
+            one: 'potenciální',
+            few: 'potenciální',
+            other: 'potenciálních',
+          })}
+        {registered > 0 && (
+          <>
+            {registered < competitors.length && ' · '}
+            {formatCount(registered, {
+              one: 'přihlášený',
+              few: 'přihlášení',
+              other: 'přihlášených',
             })}
-          {registered > 0 && (
-            <>
-              {registered < competitors.length && ' · '}
-              {formatCount(registered, {
-                one: 'přihlášený',
-                few: 'přihlášení',
-                other: 'přihlášených',
-              })}
-            </>
-          )}
-        </button>
+          </>
+        )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="max-h-80 overflow-y-auto text-sm">
-        <h4 className="mb-2 pr-6 font-semibold">Potenciální soutěžící</h4>
-        <ul className="space-y-1">
-          {competitors
-            .toSorted((a, b) => compareText(a.name, b.name))
-            .map((competitor) => (
-              <li
-                key={competitor.href}
-                className="flex items-baseline justify-between gap-3"
+      <PopoverContent
+        align="start"
+        className="max-h-80 overflow-y-auto text-sm space-y-1"
+      >
+        <h4 className="pr-6 font-semibold">Potenciální soutěžící</h4>
+        {competitors
+          .toSorted((a, b) => compareText(a.name, b.name))
+          .map((competitor) => (
+            <div
+              key={competitor.href}
+              className="flex items-baseline justify-between gap-3"
+            >
+              <Link
+                href={competitor.href}
+                prefetch={false}
+                className="text-accent-11 underline"
               >
-                <Link
-                  href={competitor.href}
-                  prefetch={false}
-                  className="text-accent-11 underline"
-                >
-                  {competitor.name}
-                </Link>
-                {(competitor.status === 'registered' ||
-                  competitor.status === 'cancelled') && (
-                  <span className="shrink-0 text-xs text-neutral-11">
-                    {competitor.status === 'registered' ? 'Přihlášeno' : 'Odhlášeno'}
-                  </span>
-                )}
-              </li>
-            ))}
-        </ul>
+                {competitor.name}
+              </Link>
+              {(competitor.status === 'registered' ||
+                competitor.status === 'cancelled') && (
+                <span className="shrink-0 text-xs text-neutral-11">
+                  {competitor.status === 'registered' ? 'Přihlášeno' : 'Odhlášeno'}
+                </span>
+              )}
+            </div>
+          ))}
       </PopoverContent>
     </Popover>
   );

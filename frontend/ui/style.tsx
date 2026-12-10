@@ -6,7 +6,7 @@ export const buttonCls = tv({
     display: {
       none: ' ',
       button:
-        'inline-flex items-center justify-center gap-1 shadow-md uppercase font-medium',
+        'inline-flex items-center justify-center gap-1 shadow-sm uppercase font-medium',
       compact:
         'inline-flex items-center justify-center gap-1 shadow-sm whitespace-nowrap',
       listItem:
@@ -15,7 +15,8 @@ export const buttonCls = tv({
     variant: {
       none: ' ',
       primary:
-        'border border-transparent bg-accent-9 hover:bg-accent-10 active:bg-accent-10 text-accent-0 disabled:bg-neutral-3 disabled:text-neutral-11 has-disabled:bg-neutral-3 has-disabled:text-neutral-11',
+        'border border-transparent bg-accent-9 hover:bg-accent-10 active:bg-accent-10 text-accent-0 ' +
+        'disabled:bg-neutral-3 disabled:text-neutral-11 has-disabled:bg-neutral-3 has-disabled:text-neutral-11',
       outline:
         'bg-accent-2 hover:bg-accent-3 active:bg-accent-5 text-accent-12 border border-accent-6 hover:border-accent-7 ' +
         'disabled:bg-neutral-2 disabled:text-neutral-9 disabled:border-neutral-5 has-disabled:bg-neutral-2 has-disabled:text-neutral-9 has-disabled:border-neutral-5',
@@ -75,7 +76,7 @@ export const buttonGroupCls = tv({
   variants: {
     layout: {
       joined:
-        'isolate rounded-xl shadow-md *:-ml-px *:first:ml-0 *:rounded-none *:shadow-none *:first:rounded-l-xl *:last:rounded-r-xl [&>*:focus-visible]:z-10',
+        'isolate rounded-xl shadow-sm *:-ml-px *:first:ml-0 *:rounded-none *:shadow-none *:first:rounded-l-xl *:last:rounded-r-xl [&>*:focus-visible]:z-10',
       wrap: 'flex-wrap gap-1',
     },
   },

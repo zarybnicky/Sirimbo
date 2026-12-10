@@ -37,7 +37,7 @@ export const EventRegistrations = memo(function EventRegistrations({
       ),
     );
   const attendees = rows.filter((r) => r.person && r.status);
-  const canEditAttendance = auth.canManageEvent(event);
+  const canManageEvent = auth.canManageEvent(event);
   const registrationActionMap = useActionMap(
     eventRegistrationActions,
     registrations.filter((r) => !r.parentRegistrationId).map((r) => ({ ...r, event })),
@@ -89,7 +89,7 @@ export const EventRegistrations = memo(function EventRegistrations({
                     Externí
                   </span>
                 )}
-                {canEditAttendance && event.seriesInfo && event.seriesInfo.length > 1 && (
+                {canManageEvent && event.seriesInfo && event.seriesInfo.length > 1 && (
                   <div className="text-xs text-neutral-9">
                     Poslední účast: {formatDateOnly(x.lastAttended) || '-'}
                   </div>
@@ -109,7 +109,7 @@ export const EventRegistrations = memo(function EventRegistrations({
           </td>
           {auth.canManageEvent(event) && (
             <td className="text-center">
-              <EventAttendance attendance={x} canEdit={canEditAttendance} />
+              <EventAttendance attendance={x} canEdit={canManageEvent} />
             </td>
           )}
         </tr>
