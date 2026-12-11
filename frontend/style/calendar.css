@@ -46,6 +46,12 @@
 .rbc-event.is-group {
   background: HSL(352, 86%, 61%);
 }
+.rbc-event.is-cancelled:not(.rbc-dragged-event) {
+  opacity: .65;
+}
+.rbc-event.is-cancelled > .rbc-event-content {
+  text-decoration: line-through;
+}
 
 .rbc-slot-selecting .rbc-event {
   cursor: inherit;

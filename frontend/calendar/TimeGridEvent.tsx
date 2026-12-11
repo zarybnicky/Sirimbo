@@ -103,6 +103,11 @@ function TimeGridEvent({
   const location = event.event.location?.name || event.event.locationText || '';
   if (location) label += `, ${location}`;
 
+  const isUnnamedClosedEvent =
+    !event.event.registrationInfo.registrations &&
+    !event.event.registrationInfo.registrationOpen &&
+    !event.event.name;
+
   return (
     <Popover modal>
       <PopoverTrigger
@@ -122,12 +127,11 @@ function TimeGridEvent({
           {
             'w-full h-full': canEdit,
             'empty-event': event.event.registrationInfo.canRegister,
-            'saturate-50 opacity-75':
-              !event.event.registrationInfo.registrations &&
-              !event.event.registrationInfo.registrationOpen &&
-              !event.event.name,
+            'saturate-50': isUnnamedClosedEvent,
             'is-group': event.event.type === 'GROUP',
-            'opacity-75': isBackgroundEvent,
+            'is-cancelled': event.event.isCancelled,
+            'opacity-75':
+              !event.event.isCancelled && (isBackgroundEvent || isUnnamedClosedEvent),
             'rbc-drag-preview': event.__isPreview,
             'rounded-t-none': continuesPrior,
             'rounded-b-none': continuesAfter,
@@ -160,14 +164,7 @@ function TimeGridEvent({
           />
         )}
 
-        <div
-          className={cn(
-            'rbc-event-content w-full wrap-break-word leading-none min-h-[1em]',
-            {
-              'line-through': event.event.isCancelled,
-            },
-          )}
-        >
+        <div className="rbc-event-content w-full wrap-break-word leading-none min-h-[1em]">
           {title}
         </div>
         <div className="block truncate text-[80%] pr-1.25 w-auto">{label}</div>

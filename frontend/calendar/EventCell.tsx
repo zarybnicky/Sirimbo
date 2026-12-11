@@ -138,6 +138,7 @@ function EventCell({
             'rounded-r-none': continuesAfter,
             'cursor-grab': canEdit,
             'rbc-nondraggable': !canEdit,
+            'is-cancelled': event.event.isCancelled,
             'rbc-drag-preview': event.__isPreview,
             'rbc-dragged-event': isDragging && currentDragSubject && !event.__isPreview,
             'pl-3':
@@ -170,11 +171,7 @@ function EventCell({
             />
           )}
 
-          <div
-            className={`rbc-event-content${event.event.isCancelled ? ' line-through' : ''}`}
-          >
-            {formatEventName(event.event)}
-          </div>
+          <div className="rbc-event-content">{formatEventName(event.event)}</div>
 
           {!continuesAfter && canEdit && (
             <div
