@@ -6,29 +6,29 @@ export const buttonCls = tv({
     display: {
       none: ' ',
       button:
-        'inline-flex items-center justify-center gap-1 shadow-sm uppercase font-medium',
+        'inline-flex items-center justify-center gap-1 uppercase font-medium',
       compact:
-        'inline-flex items-center justify-center gap-1 shadow-sm whitespace-nowrap',
+        'inline-flex items-center justify-center gap-1 whitespace-nowrap',
       listItem:
         'flex w-full items-center px-2.5 py-2 text-left hover:bg-accent-3 active:bg-accent-5',
     },
     variant: {
       none: ' ',
       primary:
-        'border border-transparent bg-accent-9 hover:bg-accent-10 active:bg-accent-10 text-accent-0 ' +
+        'shadow-sm border border-transparent bg-accent-9 hover:bg-accent-10 active:bg-accent-10 text-accent-0 ' +
         'disabled:bg-neutral-3 disabled:text-neutral-11 has-disabled:bg-neutral-3 has-disabled:text-neutral-11',
       outline:
-        'bg-accent-2 hover:bg-accent-3 active:bg-accent-5 text-accent-12 border border-accent-6 hover:border-accent-7 ' +
+        'shadow-sm bg-accent-2 hover:bg-accent-3 active:bg-accent-5 text-accent-12 border border-accent-6 hover:border-accent-7 ' +
         'disabled:bg-neutral-2 disabled:text-neutral-9 disabled:border-neutral-5 has-disabled:bg-neutral-2 has-disabled:text-neutral-9 has-disabled:border-neutral-5',
       danger:
-        'bg-danger-7 hover:bg-danger-8 active:bg-danger-8 text-white border border-transparent focus-visible:ring-danger-8 has-focus-visible:ring-danger-8 ' +
+        'shadow-sm bg-danger-7 hover:bg-danger-8 active:bg-danger-8 text-white border border-transparent focus-visible:ring-danger-8 has-focus-visible:ring-danger-8 ' +
         'disabled:bg-neutral-2 disabled:text-neutral-9 disabled:border-neutral-5 has-disabled:bg-neutral-2 has-disabled:text-neutral-9 has-disabled:border-neutral-5',
       success:
-        'bg-green-9 hover:bg-green-10 active:bg-green-10 text-white border border-transparent focus-visible:ring-green-8 has-focus-visible:ring-green-8 ' +
+        'shadow-sm bg-green-9 hover:bg-green-10 active:bg-green-10 text-white border border-transparent focus-visible:ring-green-8 has-focus-visible:ring-green-8 ' +
         'disabled:bg-neutral-2 disabled:text-neutral-9 disabled:border-neutral-5 has-disabled:bg-neutral-2 has-disabled:text-neutral-9 has-disabled:border-neutral-5',
-      outlineDark: 'bg-neutral-12 text-neutral-0',
+      outlineDark: 'shadow-sm bg-neutral-12 text-neutral-0',
       facet:
-        'border border-accent-5 bg-accent-2/50 text-accent-12 hover:bg-accent-3 disabled:opacity-50 ' +
+        'shadow-sm border border-accent-5 bg-accent-2/50 text-accent-12 hover:bg-accent-3 disabled:opacity-50 ' +
         'aria-pressed:border-accent-8 aria-pressed:bg-accent-5 aria-pressed:text-accent-12 aria-pressed:font-medium aria-pressed:hover:bg-accent-5 ' +
         'has-checked:border-accent-8 has-checked:bg-accent-5 has-checked:text-accent-12 has-checked:font-medium has-checked:hover:bg-accent-5',
     },

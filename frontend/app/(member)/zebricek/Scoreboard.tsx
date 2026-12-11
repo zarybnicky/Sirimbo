@@ -12,9 +12,9 @@ import {
 import { ScoreboardDocument } from '@/graphql/Scoreboard';
 import { FacetRadioGroup } from '@/ui/FacetRadioGroup';
 import { numberFormatter } from '@/ui/format';
-import { Popover, PopoverContent, PopoverTrigger } from '@/ui/popover';
 import { buttonCls } from '@/ui/style';
 import { Table } from '@/ui/Table';
+import * as Tooltip from '@radix-ui/react-tooltip';
 import { InfoIcon } from 'lucide-react';
 import {
   parseAsIsoDateTime,
@@ -55,32 +55,36 @@ export function Scoreboard() {
   return (
     <>
       <PageHeader title="Žebříček aktivity">
-        <Popover>
-          <PopoverTrigger className={buttonCls({ variant: 'outline', size: 'icon' })}>
-            <InfoIcon />
-          </PopoverTrigger>
-          <PopoverContent
-            align="end"
-            side="bottom"
-            sideOffset={6}
-            className="max-w-[calc(100vw-2rem)]"
-          >
-            <p className="mb-2 pr-6 text-sm font-semibold">Skóre se skládá z:</p>
-            <DefinitionList
-              items={{
-                'Individuální lekce': '1b, max. 4b/týden',
-                'Společné lekce': enableStarletImport
-                  ? '1b; pro dny bez vyplněné docházky se počítají i vstupy (1b/den)'
-                  : '1b',
-                Practice: '2b',
-                'Jednodenní klubová akce': '3b',
-                'Vícedenní klubová akce': '5b',
-                'Účast na soutěži': '2b za soutěžní den',
-                'Sportovní aktivita': <s>1b</s>,
-              }}
-            />
-          </PopoverContent>
-        </Popover>
+        <Tooltip.Provider delayDuration={0}>
+          <Tooltip.Root>
+            <Tooltip.Trigger className={buttonCls({ variant: 'none', size: 'iconLg' })}>
+              <InfoIcon />
+            </Tooltip.Trigger>
+            <Tooltip.Portal>
+              <Tooltip.Content
+                align="end"
+                side="bottom"
+                sideOffset={6}
+                className="z-50 max-w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-neutral-7 bg-neutral-1 p-3 text-neutral-12 shadow-lg"
+              >
+                <p className="mb-2 text-sm font-semibold">Skóre se skládá z:</p>
+                <DefinitionList
+                  items={{
+                    'Individuální lekce': '1b, max. 4b/týden',
+                    'Společné lekce': enableStarletImport
+                      ? '1b; pro dny bez vyplněné docházky se počítají i vstupy (1b/den)'
+                      : '1b',
+                    Practice: '2b',
+                    'Jednodenní klubová akce': '3b',
+                    'Vícedenní klubová akce': '5b',
+                    'Účast na soutěži': '2b za soutěžní den',
+                    'Sportovní aktivita': <s>1b</s>,
+                  }}
+                />
+              </Tooltip.Content>
+            </Tooltip.Portal>
+          </Tooltip.Root>
+        </Tooltip.Provider>
       </PageHeader>
 
       <div className="min-w-0">

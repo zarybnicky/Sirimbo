@@ -578,7 +578,7 @@ function Competitors(props: BrowserProps) {
           <thead>
             <tr>
               {['competitor', 'Věk', 'Poslední soutěž', ...disciplines].map((column) => (
-                <th key={column} scope="col" className="px-2 py-1">
+                <th key={column} scope="col">
                   {['Věk', 'Poslední soutěž'].includes(column) ? (
                     column
                   ) : (
@@ -602,7 +602,6 @@ function Competitors(props: BrowserProps) {
               colSpan={3 + disciplines.length}
               busy={isPending || facetResult.fetching}
               error={result.error ?? facetResult.error}
-              empty={competitors.length === 0 ? 'No competitors found' : undefined}
             />
           </tbody>
           {competitors.map((row) => {
