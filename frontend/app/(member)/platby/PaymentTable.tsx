@@ -49,7 +49,7 @@ export function PaymentTable({
           <React.Fragment key={payment.id}>
             <tr>
               <td rowSpan={rowSpan} className="w-0">
-                <ActionGroup variant="row" actions={actionMap.get(payment.id)!} />
+                <ActionGroup variant="row" actions={actionMap.get(payment.id)} />
               </td>
               <th scope="row" rowSpan={rowSpan}>
                 <Link href={`/platby/${payment.id}`} className="text-accent-11 underline">

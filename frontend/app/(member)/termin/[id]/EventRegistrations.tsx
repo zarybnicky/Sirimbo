@@ -51,7 +51,7 @@ export const EventRegistrations = memo(function EventRegistrations({
         <span key="attendee" className="sr-only">
           Účastník
         </span>,
-        auth.canManageEvent(event) && attendees.length > 0 && (
+        attendees.length > 0 && (
           <div key="attendance" className="flex justify-center gap-2">
             <span className="rounded-full bg-green-3 px-3 py-2 tabular-nums text-sm font-medium text-green-11">
               {attendees.filter((r) => r.status === 'ATTENDED').length}
@@ -76,7 +76,7 @@ export const EventRegistrations = memo(function EventRegistrations({
               )}
             >
               <ActionGroup
-                actions={registrationActionMap.get(x.id) ?? []}
+                actions={registrationActionMap.get(x.id)}
                 primary="eventRegistration.edit"
                 iconOnly
               />
@@ -107,11 +107,9 @@ export const EventRegistrations = memo(function EventRegistrations({
               </div>
             </div>
           </td>
-          {auth.canManageEvent(event) && (
-            <td className="text-center">
-              <EventAttendance attendance={x} canEdit={canManageEvent} />
-            </td>
-          )}
+          <td className="text-center">
+            <EventAttendance attendance={x} canEdit={canManageEvent} />
+          </td>
         </tr>
       ))}
     </Table>

@@ -186,14 +186,14 @@ export function useActions<T extends object, Ids extends string>(
 
 export function useActionMap<T extends { id: string }, Ids extends string>(
   actions: readonly Action<T, Ids>[],
-  items: readonly T[],
+  items: readonly T[] | null | undefined,
 ): Map<string, ResolvedAction<Ids>[]> {
   const base = useBase();
 
   return useMemo(
     () =>
       new Map(
-        items.map((item) => [item.id, forItem(actions, { ...base, item }, item.id)]),
+        items?.map((item) => [item.id, forItem(actions, { ...base, item }, item.id)]),
       ),
     [actions, base, items],
   );

@@ -57,16 +57,16 @@ export const PersonMembershipView = memo(function PersonMembershipView({
     tenantTrainerActions,
     item.tenantTrainersList,
   );
-  const userProxyActionMap = useActionMap(userProxyActions, item.userProxiesList ?? []);
+  const userProxyActionMap = useActionMap(userProxyActions, item.userProxiesList);
   const credentialActionMap = useActionMap(
     accessCredentialActions,
     item.accessCredentialsList,
   );
   const invitationActionMap = useActionMap(
     personInvitationActions,
-    item.personInvitationsList ?? [],
+    item.personInvitationsList,
   );
-  const coupleActionMap = useActionMap(coupleActions, item.couplesList ?? []);
+  const coupleActionMap = useActionMap(coupleActions, item.couplesList);
 
   return (
     <div key="info" className="mb-2">
@@ -86,7 +86,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
       {item.couplesList
         ?.toSorted((a, b) => a.since.localeCompare(b.since))
         ?.map((item) => (
-          <ActionRow key={item.id} actions={coupleActionMap.get(item.id)!}>
+          <ActionRow key={item.id} actions={coupleActionMap.get(item.id)}>
             <div className="grow gap-x-2 align-baseline flex flex-wrap justify-between text-sm py-1">
               <EntityLink type="couple" entity={item} className="font-bold" />
               <span>{formatOpenDateRange(item)}</span>
@@ -107,7 +107,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
         </div>
       )}
       {cohorts.map((item) => (
-        <ActionRow key={item.id} actions={cohortMembershipActionMap.get(item.id)!}>
+        <ActionRow key={item.id} actions={cohortMembershipActionMap.get(item.id)}>
           <div className="grow gap-2 align-baseline flex flex-wrap justify-between text-sm py-1">
             <EntityLink type="cohort" entity={item.cohort} className="font-bold" />
             <span>{formatOpenDateRange(item)}</span>
@@ -132,7 +132,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
       )}
 
       {item.tenantAdministratorsList.filter(visibleMembership).map((item) => (
-        <ActionRow key={item.id} actions={tenantAdministratorActionMap.get(item.id)!}>
+        <ActionRow key={item.id} actions={tenantAdministratorActionMap.get(item.id)}>
           <div className="grow gap-2 align-baseline flex flex-wrap justify-between text-sm py-1">
             <span className="font-bold">{`Správce ${item.tenantId !== auth.currentTenantId ? item.tenantName : ''}`}</span>
             {auth.isAdmin && <span>{formatOpenDateRange(item)}</span>}
@@ -141,7 +141,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
       ))}
 
       {item.tenantTrainersList.filter(visibleMembership).map((item) => (
-        <ActionRow key={item.id} actions={tenantTrainerActionMap.get(item.id)!}>
+        <ActionRow key={item.id} actions={tenantTrainerActionMap.get(item.id)}>
           <div className="grow gap-x-2 align-baseline flex flex-wrap justify-between text-sm py-1">
             <span className="font-bold">
               {[
@@ -173,7 +173,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
       ))}
 
       {item.tenantMembershipsList.filter(visibleMembership).map((item) => (
-        <ActionRow key={item.id} actions={tenantMembershipActionMap.get(item.id)!}>
+        <ActionRow key={item.id} actions={tenantMembershipActionMap.get(item.id)}>
           <div className="grow gap-x-2 align-baseline flex flex-wrap justify-between text-sm py-1">
             <span className="font-bold">{`Člen ${item.tenantId !== auth.currentTenantId ? item.tenantName : ''}`}</span>
             {auth.isAdmin && <span>{formatOpenDateRange(item)}</span>}
@@ -195,7 +195,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
       )}
 
       {item.userProxiesList?.filter(keyIsNonNull('user')).map((proxy) => (
-        <ActionRow key={proxy.id} actions={userProxyActionMap.get(proxy.id)!}>
+        <ActionRow key={proxy.id} actions={userProxyActionMap.get(proxy.id)}>
           <div className="grow flex flex-col sm:flex-row sm:items-baseline sm:justify-between text-sm gap-y-1 sm:gap-x-3">
             <b className="wrap-break-word">
               <Link href={`/users/${proxy.user.id}`} className="underline">
@@ -208,7 +208,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
       ))}
 
       {item.personInvitationsList?.map((invitation) => (
-        <ActionRow key={invitation.id} actions={invitationActionMap.get(invitation.id)!}>
+        <ActionRow key={invitation.id} actions={invitationActionMap.get(invitation.id)}>
           <div className="grow flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-y-1 sm:gap-x-3 text-sm py-1">
             <b className="wrap-break-word">({invitation.email})</b>
             {invitation.lastSentAt && (
@@ -235,7 +235,7 @@ export const PersonMembershipView = memo(function PersonMembershipView({
             </div>
           )}
           {item.accessCredentialsList.map((card) => (
-            <ActionRow key={card.id} actions={credentialActionMap.get(card.id)!}>
+            <ActionRow key={card.id} actions={credentialActionMap.get(card.id)}>
               <div className="grow gap-3 align-baseline flex flex-wrap justify-between text-sm py-1">
                 <span className={card.isAllowed ? '' : 'line-through'}>
                   <b>{card.label}</b>

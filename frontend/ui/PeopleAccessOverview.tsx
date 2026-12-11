@@ -232,16 +232,9 @@ export const PeopleAccessOverview = React.memo(function PeopleAccessOverview({
 
     return { assignable, invitable, withoutEmail };
   }, [accessRows, usersByEmail]);
-  const userProxies = React.useMemo(
-    () => people.flatMap((x) => x.userProxiesList),
-    [people],
-  );
-  const invitations = React.useMemo(
-    () => people.flatMap((x) => x.personInvitationsList),
-    [people],
-  );
-  const userProxyActionMap = useActionMap(userProxyActions, userProxies);
-  const invitationActionMap = useActionMap(personInvitationActions, invitations);
+
+  const userProxyActionMap = useActionMap(userProxyActions, people.flatMap((x) => x.userProxiesList));
+  const invitationActionMap = useActionMap(personInvitationActions, people.flatMap((x) => x.personInvitationsList));
   const credentialActionMap = useActionMap(accessCredentialActions, credentials);
   const assignActionMap = useActionMap(personActions, report.assignable);
   const assignAccounts = useAsyncCallback(async () => {

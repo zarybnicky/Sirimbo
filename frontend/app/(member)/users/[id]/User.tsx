@@ -10,7 +10,6 @@ import { userActions } from '@/lib/actions/user';
 import { ActionRow } from '@/ui/ActionRow';
 import { formatOpenDateRange, numericFullFormatter } from '@/ui/format';
 import { PageHeader } from '@/ui/PageHeader';
-import React from 'react';
 import { useQuery } from 'urql';
 import { EntityLink } from '@/ui/EntityLink';
 import { keyIsNonNull } from '@/lib/truthyFilter';
@@ -25,19 +24,14 @@ export function User({ id }: { id: string }) {
   const user = data?.user;
   const claims = normalizeClaims(user?.claims);
   const actions = useActions(userActions, user);
-  const pageTitle = user?.uEmail ?? '';
-  const people = React.useMemo(() => {
-    return user?.userProxiesList.flatMap((x) => (x.person ? [x.person] : [])) ?? [];
-  }, [user]);
-
-  const personActionMap = useActionMap(personActions, people);
-  const proxyActionMap = useActionMap(userProxyActions, user?.userProxiesList ?? []);
+  const proxyActionMap = useActionMap(userProxyActions, user?.userProxiesList);
+  const personActionMap = useActionMap(personActions, user?.userProxiesList.flatMap((x) => x.person ?? []));
 
   return (
     <>
       <PageHeader
         actions={actions}
-        title={pageTitle}
+        title={user?.uEmail ?? ''}
         breadcrumbLabel="Uživatel"
         breadcrumbs={[{ title: 'Členové', href: '/clenove' }]}
       />

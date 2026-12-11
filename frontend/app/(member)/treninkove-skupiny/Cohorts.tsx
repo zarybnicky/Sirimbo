@@ -27,7 +27,7 @@ export function Cohorts() {
       withMembers: useSearchParams()?.get('tab') === 'comparison' && auth.isMember,
     },
   });
-  const cohortActionMap = useActionMap(cohortActions, cohorts?.cohortsList ?? []);
+  const cohortActionMap = useActionMap(cohortActions, cohorts?.cohortsList);
 
   return (
     <div className={cn(auth.isLoggedIn ? 'col-full-width p-4' : 'col-popout')}>
